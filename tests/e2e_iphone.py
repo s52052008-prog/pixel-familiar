@@ -379,8 +379,15 @@ async def main():
         h1 = await c2.evaluate("document.querySelector('#scene').getBoundingClientRect().height")
         ok('V1.58 打開餵食選單時遊戲畫面大小不變', abs(h0 - h1) < 1 and await c2.is_visible('#foodBar'), (h0, h1))
         await c2.click('[data-act=feed]'); await c2.wait_for_timeout(200)
-        order = await c2.evaluate("['.nameplate','section.panel','#stats','.actions'].map(q=>document.querySelector(q).getBoundingClientRect().top)")
-        ok('V1.60 資訊直接顯示、成長經驗在狀態列上面', await c2.is_visible('#stageText') and order == sorted(order), order)
+        if await c2.evaluate("document.body.classList.contains('fit')"):
+            await c2.click('#npMore'); await c2.wait_for_timeout(400)
+            info = await c2.evaluate("[document.body.classList.contains('psheet'), !!document.querySelector('#infoSlot section.panel')]")
+            ok('V1.98 寵物資料點一下滑出（含成長經驗）', await c2.is_visible('#stageText') and info == [True, True], info)
+            await c2.click('#sheetShade', position={'x': 20, 'y': 20}); await c2.wait_for_timeout(300)
+            ok('V1.98 點外面收起來、成長經驗放回原位', await c2.evaluate("!document.body.classList.contains('psheet') && !document.querySelector('#infoSlot section.panel') && document.documentElement.scrollHeight<=innerHeight+1"))
+        else:
+            order = await c2.evaluate("['.nameplate','section.panel','#stats','.actions'].map(q=>document.querySelector(q).getBoundingClientRect().top)")
+            ok('V1.60 資訊直接顯示、成長經驗在狀態列上面', await c2.is_visible('#stageText') and order == sorted(order), order)
         await ctxC.close()
         # ---------- V1.51 自由佈置房間 ----------
         ctxA, a = await newpage(br, I13); await hatch(a)

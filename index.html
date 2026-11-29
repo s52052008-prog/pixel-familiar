@@ -479,6 +479,26 @@ body.arrMode #infoSlot,body.arrMode #app>.panel,body.arrMode #stats,body.arrMode
 .act{font-size:15.5px!important}.toolbar.five .tool{font-size:13.5px!important}#growText,#stepInfo{font-size:13.5px!important}
 .panel{font-size:14.5px}#blog{font-size:16px!important}.btn{font-size:14.5px}
 @media (max-height:620px){.toolbar.five .tool{font-size:12.5px!important}.act{font-size:14px!important}}
+
+/* V1.98 手遊版面：整個畫面剛好塞滿手機，不用上下捲；寵物資料收成一行，點一下從下面滑出 */
+body.fit #app{gap:5px}
+body.fit header{padding-top:0}body.fit header h1{font-size:22px}body.fit .ver{display:none}
+body.fit #msgSlot{height:34px;font-size:14px}
+body.fit #infoSlot{padding:3px 8px 4px;cursor:pointer}
+body.fit #infoSlot #stageText,body.fit #infoSlot #traitText,body.fit #infoSlot #bondRow,body.fit #infoSlot #growText,body.fit #infoSlot #pairBar,body.fit #infoSlot .nleaf{display:none!important}
+body.fit #npMore{display:inline-flex}
+body.fit .act{min-height:calc(50px + var(--ex,0px) * .4)!important;font-size:14.5px!important;padding:3px 2px 5px!important;flex-direction:column!important;flex-wrap:nowrap!important;white-space:nowrap;gap:calc(var(--ex,0px) * .03)!important;justify-content:center!important;font-size:calc(14.5px + var(--ex,0px) * .03)!important}body.fit .act canvas.picon{height:calc(24px + var(--ex,0px) * .1)!important;width:auto!important}body.fit #infoSlot #petname{white-space:nowrap}body.fit #infoSlot .nprow2{flex-wrap:nowrap}
+body.fit #app .toolbar.five .tool{min-height:0!important;padding:calc(var(--ex,0px) * .14) 1px calc(1px + var(--ex,0px) * .14)!important;font-size:12.5px!important}body.fit .toolbar.five .tool img.uic{width:calc(22px + var(--ex,0px) * .08);height:calc(22px + var(--ex,0px) * .08)}body.fit #app .toolbar.five .tool{justify-content:center!important;font-size:calc(12.5px + var(--ex,0px) * .025)!important}
+body.fit .stats{gap:4px}body.fit section.panel{display:none!important}body.fit #homeTip{font-size:11.5px;padding:3px 26px 3px 8px;line-height:1.3}body.fit #stagewrap{margin:12px auto 4px!important;width:var(--sw,100%)!important;max-width:100%}body.fit .stagearea{min-height:0!important}
+#npMore{display:none;align-items:center;gap:2px;font:inherit;font-size:13px;font-weight:800;padding:2px 8px;border-radius:9px;border:2px solid #2a170a;background:#ffe9b8;color:#5a3412;margin:-7px 0 -7px 4px;min-height:44px;min-width:44px}
+body.fit.smallsc #stagewrap button:not(.snav){font-size:11px!important;padding:2px 6px!important}body.fit #hurtChip{top:auto;bottom:2px;max-width:calc(100% - 4px);overflow:hidden;white-space:nowrap}
+@media (max-width:380px){body.fit #infoSlot #npEq{font-size:0!important;padding:2px 5px!important}body.fit #infoSlot #npEq img{margin:0!important}body.fit #infoSlot #npMore{font-size:12px;padding:2px 6px}}
+#sheetShade{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:58}
+body.psheet #infoSlot{position:fixed;left:0;right:0;bottom:0;z-index:59;max-height:78vh;overflow-y:auto;padding:14px 12px calc(env(safe-area-inset-bottom) + 14px)!important;border-radius:16px 16px 0 0;box-shadow:0 -6px 0 #0006;animation:sheetUp .22s ease-out;cursor:default}
+body.psheet #infoSlot #stageText,body.psheet #infoSlot #traitText,body.psheet #infoSlot #bondRow,body.psheet #infoSlot #growText,body.psheet #infoSlot .nleaf{display:flex!important}body.psheet #infoSlot #growText{display:block!important}body.psheet #infoSlot #pairBar:not(.hidden){display:flex!important}body.psheet #infoSlot .panel{display:block!important;margin-top:8px}
+body.psheet #npMore{display:none}
+@keyframes sheetUp{from{transform:translateY(100%)}}
+#sheetGrab{display:none;width:44px;height:5px;border-radius:3px;background:#8a5a2a;margin:0 auto 8px}body.psheet #sheetGrab{display:block}
 </style>
 </head>
 <body>
@@ -504,8 +524,8 @@ body.arrMode #infoSlot,body.arrMode #app>.panel,body.arrMode #stats,body.arrMode
   <button class="btn" id="arrReset">↺ 恢復</button><button class="btn pri" id="arrDone">✅ 完成</button></div></div>
  <div id="vsCard" class="hidden"><div class="lgTop"><canvas id="vsCv" width="48" height="48"></canvas><div class="lgInfo"><b id="vsName"></b><div id="vsSub"></div></div></div><div id="vsPlots" class="hidden"></div><div class="vsBtns"><button class="btn" id="vsPet">✋ 摸摸</button><button class="btn hidden" id="vsCare">🍖 幫忙照顧</button><button class="btn" id="vsWater">💧 澆水</button><button class="btn" id="vsGift">🎁 送禮</button><button class="btn" id="vsMsg">💌 留言</button><button class="btn" id="vsBoard">📜 留言板</button><button class="btn" id="vsMate">💞 配對</button><button class="btn" id="vsDuel">⚔️ 挑戰</button><button class="btn" id="vsSearch">🔍 幫忙找</button><button class="btn" id="vsMush">🍄 採蘑菇</button></div><button class="btn pri" id="vsHome">🏠 回家</button></div>
  <div id="lgCard" class="hidden"><div class="lgTop"><canvas id="lgCv" width="48" height="48"></canvas><div class="lgInfo"><b id="lgName"></b><div id="lgSub"></div><div id="lgBars"></div></div><button class="lgx" id="lgClose" aria-label="關閉">✕</button></div><div class="row"><button class="btn" id="lgPet">✋ 摸摸牠</button><button class="btn" id="lgEq"><img data-sp="sprites/uik/i_equip.png" alt="" style="width:18px;height:18px;vertical-align:-4px;image-rendering:pixelated"> 裝備</button><button class="btn pri" id="lgSwap">🔁 換牠出來陪你</button></div></div>
- <div id="infoSlot" class="wood">
-  <div class="nameplate"><div class="nprow2"><img class="nleaf" src="sprites/ui/leaf.png" alt=""><div id="petname"></div><button id="npEdit" class="npedit" aria-label="改名">✏️</button><button id="npEq" class="npeq" aria-label="裝備"><img data-sp="sprites/uik/i_equip.png" alt="">裝備</button><img class="nleaf r" src="sprites/ui/leaf.png" alt=""></div><div id="stageText" class="chips"></div><div id="traitText" class="chips"></div><div id="bondRow" class="chips"></div><div id="growText"></div><div id="alertLine" class="hidden"></div></div>
+ <div id="infoSlot" class="wood"><div id="sheetGrab"></div>
+  <div class="nameplate"><div class="nprow2"><img class="nleaf" src="sprites/ui/leaf.png" alt=""><div id="petname"></div><button id="npEdit" class="npedit" aria-label="改名">✏️</button><button id="npEq" class="npeq" aria-label="裝備"><img data-sp="sprites/uik/i_equip.png" alt="">裝備</button><button id="npMore" type="button" aria-label="看完整資料">資料 ▴</button><img class="nleaf r" src="sprites/ui/leaf.png" alt=""></div><div id="stageText" class="chips"></div><div id="traitText" class="chips"></div><div id="bondRow" class="chips"></div><div id="growText"></div><div id="alertLine" class="hidden"></div></div>
   <div id="pairBar" class="pairbar hidden"></div>
   <div id="foodBar" class="foodbar hidden"></div>
  </div>
@@ -4472,6 +4492,8 @@ let GREET_AT=0;function bondGreet(){if(!s||!s.hatched||s.sleeping||B||mode||s.ru
  const b=PC.bondTier(s.bond),O=ownerName();say(b>=5?`${O}！我一直在等你～💞`:b>=3?`${O}，你來了！好想你～`:`${O}～你來啦！`,{log:false})}
 setTimeout(bondGreet,1800);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(bondGreet,1200)});
 const TOURS=[
+ {id:'v198',t:'手機一頁塞滿，不用上下滑',new:['📱 畫面會依手機大小自動調整，一頁就看得到全部','🐾 寵物資料收成一行，點一下從下面滑出來','👇 往下滑或點外面就收起來'],steps:[
+  {open:()=>closeModal(),wait:300,sel:'#infoSlot',t:'🐾 寵物資料',d:'牠的屬性、親密度、成長經驗都收在這一條裡。點一下就會從下面滑出完整資料，往下滑或點外面就收起來。',opt:1}]},
  {id:'v197',t:'陪伴：抱抱、牠的信、經文',new:['🤗 長按牠＝抱抱、點兩下＝擊掌、點臉頰＝戳臉、摸頭＝哄睡','💌 牠每天寫一封信給你','💭 牠會問你今天心情','🙏 一起禱告、📖 每日經文、🌙 睡前聖經故事（可以開關）','🎂 設定生日，牠會幫你慶祝','🥺 牠偶爾會主動來撒嬌，記得回應牠','📸 拍立得：選相框、貼貼紙、存相簿、分享','🎄 聖誕節有馬槽和〈平安夜〉，🥚 復活節院子找彩蛋'],steps:[
   {open:()=>closeModal(),wait:300,sel:'#bCompanion',t:'💗 陪伴',d:'抱抱、心情、牠寫的信、禱告、經文、睡前故事、生日都在這裡。也可以直接長按幻獸抱抱牠！'}]},
  {id:'v196',t:'魚池・聊天室・新家具',new:['🐟 自己的魚池：釣到的魚放進去養，同種兩隻會生小魚','💬 公開聊天室，所有玩家都能聊','✉️ 私訊：只有對方看得到','🏠 拜訪朋友可以看他的院子和休息室','🛋️ 12 件新家具、小窩多了五個擺放位置','🏥 醫院照缺多少血收錢'],steps:[
@@ -4565,10 +4587,19 @@ function guideListDialog(){const G=s.guide,L=CONFIG.guide;openModal('📖 新手
  G.i>=L.length?[]:[{t:G.off?'📖 打開引導':'🙈 先不要引導',fn:()=>{G.off=!G.off;save();renderUI()}}])}
 /* V1.86.3 螢幕比較矮（例如 Safari 有網址列）：改成可以往下捲，遊戲畫面維持滿版大小 */
 let SCROLLM=false;
+/* V1.98 手遊版面：手機直拿就固定一個畫面；寵物資料點一下滑出來 */
+function fitMode(){const on=innerWidth<=720&&innerHeight>innerWidth;document.body.classList.toggle('fit',on);if(on&&SCROLLM){SCROLLM=false;document.body.classList.remove('scrollm');$('stagearea').style.height=''}if(!on)sheetClose()}
+function sheetOpen(){if(document.body.classList.contains('psheet')||!document.body.classList.contains('fit'))return;const sh=document.createElement('div');sh.id='sheetShade';sh.onclick=sheetClose;document.body.appendChild(sh);const ph=document.createElement('div');ph.id='sheetPh';ph.style.cssText='flex:0 0 auto;height:'+$('infoSlot').offsetHeight+'px';$('infoSlot').before(ph);document.body.classList.add('psheet');const pn=document.querySelector('section.panel');if(pn)$('infoSlot').appendChild(pn);sfx('tap')}
+function sheetClose(){if(!document.body.classList.contains('psheet'))return;document.body.classList.remove('psheet');const sh=$('sheetShade');if(sh)sh.remove();const ph=$('sheetPh');if(ph)ph.remove();const pn=document.querySelector('#infoSlot section.panel');if(pn)$('infoSlot').after(pn)}
+$('infoSlot').addEventListener('click',e=>{if(!document.body.classList.contains('fit')||document.body.classList.contains('psheet'))return;if(e.target.closest('#npEdit,#npEq,button:not(#npMore)'))return;sheetOpen()});
+{let y0=null;$('infoSlot').addEventListener('touchstart',e=>{y0=e.touches[0].clientY},{passive:true});$('infoSlot').addEventListener('touchend',e=>{if(y0!==null&&document.body.classList.contains('psheet')&&e.changedTouches[0].clientY-y0>60&&$('infoSlot').scrollTop<=0)sheetClose();y0=null},{passive:true})}
+fitMode();addEventListener('resize',()=>{fitMode();fitStage()});
 function fitStage(){const a=$('stagearea'),w=$('stagewrap'),c=$('scrop'),cv0=$('scene');if(!a||!w||!c)return;
+ if(document.body.classList.contains('psheet'))return;
+ if(document.body.classList.contains('fit')){a.style.height='';const r=a.getBoundingClientRect();if(!r.height)return;const fr=w.offsetWidth-w.clientWidth||14,iw=Math.min(r.width-12-fr,(r.height-fr-16)*128/112);{const left=r.height-(iw*112/128+fr+16),E0=+(document.body.style.getPropertyValue('--ex')||'0').replace('px','')||0,E=Math.max(0,Math.min(170,Math.floor(E0+left-2)));if(Math.abs(E-E0)>2){document.body.style.setProperty('--ex',E+'px')}}const sw=Math.floor(Math.max(120,iw)+fr)+'px';w.style.width=sw;w.style.setProperty('--sw',sw);document.body.classList.toggle('smallsc',parseInt(sw)<300);c.style.height='';cv0.style.marginTop='';return}
  {const W=a.getBoundingClientRect().width,fr0=w.offsetWidth-w.clientWidth||14,need=Math.ceil((W-12-fr0)*112/128+fr0+14);   /* V1.86.5 主畫面固定完整大小，不切；放不下就往下捲 */
   if(SCROLLM){const app=$('app'),other=app.scrollHeight-a.getBoundingClientRect().height;if(innerHeight-other>=need+4){SCROLLM=false;document.body.classList.remove('scrollm');a.style.height=''}else if(a.style.height!==need+'px')a.style.height=need+'px'}
-  else{const h0=a.getBoundingClientRect().height;if(h0&&h0<need-2&&!document.body.classList.contains('arrMode')){SCROLLM=true;document.body.classList.add('scrollm');a.style.height=need+'px'}}}
+  else{const h0=a.getBoundingClientRect().height;if(h0&&h0<need-2&&!document.body.classList.contains('arrMode')&&!document.body.classList.contains('fit')){SCROLLM=true;document.body.classList.add('scrollm');a.style.height=need+'px'}}}
  const r=a.getBoundingClientRect();if(!r.height)return;
  const fr=w.offsetWidth-w.clientWidth||14,mg=12,iw=r.width-mg-fr,full=iw*112/128,ah=r.height-fr-14,MAXC=0;
  const fw=Math.floor(r.width-mg)+'px';if(ah>=full){w.style.width=fw;c.style.height='';cv0.style.marginTop='';return}
