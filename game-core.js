@@ -517,6 +517,7 @@ function sanitize(o, now = Date.now()) {
   r.loveNest = o.loveNest === true; r.loveAt = num(o.loveAt, 0, 0, 9e15); r.nestUntil = num(o.nestUntil, 0, 0, 9e15);
   r.loveEgg = o.loveEgg && okId(o.loveEgg.id) ? { id: o.loveEgg.id, from: typeof o.loveEgg.from === 'string' ? chars(o.loveEgg.from).slice(0, 40).join('') : '', end: num(o.loveEgg.end, now, 0, 9e15), names: typeof o.loveEgg.names === 'string' ? chars(o.loveEgg.names).slice(0, 40).join('') : '', away: o.loveEgg.away ? 1 : 0 } : null;
   r.loveNote = typeof o.loveNote === 'string' ? chars(o.loveNote).slice(0, 80).join('') : '';
+  r.hugAt = num(o.hugAt, 0, 0, now);
   r.hpFrac = Number.isFinite(+o.hpFrac) ? Math.min(1, Math.max(0, +o.hpFrac)) : 1; r.hpAt = num(o.hpAt, 0, 0, 9e15);   // V1.95 血量保留
   r.harvests = int(o.harvests, 0, 0, 1e7); r.bondUses = int(o.bondUses, 0, 0, 1e7); r.petBond = o.petBond != null ? int(o.petBond, 0, 0, 1e7) : (o.ascBase && o.stage === 'adult' ? Math.max(0, r.bondUses - num(o.ascBase.bondUses, 0, 0, 1e9)) : 0); r.cleanups = int(o.cleanups, 0, 0, 1e7); r.trains = int(o.trains, 0, 0, 1e7); { const tl = o.trainLog && typeof o.trainLog === 'object' ? o.trainLog : {}; r.trainLog = { dodge: int(tl.dodge, 0, 0, 1e7), attack: int(tl.attack, 0, 0, 1e7), defense: int(tl.defense, 0, 0, 1e7) }; }
   if (Array.isArray(o.plots)) r.plots = Array.from({ length: Math.max(CONFIG.farm.plots, Math.min(CONFIG.farm.maxPlots, o.plots.length)) }, (_, i) => ({ at: num(o.plots[i] && o.plots[i].at, 0, 0, 9e15), k: o.plots[i] && PLOT_KINDS.includes(o.plots[i].k) ? o.plots[i].k : 'food', ...(o.plots[i] && o.plots[i].g ? { g: [1, 2, 3].includes(o.plots[i].g) ? o.plots[i].g : 1 } : {}), ...(o.plots[i] && [0, 1].includes(o.plots[i].wn) ? { wn: o.plots[i].wn } : {}) }));
@@ -1219,6 +1220,7 @@ function castLine(st, now = Date.now(), r = Math.random, premium = false, power 
 }
 /* 收竿：ok＝拉條成功 */
 /* V1.95 魚池：釣到的魚放進來養；同種兩隻長大的魚過一段時間會生小魚 */
+function cuddle(st, now = Date.now()) { if (!st.hatched) return { ok: false }; let bond = 0; if (now - (st.hugAt || 0) >= H) { st.hugAt = now; st.bond = clamp(st.bond + 1); bond = 1; } return { ok: true, bond }; }   // V1.96 抱抱：每小時第一次親密度 +1
 function pondOf(st) { const P = st.pond || (st.pond = { cap: CONFIG.pond.cap, fish: [], last: {} }); if (!Array.isArray(P.fish)) P.fish = []; if (!P.last) P.last = {}; return P; }
 const pondAdult = (f, now) => !f.b || now - f.at >= CONFIG.pond.growH * H;
 function pondPut(st, key, now = Date.now()) {
@@ -1886,7 +1888,7 @@ function wrapStats(api) {
   return api;
 }
 
-const API = { pondOf, pondPut, pondTake, pondExpand, pondBreed, pondAdult, clinicCost, bondCost, hpNow, setHp, healHp, clinicPrice, clinic, relicCount, equipRelic, unequipRelic, sellRelic, CONFIG, ROUTES, STAGES, ROUTE_EVENT, EVENT_TEXT, clamp, num, chars, dayKey, hourIn, level, rng, makeGenome, CLASSIC_G, encodeGenome, decodeGenome, breedGenome,
+const API = { cuddle, pondOf, pondPut, pondTake, pondExpand, pondBreed, pondAdult, clinicCost, bondCost, hpNow, setHp, healHp, clinicPrice, clinic, relicCount, equipRelic, unequipRelic, sellRelic, CONFIG, ROUTES, STAGES, ROUTE_EVENT, EVENT_TEXT, clamp, num, chars, dayKey, hourIn, level, rng, makeGenome, CLASSIC_G, encodeGenome, decodeGenome, breedGenome,
   G_SIDE, G_TOP, G_TAIL, G_PAT, G_EYE, EL_LIST, genomeOfSeed, gidOf, genomeFromId, okId, formCode, fresh, sanitize, applyTime, ageHours, journal, claimDaily, canGather, gather,
   act, pet, bondTier, discover, pickRoute, specialDone, stageReq, checkStages, tendencyHint, hatch, creditSteps, stepTier,
   eqStats, eqApply, accUpgrade, eqGift,

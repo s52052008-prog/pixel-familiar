@@ -1653,8 +1653,11 @@ function draw(now){
    ctx.fillStyle='rgba(10,14,40,.55)';ctx.fillRect(0,0,W,H);ctx.drawImage(SS.sil,SS.idx.idle0*CELL,0,CELL,CELL,PX,PET_Y,CELL,CELL)}
   else if(e<3.1){ctx.fillStyle='#ffffff';ctx.globalAlpha=1-(e-2.6)/.5;ctx.fillRect(0,0,W,H);ctx.globalAlpha=1;ctx.drawImage(sheet(evo.to).cv,0,0,CELL,CELL,PX,PET_Y,CELL,CELL)}
   else{const done=evo.done;evo=null;done&&done()}}
- else{drawAura(ctx,S,fi,PX,PET_Y+LIFT,petFace===1,auraOf(s),now);if(s.hatched)drawAcc(ctx,S,fi,PX,PET_Y+LIFT,CELL,petFace===1,s.acc,s.accAdj,'back',s.accLv);if(petFace===1){ctx.save();ctx.translate(PX+CELL,0);ctx.scale(-1,1);ctx.drawImage(S.cv,fi*CELL,0,CELL,CELL,0,PET_Y+LIFT,CELL,CELL);ctx.restore()}   // 往右走時轉身，不會倒退走
- else ctx.drawImage(S.cv,fi*CELL,0,CELL,CELL,PX,PET_Y+LIFT,CELL,CELL);if(s.hatched)drawAcc(ctx,S,fi,PX,PET_Y+LIFT,CELL,petFace===1,s.acc,s.accAdj,'front',s.accLv);if(RAINBOW)drawRainbow(now,S,fi,PX,PET_Y+LIFT)}
+ else{const HZ=TOUCH.hug>now?Math.sin(Math.min(1,(TOUCH.hug-now)/1400)*Math.PI):0;if(HZ){ctx.save();const cx=PX+CELL/2,cy=PET_Y+LIFT+CELL;ctx.translate(cx,cy);ctx.scale(1+.45*HZ,1+.45*HZ);ctx.translate(-cx,-cy)}   // V1.96 抱抱：牠撲向鏡頭
+ drawAura(ctx,S,fi,PX,PET_Y+LIFT,petFace===1,auraOf(s),now);if(s.hatched)drawAcc(ctx,S,fi,PX,PET_Y+LIFT,CELL,petFace===1,s.acc,s.accAdj,'back',s.accLv);if(petFace===1){ctx.save();ctx.translate(PX+CELL,0);ctx.scale(-1,1);ctx.drawImage(S.cv,fi*CELL,0,CELL,CELL,0,PET_Y+LIFT,CELL,CELL);ctx.restore()}   // 往右走時轉身，不會倒退走
+ else ctx.drawImage(S.cv,fi*CELL,0,CELL,CELL,PX,PET_Y+LIFT,CELL,CELL);if(s.hatched)drawAcc(ctx,S,fi,PX,PET_Y+LIFT,CELL,petFace===1,s.acc,s.accAdj,'front',s.accLv);if(RAINBOW)drawRainbow(now,S,fi,PX,PET_Y+LIFT);
+ if(TOUCH.blush>now){ctx.fillStyle=`rgba(255,110,150,${Math.min(.75,(TOUCH.blush-now)/900)})`;const fy=PET_Y+LIFT+30;ctx.fillRect(PX+13,fy,6,3);ctx.fillRect(PX+29,fy,6,3)}   // V1.96 戳臉頰：臉紅
+ if(HZ)ctx.restore()}
  if(!gone&&!evo&&s.hatched)drawStatusFx(now,S,fi,PX,LIFT,key);
 
  if(!gone&&!evo&&s.hatched)drawPick(now,key,LIFT);
@@ -1666,7 +1669,8 @@ function draw(now){
   const ic=ICV[p.ic];ctx.globalAlpha=p.t>p.life-.3?Math.max(0,(p.life-p.t)/.3):1;ctx.drawImage(ic,Math.round(p.x-ic.width/2),Math.round(p.y-ic.height/2));ctx.globalAlpha=1}
  drawWeather(now,dt,inRoom);updateWeatherTalk(now);
  drawWashUI(now);drawBallHUD();
- if(now<flashUntil&&!rm()){ctx.fillStyle='#ffffff';ctx.globalAlpha=Math.min(1,(flashUntil-now)/400);ctx.fillRect(0,0,W,H);ctx.globalAlpha=1}}
+ if(now<flashUntil&&!rm()){ctx.fillStyle='#ffffff';ctx.globalAlpha=Math.min(1,(flashUntil-now)/400);ctx.fillRect(0,0,W,H);ctx.globalAlpha=1}
+ if(TINT2&&now<TINT2.until){ctx.fillStyle=TINT2.col;ctx.globalAlpha=Math.min(.35,(TINT2.until-now)/1200);ctx.fillRect(0,0,W,H);ctx.globalAlpha=1}}
 /* ---------------- 狀態效果：顯示在幻獸身上 ----------------
    髒（清潔 <30）：身上有泥巴斑點、臭味線，<15 還有蒼蠅
    餓（飽食 <25）：頭上冒出想吃東西的泡泡、肚子咕嚕
@@ -4131,11 +4135,12 @@ cv.addEventListener('pointerdown',e=>{const p=toLogical(e);unlockAudio();request
  if(!mode&&!coreAt(p.x,p.y)&&!nearToy(p.x,p.y)&&bushTap(p.x,p.y))return;   /* V1.83 野莓叢 */
  if(!mode&&nearToy(p.x,p.y)&&!coreAt(p.x,p.y)){toyGrab(p.x,p.y);try{cv.setPointerCapture(e.pointerId)}catch(_){}return}
  if(mode==='play'&&BALL.b&&!BALL.b.hit){playTap();return}   // V1.46 頂球：點一下就跳（不用蓄力）
+ if(touchDown(p,e))return;   // V1.96 摸牠的手勢
  pointerTap(p.x,p.y)});
 /* 手指按在球上時不要讓頁面捲動 */
 cv.addEventListener('touchstart',e=>{const t0=e.touches[0];if(ARR.on||YA.on){e.preventDefault();return}if(!t0||mode)return;const p=toLogical(t0);if(nearToy(p.x,p.y)&&!coreAt(p.x,p.y))e.preventDefault()},{passive:false});
-cv.addEventListener('pointermove',e=>{if(YA.on){if(YA.drag){const p=toLogical(e);yaMove(p.x,p.y)}return}if(ARR.on){if(ARR.sel){const p=toLogical(e);arrMove(p.x,p.y);$('arrTray').classList.toggle('drop',!FIXED_SL.includes(ARR.sel)&&overTray(e))}return}if(DRAG.on){const p=toLogical(e);toyDrag(p.x,p.y);return}if(mode!=='wash'||!WASH.down)return;const p=toLogical(e);if(Math.hypot(p.x-WASH.px,p.y-WASH.py)>.6)WASH.lastMove=performance.now();WASH.px=p.x;WASH.py=p.y});
-for(const ev of['pointerup','pointercancel','pointerleave'])cv.addEventListener(ev,e=>{if(YA.on){if(YA.drag){YA.drag=false;save()}return}if(ARR.on){if(ARR.sel){const sl=ARR.sel;ARR.sel=null;$('arrTray').classList.remove('drop');if(ev==='pointerup'&&!FIXED_SL.includes(sl)&&overTray(e)){const id=DEC().placed[sl];if(id){PC.placeDecor(s,id,curView());if(DEC().pos)delete DEC().pos[sl];ARR.pick=null;bgKey='';renderUI();arHint();trayRender();toast(`收起「${CONFIG.decor[id].name}」`,1600);sfx('tap')}}save()}return}WASH.down=false;toyRelease()});
+cv.addEventListener('pointermove',e=>{if(TOUCH.g){touchMove(toLogical(e));return}if(YA.on){if(YA.drag){const p=toLogical(e);yaMove(p.x,p.y)}return}if(ARR.on){if(ARR.sel){const p=toLogical(e);arrMove(p.x,p.y);$('arrTray').classList.toggle('drop',!FIXED_SL.includes(ARR.sel)&&overTray(e))}return}if(DRAG.on){const p=toLogical(e);toyDrag(p.x,p.y);return}if(mode!=='wash'||!WASH.down)return;const p=toLogical(e);if(Math.hypot(p.x-WASH.px,p.y-WASH.py)>.6)WASH.lastMove=performance.now();WASH.px=p.x;WASH.py=p.y});
+for(const ev of['pointerup','pointercancel','pointerleave'])cv.addEventListener(ev,e=>{if(TOUCH.g){touchUp(ev==='pointerup');return}if(YA.on){if(YA.drag){YA.drag=false;save()}return}if(ARR.on){if(ARR.sel){const sl=ARR.sel;ARR.sel=null;$('arrTray').classList.remove('drop');if(ev==='pointerup'&&!FIXED_SL.includes(sl)&&overTray(e)){const id=DEC().placed[sl];if(id){PC.placeDecor(s,id,curView());if(DEC().pos)delete DEC().pos[sl];ARR.pick=null;bgKey='';renderUI();arHint();trayRender();toast(`收起「${CONFIG.decor[id].name}」`,1600);sfx('tap')}}save()}return}WASH.down=false;toyRelease()});
 $('arrDone').onclick=()=>{if(YA.on){endYardArrange();sfx('level');toast('🌳 院子佈置好了！',2200);return}endArrange();sfx('level');toast('🪑 房間佈置好了！',2200)};
 /* V1.82 院子佈置：拖曳房子、小窩、樹、灌木、步道、水池、田地；選中後可以用 ＋／－ 放大縮小 */
 const YA={on:false,sel:null,drag:false,x0:0,y0:0,st:null};
@@ -4170,6 +4175,25 @@ function yaReset(){if(YA.sel){delete s.yard[YA.sel];toast(`↺ ${YNAME[YA.sel]}�
 $('yaPlus').onclick=()=>yaScale(.1);$('yaMinus').onclick=()=>yaScale(-.1);$('yaFlip').onclick=yaFlip;
 $('arrReset').onclick=()=>{if(YA.on){yaReset();return}const sl=ARR.pick;if(sl){if(DEC().pos)delete DEC().pos[sl];if(DEC().flip)delete DEC().flip[sl];toast(`↺ ${RNAME[sl]||'家具'}回到原本的樣子`,2200)}else{DEC().pos={};DEC().flip={};toast('↺ 家具回到原本的位置',2200)}save();sfx('tap');arHint()};
 let denTapAt=0;
+/* V1.96 摸牠的手勢：長按＝抱抱、點兩下＝擊掌、點臉頰＝戳臉、在頭上來回滑＝摸頭哄睡；單點還是原本的摸摸 */
+const TOUCH={g:null,lastTap:0,tapT:0,hug:0,blush:0,pokes:0,pokeAt:0};
+function touchOk(){return s.hatched&&!mode&&!evo&&!VISIT.on&&!s.runaway&&!s.sleeping&&curView()!=='lounge'&&curView()!=='farm'&&Date.now()>=busyUntil}
+function touchDown(p,e){if(!touchOk()||!overPet(p.x,p.y)||coreAt(p.x,p.y))return false;
+ const g=TOUCH.g={x0:p.x,y0:p.y,x:p.x,y:p.y,t0:performance.now(),path:0,flips:0,dir:0,done:false};try{cv.setPointerCapture(e.pointerId)}catch(_){}
+ g.timer=setTimeout(()=>{if(TOUCH.g===g&&g.path<6){g.done=true;petHug()}},650);return true}
+function touchMove(p){const g=TOUCH.g;if(!g||g.done)return;const dx=p.x-g.x;g.path+=Math.hypot(dx,p.y-g.y);const d=Math.sign(Math.round(dx));if(d&&g.dir&&d!==g.dir)g.flips++;if(d)g.dir=d;g.x=p.x;g.y=p.y;
+ if(g.flips>=1&&g.path>10&&g.y<PET_Y+30){clearTimeout(g.timer);const nw=performance.now();if(!g.lastFx||nw-g.lastFx>180){g.lastFx=nw;spawn('heart',1,{x:p.x,y:p.y,vy:-12,life:.7,spread:2})}if(g.flips>=7&&!g.slept){g.slept=true;g.done=true;petStrokeSleep()}}}
+function touchUp(up){const g=TOUCH.g;TOUCH.g=null;if(!g)return;clearTimeout(g.timer);if(g.done||!up)return;if(g.path>8)return;
+ const nw=performance.now();if(nw-TOUCH.lastTap<320){TOUCH.lastTap=0;clearTimeout(TOUCH.tapT);petHighFive();return}TOUCH.lastTap=nw;
+ const cheek=g.y0>=PET_Y+26&&g.y0<=PET_Y+42&&(g.x0<petX+19||g.x0>petX+29);
+ TOUCH.tapT=setTimeout(()=>{if(cheek)petPoke();else pointerTap(g.x0,g.y0)},300)}
+function petHug(){sfx('pet');buzz(30);TOUCH.hug=performance.now()+1400;playAnim('happy',1400);spawn('heart',12,{y:70,vy:-26,jx:60,life:1.4,stagger:.05});flashTint('#ffb8d8',500);
+ const r=PC.cuddle(s,Date.now());const t=PC.bondTier(s.bond);say((t>=2?['抱緊緊～最喜歡你了 💕','（把臉埋進你懷裡）','不要放開我喔～']:['嘿嘿～好溫暖','（蹭蹭）','抱抱～💕'])[Math.floor(Math.random()*3)]+(r.bond?'　親密度 +1':''));save();renderUI()}
+function petPoke(){const nw=performance.now();TOUCH.pokes=nw-TOUCH.pokeAt<2500?TOUCH.pokes+1:1;TOUCH.pokeAt=nw;TOUCH.blush=nw+1200;sfx('tap');buzz(8);
+ if(TOUCH.pokes>=4){playAnim('no',900);say(['哼！不要一直戳啦 😤','（嘟嘴）','臉都被你戳紅了啦！'][Math.floor(Math.random()*3)]);TOUCH.pokes=0}else{playAnim('happy',600);say(['嗚～（臉頰鼓起來）','欸嘿？','（被戳到臉紅）'][TOUCH.pokes-1]||'嗚～',{log:false})}}
+function petHighFive(){sfx('coin');buzz(20);playAnim('happy',900);spawn('star',6,{y:66,vy:-22,jx:30,life:.9});say(['耶！🙌','擊掌！啪！','我們是最棒的搭檔！'][Math.floor(Math.random()*3)],{log:false})}
+function petStrokeSleep(){if((s.energy||0)>=90&&phase()!=='night'){playAnim('happy',900);say('呼嚕～好舒服，可是我還不睏耶',{log:false});return}say('（瞇起眼睛…打了個大哈欠）呼…');playAnim('happy',800);setTimeout(()=>{if(!s.sleeping&&touchOk()||s.sleeping)act('sleep')},1300)}
+function flashTint(col,ms){TINT2={col,until:performance.now()+ms}}let TINT2=null;
 function pointerTap(x,y){if(evo)return;if(VISIT.on){visitTap(x,y);return}
  if(mode==='feed'){placeApple(x,y);return}
  if(mode==='play'){playTap();return}
