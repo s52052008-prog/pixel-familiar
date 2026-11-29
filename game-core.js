@@ -109,7 +109,7 @@ const CONFIG = {
   seedOdds: { normal: [['cranberry', .55], ['blueberry', .3], ['strawberry', .15]], good: [['cranberry', .3], ['blueberry', .4], ['strawberry', .3]], rare: [['cranberry', .2], ['blueberry', .3], ['strawberry', .5]] },   // V1.41 種子都是綜合：蔓越莓／藍莓／草莓
   train: { cost: 20, energy: -15, hunger: -10, clean: -8, minEnergy: 15, base: 10, perLv: 4,   // V1.41 訓練場：每次 20 金幣（器材＋場地費），達成目標才拿到經驗＝10＋等級×4
     kinds: { dodge: { name: '閃避訓練：躲避球', skill: 'dodge' }, rush: { name: '攻擊訓練：沙包連打', skill: 'attack' }, combo: { name: '攻擊訓練：組合拳', skill: 'attack' }, flash: { name: '攻擊訓練：靈光一閃', skill: 'attack' }, zen: { name: '防禦訓練：瀑布打坐', skill: 'defense' } } },
-  ult: { power: 2.2, bind: .4 },
+  ult: { power: 2.2, bind: .4, waterHeal: .3, earthIgnore: .5, earthDown: .3, earthTurns: 2, elecTurns: 3, elecChance: .35, metalHit: .8, metalN: 3 },   // V1.96 七系大絕招各有特色
   compost: { price: 800, need: 50, hours: 24 },
   pond: { cap: 6, max: 12, expand: [300, 500, 800, 1200, 1600, 2000], growH: 6, breedH: [0, 8, 12, 18, 30, 48] },   // V1.95 自己的魚池：一開始 6 格最多 12 格；長大要 6 小時；同種兩隻大魚會生小魚（星越多越久）
   balance: { gapPer: .04, gapMax: .4, bossCap: .3 },

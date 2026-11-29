@@ -3110,6 +3110,7 @@ let BAG_TAB='all';function shopDialog(tab,bagOnly=tab==='bag',bt){navMark(bagOnl
    ⚔️ 冒險：關卡制回合戰鬥
    ========================================================= */
 const EL_NAME={dragon:'🐲龍',fire:'🔥火',water:'💧水',leaf:'🌿草',earth:'🪨岩',bird:'🐦飛行',elec:'⚡雷',metal:'⚙️鋼',none:'⭐無'};
+const ULT_TIP={fire:'兩隻都燒',leaf:'可能捆住',water:'吸血回復',earth:'破甲',bird:'吹散＋先手',elec:'感電 3 回合',metal:'連砍三刀'};
 const ULT_NAME={fire:'烈焰風暴',water:'怒濤',leaf:'森羅萬象',earth:'山崩',bird:'颶風',elec:'轟雷',metal:'千刃斬擊',none:'流星雨'};
 const SP_NAME={fire:'噴射火焰',water:'超濃水砲',leaf:'飛葉',earth:'碎岩',bird:'羽針',elec:'雷之光',metal:'鋼鐵斬擊',none:'星星衝撞'},SP_ICON={fire:'fire',water:'bubble',leaf:'leaf',earth:'rock',bird:'feather',elec:'bolt',metal:'shard',none:'star'};
 const AREAS=['青草原','迷霧湖','火山口','古森林','大地峽谷','天空之巔','雷雲山','鋼鐵礦坑','星之塔'];
@@ -3272,7 +3273,7 @@ function bUI(){setTimeout(()=>{pixifyDom($('moves'));fitArena()},0);const{me,foe
  $('pickTag').classList.toggle('hidden',!duoPick||B.busy);$('pickTag').innerHTML=B.pick==='me2'?`🐾 輪到 ${A.name} 出招（2/2）<u style="margin-left:8px;cursor:pointer" id="pickBack">↩ 重選</u>`:`🐾 先選 ${B.me.name} 的招式（1/2）`;if($('pickBack'))$('pickBack').onclick=()=>{B.pick=null;B.pendMv=null;showPanel('mpMain');bUI()};
  $('mvPo').innerHTML=`🧪 回復藥水 ×${s.inv.potion}<small>${A.name} 回復 ${Math.round(A.max*CONFIG.potion.heal*(1+(A.eqHeal||0)))}</small>`;$('mvPo2').innerHTML=`💖 超級藥水 ×${s.inv.potion2||0}<small>${A.name} 回復全部 HP</small>`;
  $('mvTk').innerHTML=`💥 衝撞<small>${tag(false)}</small>`;$('mvCh').innerHTML=`⚡ 輔助：蓄力<small>${A.charged?'已蓄力':'下一擊 ×1.5'}</small>`;$('mvSp').innerHTML=`✨ ${SP_NAME[A.el]}<small>${A.cd>0?`冷卻 ${A.cd} 回合`:tag(true)}</small>`;
- $('mvUlt').innerHTML=`🌟 ${ULT_NAME[A.el]||'大絕招'}<small>${A.ultUsed?'這場用過了':`約 ${Math.round(PC.expectDamage(A,foe,true)*CONFIG.ult.power)}・${A.ultMax>1?`還能用 ${A.ultMax-(A.ultN||0)} 次`:'每場一次'}`}</small>`;
+ $('mvUlt').innerHTML=`🌟 ${ULT_NAME[A.el]||'大絕招'}<small>${A.ultUsed?'這場用過了':`約 ${Math.round(PC.expectDamage(A,foe,true)*(A.el==='metal'?CONFIG.ult.metalHit*CONFIG.ult.metalN:CONFIG.ult.power))}${ULT_TIP[A.el]?'・'+ULT_TIP[A.el]:''}・${A.ultMax>1?`還能用 ${A.ultMax-(A.ultN||0)} 次`:'每場一次'}`}</small>`;
  {const K=CONFIG.counter[A.el]||CONFIG.counter.none,ok=CONFIG.counter.stages.includes(A.stage);$('mvCt').innerHTML=ok?`${K.icon} ${K.name}<small>${A.counterUsed?'這場用過了':'反擊技・先出手・每場一次'}</small>`:`🔒 反擊技<small>成年期解鎖</small>`}
  $('mvCombo').classList.toggle('hidden',!(B.me2&&!B.me2.out)||B.pick==='me2');$('mvCombo').innerHTML=`🤝 羈絆合擊<small>${B.comboUsed?'這場用過了':`兩隻一起衝・各 ${CONFIG.combo.mult} 倍`}</small>`;
  $('mvBag').innerHTML=`🎒 背包<small>🧪×${s.inv.potion} 💖×${s.inv.potion2||0} 🌈×${s.inv.elixir||0}</small>`;{const bad=!!(A.burnT>0||A.frost||A.curseT||A.doomT);$('mvEx').innerHTML=`🌈 萬靈藥 ×${s.inv.elixir||0}<small>${bad?'解除點燃、凍傷、混亂、死亡宣告':'身上沒有壞狀態'}</small>`;$('mvEx').disabled=B.busy||!(s.inv.elixir>0)||!bad}
@@ -3458,6 +3459,7 @@ async function afterHit(a,d,mv,r,side){const K=CONFIG.bt,has=(f,k)=>!!(f&&f.bt&&
  if(hit){bUI();await sleep(800)}}
 /* 回合結束：點燃、凍傷、潮汐、新芽、寒氣、逆鱗冷卻 */
 async function roundEnd(){const S=CONFIG.status,K=CONFIG.bt,T=CONFIG.talents;B.round=(B.round||0)+1;const all=[B.me,B.me2,B.foe,B.foe2].filter(t=>t&&t.hp>0&&!t.out);let any=false;
+ for(const t of all)if(t.defDownT>0&&--t.defDownT===0){t.def=t.defBase;delete t.defBase;blog(`🪨 ${t.name} 的防禦恢復了`)}   // V1.96 山崩的破甲時間到
  for(const t of all)if(t.scared)t.scared=0;   // 嚇到只有第一回合
  {const X=CONFIG.btX,dr=[B.foe,B.foe2].find(f=>f&&f.hp>0&&f.bt);if(dr){   // V1.95 赤龍／冰龍的隨機被動
   if(dr.bt.includes('hoard')&&s.coins>0){const g=Math.max(1,Math.round(s.coins*X.hoard));s.coins-=g;B.hoard=(B.hoard||0)+g;tpop(dr,`🪙-${g}`,'#ffd34a');blog(`💰 ${dr.name} 叼走了你 ${g} 金幣丟進龍窩（龍窩裡有 ${B.hoard}）！打贏就能全部拿回來還加倍！`);any=true}
@@ -3480,7 +3482,7 @@ async function roundEnd(){const S=CONFIG.status,K=CONFIG.bt,T=CONFIG.talents;B.r
   if(Math.random()<Math.min(K.chill.max,K.chill.per*B.chill)){t.frozen=1;frostOn(t);tpop(t,'凍住了！','#bfefff');B.fx[sideOf(t)].flash=performance.now()+500;sfx('crack');blog(`❄️ 寒氣逼人！${t.name} 被凍住了，還凍傷了`);any=true}}}
  if(any){bUI();await sleep(700)}}
 async function bossSpell(f,d){f.chanting=false;f.chantCd=CONFIG.bt.chant.cd;f.aura=null;bossBanner('🔮 魔法發動！','#b070ff');await bossHit(f,d,CONFIG.bt.chant.mult*(1-(d.ultRes||0)),'star',`🔮 ${f.name} 放出詠唱完成的魔法！`)}
-async function foeStop(a,side){if(a.stun>0){a.stun=0;blog(a.stunBy==='bind'?`🌿 ${a.name} 被藤蔓捆住，這回合動不了！`:`⚡ ${a.name} 全身麻痺，這回合動不了！`);a.stunBy=null}else if(a.paraT>0){a.paraT--;if(Math.random()>=CONFIG.status.para.chance)return false;blog(`⚡ ${a.name} 全身發麻，動不了！${a.ultState==='warned'||a.chanting?'（招式被打斷、延後了）':''}`)}else return false;
+async function foeStop(a,side){if(a.stun>0){a.stun=0;blog(a.stunBy==='bind'?`🌿 ${a.name} 被藤蔓捆住，這回合動不了！`:`⚡ ${a.name} 全身麻痺，這回合動不了！`);a.stunBy=null}else if(a.paraT>0){a.paraT--;const pc=a.paraP||CONFIG.status.para.chance;if(!a.paraT)a.paraP=0;if(Math.random()>=pc)return false;blog(`⚡ ${a.name} 全身發麻，動不了！${a.ultState==='warned'||a.chanting?'（招式被打斷、延後了）':''}`)}else return false;
  tpop(a,'麻痺','#ffe14a');B.fx[side].flash=performance.now()+600;spawn('bolt',4,{x:BPOS[side][0],y:BPOS[side][1]-6,vy:-10,jx:16,life:.7,spread:10},bparts);bUI();await sleep(900);return true}
 const sideOf=f=>f===B.foe?'foe':f===B.foe2?'foe2':f===B.me?'me':'me2';
 async function doMove(a,d,mv,side,boost=1){
@@ -3497,16 +3499,23 @@ async function doMove(a,d,mv,side,boost=1){
  if(mv==='mushbomb'){const k=POISON_K.find(k=>s.inv[k]>0);if(k){s.inv[k]--;save()}d.poisonT=3;blog(`☠️ ${a.name} 丟出毒蘑菇！${d.name} 中毒了！`);D.flash=performance.now()+400;sfx('pop');spawn('drop',8,{x:BPOS[sideOf(d)][0],y:BPOS[sideOf(d)][1]-4,vy:-14,jx:18,life:.9,spread:12},bparts);bUI();await sleep(900);return}
  if(mv==='potion'||mv==='potion2'){const sup=mv==='potion2',h=Math.min(a.max-a.hp,Math.round(a.max*(sup?CONFIG.superPotion.heal:CONFIG.potion.heal*(1+(a.eqHeal||0)))));a.hp+=h;s.inv[mv]--;save();blog(`${a.name} 喝下${sup?'超級藥水，HP 全滿':'回復藥水'}！HP +${h}`);A.anim='happy';A.t0=performance.now();sfx('level');spawn('heart',4,{x:BPOS[side][0],y:BPOS[side][1]-2,vy:-18,jx:20,life:1,spread:14},bparts);bUI();await sleep(1000);return}
  const sp=mv==='special'||mv==='bond'||mv==='ult';if(mv==='special')a.cd=3;if(sp&&a.el2&&a.el2!=='dragon'&&Math.random()<.5){const e=a.el;a.el=a.el2;a.el2=e}   // V1.53 雙屬性的王：屬性技隨機用其中一個屬性
- if(mv==='ult')boost*=CONFIG.ult.power;   // V1.96 修正：這行之前被註解吃掉，大絕招只有屬性技的威力
+ if(mv==='ult')boost*=a.el==='metal'?CONFIG.ult.metalHit:CONFIG.ult.power;   // V1.96 修正：這行之前被註解吃掉，大絕招只有屬性技的威力；鋼系是連砍三刀、每刀 ×0.8
+ const U=CONFIG.ult,ultMine=mv==='ult'&&(a===B.me||a===B.me2);let defHalf=0;if(ultMine&&a.el==='earth'&&d.def>0){defHalf=d.def;d.def=Math.round(d.def*U.earthIgnore)}   // 山崩：這一擊無視一半防禦
  blog(mv==='bond'?`💗 ${a.name} 的羈絆之力爆發！`:mv==='ult'?`🌟 ${a.name} 的大絕招「${ULT_NAME[a.el]||'大絕招'}」！${a.charged?'（蓄力 ×1.5）':''}`:`${a.name} 使出${sp?'「'+SP_NAME[a.el]+'」':'衝撞'}！${a.charged?'（蓄力 ×1.5）':''}`);A.anim='jump';A.t0=performance.now();const dir=side.startsWith('foe')?-1:1;A.dx=10*dir;A.dy=-6*dir;sfx(sp?'evolve':'tap');await sleep(220);A.dx=0;A.dy=0;await moveFx(mv,a,side,dside);
  {const X=CONFIG.btX,mine=a===B.me||a===B.me2;   // V1.95 赤龍／冰龍的隨機被動
   if(mine&&mv==='tackle'&&B.lavaR===B.round&&[B.foe,B.foe2].some(f=>f&&f.hp>0&&f.bt&&f.bt.includes('lavafloor'))){if(ignite(a,X.lavafloor.turns))blog(`🌋 ${a.name} 踩到熔岩地面，被燙傷了！`)}
   if(mine&&d.bt&&d.bt.includes('freezemv')&&(mv==='tackle'||mv==='special')){if(a.lastMv===mv){boost*=X.freezemv;tpop(d,'冰封！','#bfefff');blog(`🧊 冰封招式：${d.name} 早就看穿這招了，威力減半！換一招打吧`)}a.lastMv=mv}}
  if(a===B.me&&(mv==='tackle'||mv==='special')&&s.bond>=80&&Math.random()<PC.CONFIG.bondFx.cry){boost*=PC.CONFIG.bondFx.cryX;blog(`📣 ${a.name}：「為了${ownerName()}！」攻擊加強了！`);sfx('evolve')}   // V1.94 親密度 80：為你吶喊
- const{dmg,mult,crit,endured,revived,reflect,amulet,sprouted,haloed}=PC.damage(a,d,sp,Math.random,boost);if(crit&&!side.startsWith('foe'))PC.statAdd(s,'crit');if(crit)d._crit=performance.now();if(amulet&&s.loot){s.loot.amulet=Math.max(0,s.loot.amulet-1);save();setTimeout(()=>blog(`🧿 小護身符擋下一半的傷害，碎掉了…`),300)}D.flash=performance.now()+500;buzz(mv==='bond'||mv==='ult'?60:20);if(mv==='ult'){flashUntil=performance.now()+400}
+ const{dmg,mult,crit,endured,revived,reflect,amulet,sprouted,haloed}=PC.damage(a,d,sp,Math.random,boost);if(defHalf){d.def=defHalf;defHalf=0}if(crit&&!side.startsWith('foe'))PC.statAdd(s,'crit');if(crit)d._crit=performance.now();if(amulet&&s.loot){s.loot.amulet=Math.max(0,s.loot.amulet-1);save();setTimeout(()=>blog(`🧿 小護身符擋下一半的傷害，碎掉了…`),300)}D.flash=performance.now()+500;buzz(mv==='bond'||mv==='ult'?60:20);if(mv==='ult'){flashUntil=performance.now()+400}
  const tx=BPOS[dside][0],ty=BPOS[dside][1];{const g=sp&&{fire:'burn',water:'splash',elec:'zap'}[a.el];if(g)B.anim={g,x:tx,y:ty+12,t0:performance.now()}}spawn(mv==='bond'?'heart':sp?SP_ICON[a.el]:'spark',mv==='bond'||mv==='ult'?12:sp?6:3,{x:tx,y:ty,vy:-20,jx:30,life:.8,spread:16},bparts);sfx(sp&&EL_SND[a.el]?EL_SND[a.el]:(crit||mv==='ult'||mv==='bond')?'punchBig':'punch');if(mv==='ult'||mv==='bond')setTimeout(()=>sfx('boom'),120);bUI();
  await sleep(450);blog(`${crit?'會心一擊！':''}造成 ${dmg} 點傷害${mult>1?'，效果絕佳！':mult<1?'，效果不太好…':''}`);await sleep(750);
  if(mv==='ult'&&a.el==='leaf'&&d.hp>0&&!d.out&&Math.random()<CONFIG.ult.bind){d.stun=1;d.stunBy='bind';tpop(d,'捆住了！','#8aff6a');spawn('leaf',10,{x:BPOS[dside][0],y:BPOS[dside][1],vy:-10,jx:30,life:1,spread:16},bparts);blog(`🌿 藤蔓把 ${d.name} 緊緊捆住了，下一回合動不了！`);bUI();await sleep(800)}   // V1.95 森羅萬象
+  if(ultMine&&d.hp>0&&!d.out){   // V1.96 其他五系大絕招的特色
+  if(a.el==='metal'){for(let k=2;k<=U.metalN&&d.hp>0&&!d.out;k++){fxImpact(vPos(dside),'metal');const r3=PC.damage(a,d,true,Math.random,boost);tpop(d,(r3.crit?'會心 ':'')+'-'+r3.dmg,'#e8eef8');D.flash=performance.now()+300;sfx(r3.crit?'punchBig':'punch');blog(`⚙️ 第 ${k} 刀！${r3.crit?'會心一擊！':''}造成 ${r3.dmg} 點傷害`);bUI();await sleep(480)}}
+  else if(a.el==='earth'){if(!d.defDownT)d.defBase=d.def;d.def=Math.round(d.defBase*(1-U.earthDown));d.defDownT=U.earthTurns+1;tpop(d,'防禦↓','#d8a060');blog(`🪨 山崩把 ${d.name} 的防禦打碎了！接下來 ${U.earthTurns} 回合防禦 −${Math.round(U.earthDown*100)}%`);bUI();await sleep(700)}
+  else if(a.el==='bird'){const lost=[d.charged&&'蓄力',d.guard&&'防禦',d.wallT>0&&'護盾'].filter(Boolean);d.charged=false;d.guard=false;if(d.wallT>0)d.wallT=0;B.birdFirst=true;tpop(a,'下回合先手！','#bfe8ff');blog(`🐦 颶風把 ${d.name} 吹得東倒西歪${lost.length?'，'+lost.join('、')+'都被吹掉了':''}！下一回合 ${a.name} 一定先出手`);bUI();await sleep(700)}
+  else if(a.el==='elec'){d.paraT=Math.max(d.paraT||0,U.elecTurns);d.paraP=U.elecChance;tpop(d,'感電！','#ffe14a');blog(`⚡ ${d.name} 感電了！接下來 ${U.elecTurns} 回合每回合有 ${Math.round(U.elecChance*100)}% 動不了（魔王的絕招也可能被打斷）`);bUI();await sleep(700)}}
+ if(ultMine&&a.el==='water'&&a.hp>0){const h=Math.min(a.max-a.hp,Math.round(dmg*U.waterHeal));if(h>0){a.hp+=h;tpop(a,'+'+h,'#7ad8ff');blog(`💧 怒濤的水花滋潤了 ${a.name}，回復 ${h} 點血`);bUI();await sleep(600)}}
  if((a===B.me||a===B.me2)&&sp&&d.bt&&d.bt.includes('mirror')&&dmg>0&&Math.random()<CONFIG.btX.mirror.chance){const back=Math.max(1,Math.round(dmg*CONFIG.btX.mirror.part));a.hp=Math.max(a.hp>1?1:0,a.hp-back);tpop(a,'-'+back,'#bfefff');B.fx[side].flash=performance.now()+400;blog(`🪞 冰鏡把攻擊彈回來了！${a.name} 受到 ${back} 點傷害`);bUI();await sleep(600)}   // V1.95 冰鏡（不會直接打倒你）
  if(mv==='ult'&&a.el==='fire'&&(a===B.me||a===B.me2)){const o=[B.foe,B.foe2].find(f=>f&&f!==d&&f.hp>0&&!f.out);if(o){const os=sideOf(o);fxImpact(vPos(os),'fire');const r2=PC.damage(a,o,true,Math.random,boost);tpop(o,'-'+r2.dmg,'#ff8a3a');B.fx[os].flash=performance.now()+500;blog(`🔥 烈焰風暴延燒到 ${o.name}！造成 ${r2.dmg} 點傷害${r2.mult>1?'（效果超群！）':''}`);bUI();await sleep(700)}}   // V1.95 火系大絕招是範圍技：兩隻怪一起燒
  if(haloed){blog(`😇 天使光環亮起來！${d.name} 撐住了一口氣${d.eqAngel?'，還回了一點血':''}！`);tpop(d,'撐住！','#ffe066');bUI();await sleep(800)}
@@ -3585,8 +3594,8 @@ async function onMove(mv){if(!B||B.over||(mv!=='frozen'&&B.busy))return;unlockAu
  const{me,foe}=B;let boost=1;
  if(mv==='bond'){if(B.bondUsed||!dangerNow())return;const nb=PC.canBond(s);if(nb){blog('💸 '+nb+'…');sfx('no');return}B.bondUsed=true;PC.battleBond(s,Date.now());save();blog(`👏 花 ${PC.bondCost(s)} 金幣買了加油棒！（之後要休息 ${CONFIG.bond.restHours} 小時才能再冒險）`);B.busy=true;bUI();const taps=await tapRush();boost=PC.bondBoost(taps+(PC.bondTier(s.bond)>=4?PC.CONFIG.bondFx.bondTap:0));blog(`💗 連打 ${taps} 下，威力 ×${boost.toFixed(1)}！`);await sleep(900)}
  B.busy=true;bUI();
- const fm=foe.zeroNext?'zerohit':foe.breathN>0?'breath2':foe.ultState==='warned'?'bossult':foe.chanting?'spell':aiMove(foe);let first=mv==='bond'||mv==='guard'||mv==='mushbomb'||mv==='potion'||mv==='potion2'||mv==='elixir'||me.spd>foe.spd||(me.spd===foe.spd&&Math.random()<.5);
- if(foe.bt&&foe.bt.includes('wing'))first=false;if(!B.round&&me.tal==='bird'&&Math.random()<talP(me,'bird').first){first=true;tpop(me,'乘風！','#bfe8ff');blog(`🐦 乘風：${me.name} 搶先出手！`)}
+ const fm=foe.zeroNext?'zerohit':foe.breathN>0?'breath2':foe.ultState==='warned'?'bossult':foe.chanting?'spell':aiMove(foe);let first=B.birdFirst||mv==='bond'||mv==='guard'||mv==='mushbomb'||mv==='potion'||mv==='potion2'||mv==='elixir'||me.spd>foe.spd||(me.spd===foe.spd&&Math.random()<.5);
+ if(foe.bt&&foe.bt.includes('wing')&&!B.birdFirst)first=false;B.birdFirst=false;if(!B.round&&me.tal==='bird'&&Math.random()<talP(me,'bird').first){first=true;tpop(me,'乘風！','#bfe8ff');blog(`🐦 乘風：${me.name} 搶先出手！`)}
  if(!B.round&&me.mushFirst){me.mushFirst=false;first=true;tpop(me,'搶先！','#ffe08a');blog(`🍄 羊肚菌的力量：${me.name} 搶先出手！`)}   /* V1.86 火鳳永遠先手；飛行系第一回合先動手 */
  const f2=B.foe2&&B.foe2.hp>0?B.foe2:null,fm2=f2?aiMove(f2):null;
  const me2=B.me2&&B.me2.hp>0&&!B.me2.out?B.me2:null,m2=mv==='combo'?null:me2?(m2Pick||(me2.cd===0&&Math.random()<.5?'special':'tackle')):null;   // 第二隻：玩家選的招（冰凍等特殊狀況才自動）
