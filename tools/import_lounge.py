@@ -13,6 +13,8 @@ import_art.CELL = 64
 SHEETS = {
   'feeders': (3, 2, [('feeder1', 'h', 28), ('feeder2', 'h', 30), ('feeder3', 'h', 31), ('water1', 'h', 28), ('water2', 'h', 30), ('water3', 'h', 31)]),
   'furni': (3, 1, [('cushion_soft', 'w', 36), ('tower_cat', 'h', 54), ('window_low', 'w', 34)]),
+  # V1.95 新家具（GPT 洋紅底，先轉成透明）
+  'furni2': (4, 3, [('shelf_book', 'h', 40), ('tank_bowl', 'h', 26), ('hang_lamp', 'h', 24), ('rug_fluffy', 'w', 40), ('plant_monstera', 'h', 34), ('wall_poster', 'w', 22), ('desk_wood', 'w', 34), ('seat_bean', 'w', 28), ('wall_catclock', 'h', 22), ('toy_chest', 'w', 26), ('hang_stars', 'w', 44), ('seat_arm', 'h', 30)]),
 }
 def fg_mask(path):
     im = Image.open(path).convert('RGBA'); A = np.asarray(im); a = A[..., :3]

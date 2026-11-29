@@ -170,7 +170,7 @@ const CONFIG = {
   ballGame: { lives: 3, max: 99, goalCap: 5, coinEvery: 3, coinMax: 10, xpPer: 3, xpMax: 30 },   // V1.64 每進一球 +3 經驗（一場最多 30）   // 頂球：3 條命一直玩到漏接 3 次；每 3 球 1 金幣（最多 10）；冒險路線最多算 5 球
   den: [ { name: '草叢小窩', cap: 1, cost: 0 }, { name: '稻草窩', cap: 2, cost: 120 }, { name: '樹根洞窟', cap: 3, cost: 300 }, { name: '大樹屋', cap: 4, cost: 600 }, { name: '燈籠樹屋', cap: 5, cost: 1000 }, { name: '旗幟樹屋', cap: 6, cost: 1500 }, { name: '星光樹屋', cap: 7, cost: 2200 } ],   // V1.45 最多 7 隻（每個屬性一隻）                            // 商店零食「星星糖」
   lounge: [ { name: '基本款', xpH: 0, cost: 0 }, { name: '大容量款', xpH: 3, cost: 400 }, { name: '豪華營養款', xpH: 6, cost: 1200 } ],   // V1.86.7 休息室的自動投餵機＋飲水機：免費，升級後休息的寵物每小時慢慢長經驗
-  decorSlots: ['paper', 'wall', 'window', 'lamp', 'plant', 'bed', 'cushion', 'tower', 'rug', 'toy', 'toilet'],
+  decorSlots: ['paper', 'wall', 'window', 'hang', 'lamp', 'plant', 'bed', 'cushion', 'tower', 'seat', 'shelf', 'desk', 'tank', 'rug', 'toy', 'toilet'],
   decor: {                                                                      // 房間家具：純裝飾，不影響數值
     paper_cream: { slot: 'paper', name: '奶油色壁紙', price: 0 },
     paper_mint:  { slot: 'paper', name: '薄荷色壁紙', price: 30 },
@@ -191,7 +191,20 @@ const CONFIG = {
     toilet_pot:  { slot: 'toilet', name: '寵物馬桶', price: 150 },
     cushion_soft:{ slot: 'cushion', name: '軟墊', price: 40 },        // V1.86.7 遊戲間家具
     tower_cat:   { slot: 'tower', name: '貓跳台', price: 120 },
-    window_low:  { slot: 'window', name: '矮窗', price: 60 }
+    window_low:  { slot: 'window', name: '矮窗', price: 60 },
+    // V1.95 新家具（小窩多了書櫃、書桌、魚缸、天花板、座位五個位置）
+    shelf_book:     { slot: 'shelf', name: '書櫃', price: 160 },
+    desk_wood:      { slot: 'desk', name: '小書桌', price: 140 },
+    tank_bowl:      { slot: 'tank', name: '圓魚缸', price: 120 },
+    hang_lamp:      { slot: 'hang', name: '花邊吊燈', price: 90 },
+    hang_stars:     { slot: 'hang', name: '星星燈串', price: 70 },
+    seat_bean:      { slot: 'seat', name: '懶骨頭', price: 80 },
+    seat_arm:       { slot: 'seat', name: '扶手椅', price: 150 },
+    rug_fluffy:     { slot: 'rug', name: '毛毛地毯', price: 90 },
+    plant_monstera: { slot: 'plant', name: '龜背芋', price: 70 },
+    wall_poster:    { slot: 'wall', name: '幻獸海報', price: 45 },
+    wall_catclock:  { slot: 'wall', name: '貓咪掛鐘', price: 55 },
+    toy_chest:      { slot: 'toy', name: '玩具箱', price: 60 }
   },
   start: { coins: 50, food: 3, seeds: 2, stat: 80, hunger: 60, mood: 55, clean: 70, energy: 80 },
   foods: {   // 食物：key＝背包欄位；left＝吃剩的東西（會發臭）；fav＝愛吃的屬性（心情 +10、經驗 +5）。V1.21 依玩家設定
