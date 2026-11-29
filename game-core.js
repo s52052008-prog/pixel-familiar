@@ -1069,12 +1069,14 @@ function hpNow(p, now = Date.now()) {
 }
 function setHp(p, frac, now = Date.now()) { if (!p) return; p.hpFrac = Math.min(1, Math.max(0, Math.round(frac * 1000) / 1000)); p.hpAt = now; }
 function healHp(p, add, now = Date.now()) { if (!p) return; setHp(p, hpNow(p, now) + add, now); }
-function clinicPrice(lv) { for (const [mx, k] of CONFIG.clinic.tiers) if (lv <= mx) return lv * k; return lv * 20; }
+function clinicPrice(lv, miss = 1) { let full = lv * 20; for (const [mx, k] of CONFIG.clinic.tiers) if (lv <= mx) { full = lv * k; break; } return miss >= 1 ? full : Math.max(1, Math.ceil(full * Math.max(0, miss))); }   // V1.95 照缺多少血收錢
 function clinic(st, who = 'main', now = Date.now()) {
   const p = who === 'main' ? st : who === 'pair' ? st.pair : (st.roster || [])[who]; if (!p) return { ok: false, msg: '找不到這隻' };
   if (hpNow(p, now) >= 1) return { ok: false, msg: '牠很健康，不用看醫生～' };
-  const price = clinicPrice(level(p.xp || 0)); if ((st.coins || 0) < price) return { ok: false, msg: `看醫生要 ${price} 金幣，錢不夠` };
+  const price = clinicPrice(level(p.xp || 0), 1 - hpNow(p, now)); if ((st.coins || 0) < price) return { ok: false, msg: `看醫生要 ${price} 金幣，錢不夠` };
   st.coins -= price; setHp(p, 1, now); return { ok: true, price, msg: `🏥 醫生幫 ${p.name || '牠'} 治好了！花了 ${price} 金幣` };
+}
+function clinicCost(p, now = Date.now()) { return clinicPrice(level((p && p.xp) || 0), 1 - hpNow(p, now));
 }
 function finishAdventure(st, n, result, full, now = Date.now(), r = Math.random) {
   const A = CONFIG.adventure, out = { xp: 0, coins: 0, food: 0, seeds: 0, unlocked: 0, events: [] };
@@ -1846,7 +1848,7 @@ function wrapStats(api) {
   return api;
 }
 
-const API = { bondCost, hpNow, setHp, healHp, clinicPrice, clinic, relicCount, equipRelic, unequipRelic, sellRelic, CONFIG, ROUTES, STAGES, ROUTE_EVENT, EVENT_TEXT, clamp, num, chars, dayKey, hourIn, level, rng, makeGenome, CLASSIC_G, encodeGenome, decodeGenome, breedGenome,
+const API = { clinicCost, bondCost, hpNow, setHp, healHp, clinicPrice, clinic, relicCount, equipRelic, unequipRelic, sellRelic, CONFIG, ROUTES, STAGES, ROUTE_EVENT, EVENT_TEXT, clamp, num, chars, dayKey, hourIn, level, rng, makeGenome, CLASSIC_G, encodeGenome, decodeGenome, breedGenome,
   G_SIDE, G_TOP, G_TAIL, G_PAT, G_EYE, EL_LIST, genomeOfSeed, gidOf, genomeFromId, okId, formCode, fresh, sanitize, applyTime, ageHours, journal, claimDaily, canGather, gather,
   act, pet, bondTier, discover, pickRoute, specialDone, stageReq, checkStages, tendencyHint, hatch, creditSteps, stepTier,
   eqStats, eqApply, accUpgrade, eqGift,
