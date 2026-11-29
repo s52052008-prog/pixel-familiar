@@ -2125,7 +2125,7 @@ function act(a){
  setMode(a);say(MODE_TIP[a]);sfx('tap');renderUI();
  const r=cv.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)cv.scrollIntoView({block:'start',behavior:rm()?'auto':'smooth'})}
 function tapPet(){
- unlockAudio();requestPersist();if(evo||Date.now()<busyUntil)return;
+ unlockAudio();requestPersist();if(!evo&&cozyAnswer('tap'))return;if(evo||Date.now()<busyUntil)return;
  if(!s.hatched&&s.eggKnown===false){if(!(s.dex||[]).length){say('先做性格測驗，看看是什麼蛋吧！');if($('modal').classList.contains('hidden'))quizIntro(true);return}s.eggKnown=true}   // 第一顆蛋：要先做測驗；之後的蛋：點一下就揭曉
  if(!s.hatched){tick();s.eggTaps++;wobbleUntil=performance.now()+450;sfx(s.eggTaps>=2?'crack':'tap');buzz(10);
   if(s.eggTaps>=5){hatch();return}say(['蛋動了一下！','喀…出現裂痕了！','裂得更大了！','快出來了！再一下！'][s.eggTaps-1]);save();renderUI();return}
@@ -3830,6 +3830,7 @@ function cancelMode(){if(!mode)return;setMode(null)}
 /* ---- 待命時自己動：走來走去、跳一下、去踢皮球 ---- */
 const TOY={x:96,y:96,vx:0,vy:0,rot:0,held:false,r:6,chaseAt:0};const TOY_GROUND=PET_Y+46;   // 球心最低 = 地面 − 半徑
 function idleAct(now){idleAt=now+2500+Math.random()*4500;if(curView()==='farm')return;   // V1.95 農場裡幻獸不出來
+ if(cozyTick(now))return;   // V1.96 撒嬌小事件
 const r=Math.random(),lo=curView()!=='yard'?16:4,hi=curView()==='farm'?44:W-CELL-4;
  if(r<.35&&!TOY.held&&!s.ballBroken&&curView()==='yard'&&!RALLY.on&&!(s.pair&&Math.abs(TOY.x-paC())<34)){const dir=TOY.x>petX+24?1:-1;walkTo(TOY.x-24+dir*10)}           // 去踢球
  else if(r<.47){playAnim('happy');busyUntil=0}                                                         // 原地開心跳一下
@@ -4351,6 +4352,15 @@ function dailyCompanion(){if(window.PF_NO_GUIDE||!s.hatched||TOUR||B||mode||s.ru
  openModal(kind==='birthday'?'🎂 生日快樂！':kind==='sunday'?'⛪ 主日平安！':'💌 牠寫了一封信給你',`<div class="letter big">${esc(text)}<div style="text-align:right;margin-top:6px">—— ${esc(s.name)} 🐾</div></div>${v?verseCard(v,'📖 附上一句話送你'):''}${extra?`<p class="small">${extra}</p>`:''}`,v?[{t:'收到了 💛'},...verseBtns(v)]:[{t:'收到了 💛'}])}
 setTimeout(()=>{try{dailyCompanion()}catch(e){}},6500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(()=>{try{dailyCompanion()}catch(e){}},4000)});
 $('bCompanion').onclick=()=>{sfx('tap');companionDialog()};
+/* V1.96 撒嬌小事件：牠偶爾會主動來找你（送花、討抱抱、靠著你打盹），點牠回應就會很開心 */
+const COZY={next:performance.now()+5*60e3+Math.random()*5*60e3,ev:null,until:0};
+const COZY_EV=[{k:'flower',ic:'flower',t:()=>`（叼著一朵小花跑過來）${ownerName()}，送你！點我收下 🌼`,a:()=>`耶！你收下了～這朵花跟你一樣可愛 🌼`},{k:'hug',ic:'heart',t:()=>`（張開小手）要抱抱～長按我抱一下嘛 🥺`,a:()=>`嘿嘿～被抱住了，好溫暖 💕`,need:'hug'},{k:'nap',ic:'moon',t:()=>`（靠在你旁邊揉眼睛）可以陪我一下嗎…摸摸我 💤`,a:()=>`呼嚕…有你在，我睡得好安心…`},{k:'look',ic:'star',t:()=>`${ownerName()}～你看你看！我學會轉圈圈了，點我給我拍拍手！`,a:()=>`耶～你看到了！我是不是很厲害 ✨`}];
+function cozyTick(now){if(COZY.ev){if(now>COZY.until){COZY.ev=null;say(`（${s.name} 有點失望地走開了…）`,{log:false})}return true}if(now<COZY.next||!touchOk()||!$('modal').classList.contains('hidden')||TOUR||(s.mood||0)<30)return false;
+ COZY.next=now+8*60e3+Math.random()*10*60e3;COZY.ev=COZY_EV[Math.floor(Math.random()*COZY_EV.length)];COZY.until=now+20000;petTarget=clamp(PET_X+(Math.random()-.5)*20,4,W-CELL-4);
+ playAnim('happy',900);spawn(COZY.ev.ic==='heart'?'heart':'star',3,{y:66,vy:-14,life:1});sfx('pet');say(COZY.ev.t());return true}
+function cozyAnswer(how){const e=COZY.ev;if(!e||performance.now()>COZY.until)return false;if(e.need==='hug'&&how!=='hug'){say('不是這樣啦～要長按抱抱 🥺',{log:false});return true}
+ COZY.ev=null;s.bond=Math.min(100,(s.bond||0)+1);s.mood=Math.min(100,(s.mood||0)+5);save();renderUI();playAnim('happy',1200);spawn('heart',8,{y:70,vy:-22,jx:40,life:1.3,stagger:.06});sfx('level');say(e.a()+'　親密度 +1、心情 +5');
+ if(e.k==='flower')toast('🌼 收到牠送的花！',2200);if(e.k==='hug')TOUCH.hug=performance.now()+1400;return true}
 /* V1.96 摸牠的手勢：長按＝抱抱、點兩下＝擊掌、點臉頰＝戳臉、在頭上來回滑＝摸頭哄睡；單點還是原本的摸摸 */
 const TOUCH={g:null,lastTap:0,tapT:0,hug:0,blush:0,pokes:0,pokeAt:0};
 function touchOk(){return s.hatched&&!mode&&!evo&&!VISIT.on&&!s.runaway&&!s.sleeping&&curView()!=='lounge'&&curView()!=='farm'&&Date.now()>=busyUntil}
@@ -4363,7 +4373,7 @@ function touchUp(up){const g=TOUCH.g;TOUCH.g=null;if(!g)return;clearTimeout(g.ti
  const nw=performance.now();if(nw-TOUCH.lastTap<320){TOUCH.lastTap=0;clearTimeout(TOUCH.tapT);petHighFive();return}TOUCH.lastTap=nw;
  const cheek=g.y0>=PET_Y+26&&g.y0<=PET_Y+42&&(g.x0<petX+19||g.x0>petX+29);
  TOUCH.tapT=setTimeout(()=>{if(cheek)petPoke();else pointerTap(g.x0,g.y0)},300)}
-function petHug(){sfx('pet');buzz(30);TOUCH.hug=performance.now()+1400;playAnim('happy',1400);spawn('heart',12,{y:70,vy:-26,jx:60,life:1.4,stagger:.05});flashTint('#ffb8d8',500);
+function petHug(){if(cozyAnswer('hug'))return;sfx('pet');buzz(30);TOUCH.hug=performance.now()+1400;playAnim('happy',1400);spawn('heart',12,{y:70,vy:-26,jx:60,life:1.4,stagger:.05});flashTint('#ffb8d8',500);
  const r=PC.cuddle(s,Date.now());const t=PC.bondTier(s.bond);say((t>=2?['抱緊緊～最喜歡你了 💕','（把臉埋進你懷裡）','不要放開我喔～']:['嘿嘿～好溫暖','（蹭蹭）','抱抱～💕'])[Math.floor(Math.random()*3)]+(r.bond?'　親密度 +1':''));save();renderUI()}
 function petPoke(){const nw=performance.now();TOUCH.pokes=nw-TOUCH.pokeAt<2500?TOUCH.pokes+1:1;TOUCH.pokeAt=nw;TOUCH.blush=nw+1200;sfx('tap');buzz(8);
  if(TOUCH.pokes>=4){playAnim('no',900);say(['哼！不要一直戳啦 😤','（嘟嘴）','臉都被你戳紅了啦！'][Math.floor(Math.random()*3)]);TOUCH.pokes=0}else{playAnim('happy',600);say(['嗚～（臉頰鼓起來）','欸嘿？','（被戳到臉紅）'][TOUCH.pokes-1]||'嗚～',{log:false})}}
@@ -4451,6 +4461,8 @@ let GREET_AT=0;function bondGreet(){if(!s||!s.hatched||s.sleeping||B||mode||s.ru
  const b=PC.bondTier(s.bond),O=ownerName();say(b>=5?`${O}！我一直在等你～💞`:b>=3?`${O}，你來了！好想你～`:`${O}～你來啦！`,{log:false})}
 setTimeout(bondGreet,1800);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(bondGreet,1200)});
 const TOURS=[
+ {id:'v197',t:'陪伴：抱抱、牠的信、經文',new:['🤗 長按牠＝抱抱、點兩下＝擊掌、點臉頰＝戳臉、摸頭＝哄睡','💌 牠每天寫一封信給你','💭 牠會問你今天心情','🙏 一起禱告、📖 每日經文、🌙 睡前聖經故事（可以開關）','🎂 設定生日，牠會幫你慶祝','🥺 牠偶爾會主動來撒嬌，記得回應牠'],steps:[
+  {open:()=>closeModal(),wait:300,sel:'#bCompanion',t:'💗 陪伴',d:'抱抱、心情、牠寫的信、禱告、經文、睡前故事、生日都在這裡。也可以直接長按幻獸抱抱牠！'}]},
  {id:'v196',t:'魚池・聊天室・新家具',new:['🐟 自己的魚池：釣到的魚放進去養，同種兩隻會生小魚','💬 公開聊天室，所有玩家都能聊','✉️ 私訊：只有對方看得到','🏠 拜訪朋友可以看他的院子和休息室','🛋️ 12 件新家具、小窩多了五個擺放位置','🏥 醫院照缺多少血收錢'],steps:[
   {open:()=>{closeModal();if(curView()!=='yard'){s.view='yard';renderUI()}},wait:500,sel:'#bFish',t:'🐟 魚池',d:'釣魚畫面下面多了自己的魚池。把釣到的生魚放進去，牠們會游來游去；同一種有兩隻大魚，過一陣子就會生小魚。'},
   {open:()=>closeModal(),wait:300,sel:'#bMate',t:'💬 聊天室・✉️ 私訊',d:'在「好友」裡可以進公開聊天室跟所有玩家聊天，也可以傳私訊給好友，只有他看得到。拜訪朋友時按左右箭頭，可以看他的院子和休息室。'}]},
