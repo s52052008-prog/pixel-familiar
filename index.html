@@ -452,7 +452,7 @@ body.arrMode .snav{display:none}
 #lgCard .lgInfo{flex:1;min-width:0}#lgName{font-size:19px}#lgSub{font-size:14px;color:#f0d8a8;margin:2px 0 6px}
 #lgBars{display:grid;grid-template-columns:auto 1fr auto 1fr;gap:4px 6px;align-items:center;font-size:13px}#lgBars i{display:block;height:8px;background:#1a0e06;border-radius:3px;overflow:hidden}#lgBars i b{display:block;height:100%;background:#6fcf5a}
 #lgCard .lgx{align-self:flex-start;background:none;border:0;color:#fff3d8;font-size:22px;padding:2px 6px}#lgCard .row{display:grid;grid-template-columns:1fr 1.4fr;gap:8px}#lgCard .btn{min-height:50px;font-size:17px;margin:0}
-body.visitMode #lightBtn,body.visitMode #denBtn,body.visitMode #viewBtn,body.visitMode #infoSlot,body.visitMode #app>.panel,body.visitMode #stats,body.visitMode #homeTip,body.visitMode .actions,body.visitMode .toolbar,body.visitMode #navL,body.visitMode #navR,body.lgMode #infoSlot,body.lgMode #app>.panel,body.lgMode #stats,body.lgMode #homeTip{display:none!important}
+body.visitMode #lightBtn,body.visitMode #denBtn,body.visitMode #viewBtn,body.visitMode #infoSlot,body.visitMode #app>.panel,body.visitMode #stats,body.visitMode #homeTip,body.visitMode .actions,body.visitMode .toolbar,body.lgMode #infoSlot,body.lgMode #app>.panel,body.lgMode #stats,body.lgMode #homeTip{display:none!important}
 #arrTray{display:none;gap:6px;overflow-x:auto;padding:4px 2px 6px;-webkit-overflow-scrolling:touch;background:rgba(0,0,0,.25);border-radius:6px;min-height:84px}#arrPanel.room #arrTray{display:flex}
 .trt{flex:0 0 auto;width:66px;display:flex;flex-direction:column;align-items:center;gap:2px;background:#5a3a20;border:2px solid #2a170a;border-radius:6px;padding:4px 2px;color:#fff3d8;font-size:11px;line-height:1.2;text-align:center;touch-action:none;user-select:none;-webkit-user-select:none}
 .trt canvas{width:44px;height:40px;image-rendering:pixelated;object-fit:contain;pointer-events:none}.trt.on{background:#8a6a2a;border-color:#ffe066;box-shadow:0 0 0 2px #ffe06688}.trt.on::after{content:'已擺上';font-size:10px;color:#ffe066}
@@ -1332,7 +1332,7 @@ function plotStage(q){return!q||q.empty?'empty':q.rotten?'rot':q.ripe?(q.over?q.
 const PAPER={paper_cream:['#f2e2c4','#e6d0a8'],paper_mint:['#c4ead8','#a8dcc4'],paper_night:['#26305e','#1e2750']};
 const DRESSER={x:40,w:37,top:56,bot:71},BED_W=52;
 /* V1.51 自由佈置：玩家可以拖動家具。位置存在 s.decor.pos（[x, y]，y 負數＝底部、正數＝頂部） */
-const DEC=()=>VISIT.on?VISIT.decor:curView()==='lounge'?s.lounge.decor:s.decor;   // V1.86.7 休息室有自己的家具擺法
+const DEC=()=>VISIT.on?(VISIT.view==='lounge'&&VISIT.ldecor?VISIT.ldecor:VISIT.decor):curView()==='lounge'?s.lounge.decor:s.decor;   // V1.86.7 休息室有自己的家具擺法
 const ARR_DEF={feeder:[60,-86],water:[80,-86],window:[48,24],cushion:[6,-100],tower:[100,-96],wall:[74,10],toilet:[4,-80],toy:[23,-80],dresser:[40,-71],plant:[80,-82],rug:[30,92],bed:[70,-106],bed2:[6,-106],pig:[94,56]};
 /* V1.83 家具鏡像：DEC().flip[sl]=1 時以自己的中心左右翻轉 */
 function FD(sl,x,w,fn){if(!(DEC().flip&&DEC().flip[sl]))return fn();ctx.save();ctx.translate(2*x+w,0);ctx.scale(-1,1);fn();ctx.restore()}
@@ -1578,7 +1578,7 @@ function roomItems(){const P=DEC().placed,out=[];
 function winRain(now,x,y,w,h,ph){const wx=weather();if(wx!=='rain'&&wx!=='storm')return;const st=wx==='storm';ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();   // 窗外下雨
  if(!rm()){ctx.fillStyle=st?'rgba(210,222,255,.75)':'rgba(200,215,255,.6)';for(let i=0;i<(st?14:8);i++){const dx=(i*11+now/(st?30:60))%(w+8),dy=(i*7+now/(st?5:7))%(h+6);ctx.fillRect(Math.round(x+w-dx+(st?dy/3:0)),Math.round(y+dy-4),1,3)}}
  const B=WXS.bolt;if(st&&B&&now-B.t<420){ctx.fillStyle=`rgba(255,255,255,${.8*(1-(now-B.t)/420)})`;ctx.fillRect(x,y,w,h)}ctx.restore()}
-function drawRoom(now){const ph=phase(),paper=(VISIT.on?VISIT.decor:s.decor).placed.paper||'paper_cream',wx=weather(),k=ph+paper+wx;if(k!==roomKey){roomKey=k;roomCache=makeRoom(ph,paper,wx)}
+function drawRoom(now){const ph=phase(),paper=(VISIT.on?DEC():s.decor).placed.paper||'paper_cream',wx=weather(),k=ph+paper+wx;if(k!==roomKey){roomKey=k;roomCache=makeRoom(ph,paper,wx)}
  ctx.drawImage(roomCache,0,0);winRain(now,12,12,28,24,ph);const P=DEC().placed,FLOOR=104;
  syncDresser();for(const it of roomItems())it.draw();
  drawCeilingLamp(lightOn(ph));return ph}
@@ -1628,7 +1628,8 @@ function draw(now){
  const dt=Math.min(.1,(now-lastFrameT)/1000||0);lastFrameT=now;
  updateWorld(now,dt);
  const inRoom=!outside(),FARMV=curView()==='farm';let rph=null;{const dz=DIZZY>now&&!rm();if(dz||cv.style.transform)cv.style.transform=dz?`translate(${(Math.sin(now/90)*4).toFixed(1)}px,${(Math.cos(now/130)*3).toFixed(1)}px) rotate(${(Math.sin(now/200)*2).toFixed(2)}deg)`:''}const t=now/1000;
- if(inRoom){rph=drawRoom(now);if(curView()==='lounge')drawLounge(now,dt);if(VISIT.on)drawVisit(now,dt)}else if(FARMV)drawFarmView(now,ph);else{
+ const VY=VISIT.on&&VISIT.view==='yard';
+ if(inRoom){if(VY)drawVisitYard(now,ph);else{rph=drawRoom(now);if(curView()==='lounge')drawLounge(now,dt)}if(VISIT.on)drawVisit(now,dt)}else if(FARMV)drawFarmView(now,ph);else{
   ctx.drawImage(bgCache,0,0);drawBushBerries(now);drawGen(now);drawFire(now);
   const ca=ph==='night'?.35:ph==='dusk'?.75:1;ctx.globalAlpha=ca;
   const wsp=weather()==='breeze'?3:weather()==='storm'?4:1;const CL=wetW()?cloudWet():cloudCv;ctx.drawImage(CL,Math.round(((t*2*wsp)%(W+60))-30),10);ctx.drawImage(CL,Math.round(((t*1.3*wsp+80)%(W+60))-30),26);if(wetW()){ctx.drawImage(CL,Math.round(((t*1.7*wsp+40)%(W+60))-30),2);ctx.drawImage(CL,Math.round(((t*1.1*wsp+120)%(W+60))-30),16)}ctx.globalAlpha=1;
@@ -1653,7 +1654,7 @@ function draw(now){
 
  if(!gone&&!evo&&s.hatched)drawPick(now,key,LIFT);
  if(!FARMV){drawToy();drawMush(now);drawCores(now);drawApple();drawBall();drawRingFront();drawPop(now);drawDrink(now)}else if(parts.length)parts.length=0;   // V1.95 農場只看田，不畫幻獸和牠的東西
- if(inRoom){drawPig(now);if(!evo)drawRoomFront(now,rph);if(ARR.on)drawArrange(now);if(YA.on)endYardArrange()}else{if(ARR.on)endArrange();if(YA.on)drawYArr(now)}
+ if(inRoom&&!VY){drawPig(now);if(!evo)drawRoomFront(now,rph);if(ARR.on)drawArrange(now);if(YA.on)endYardArrange()}else{if(ARR.on)endArrange();if(YA.on)drawYArr(now)}
  if(s.sleeping&&!evo){ctx.fillStyle=inRoom&&lightOn(phase())?'rgba(8,12,40,.22)':'rgba(8,12,40,.42)';ctx.fillRect(0,0,W,H);if(Math.random()<.02)spawn('z',1,{x:PX+36,y:62,vx:6,vy:-8,jx:2,jy:2,life:2.2,spread:4})}
  for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.t+=dt;if(p.t<0)continue;if(p.t>p.life){parts.splice(i,1);continue}
   p.vy+=p.g*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.bounce&&p.y>96){p.y=96;p.vy*=-.55}
@@ -2565,7 +2566,7 @@ ${S.map((x,i)=>`<div class="frow"${x.mine?' style="border-color:#ffe066"':''}><d
  document.querySelectorAll('[data-rk]').forEach(b=>b.onclick=()=>{sfx('tap');rankDialog(b.dataset.rk)});$('rkBack').onclick=friendsDialog;
  document.querySelectorAll('[data-rkk]').forEach(c=>{const x=c.dataset.rkk==='me'?me:L.find(q=>q.code===c.dataset.rkk),p=x&&x.card&&x.card.pet;if(x&&x.mine&&s.hatched){thumb(c,formKey(),'happy1');return}if(p&&p.gene)try{thumb(c,petKey('x:'+p.gene,formCode(p.stage,p.route)),'happy1')}catch(e){}})}
 function myCard(){const D=s.decor,pl=(s.plots||[]).filter((p,i)=>{const q=PC.plotState(s,i,Date.now());return q&&!q.empty&&!q.ripe}).length;
- return{v:1,pet:s.hatched?{name:s.name,gene:encodeGenome(curGenome()),stage:s.stage,route:s.route,sex:s.sex,lv:lvl(),acc:s.acc,accAdj:s.accAdj,accLv:Object.fromEntries((s.acc||[]).map(k=>[k,s.accLv[k]|0]))}:null,ft:s.hatched?ftSnap():null,runaway:s.runaway?{got:s.runaway.got||0,need:CONFIG.runaway.steps}:null,mush:(s.mush||[]).filter(m=>!m.dig&&m.at<=Date.now()).map(m=>m.k).slice(0,6),adv:Math.max(0,((s.adv&&s.adv.stage)||1)-1),pk:(s.pk&&s.pk.best)||0,decor:{placed:D.placed,pos:D.pos||{},flip:D.flip||{}},plots:pl,pl:(s.plots||[]).map((p,i)=>{const q=PC.plotState(s,i,Date.now());return[plotStage(q),q&&q.thirsty?1:0]}),dex:(s.dex||[]).length,pets:PC.petCount(s),den:s.den.level}}
+ return{v:1,pet:s.hatched?{name:s.name,gene:encodeGenome(curGenome()),stage:s.stage,route:s.route,sex:s.sex,lv:lvl(),acc:s.acc,accAdj:s.accAdj,accLv:Object.fromEntries((s.acc||[]).map(k=>[k,s.accLv[k]|0]))}:null,ft:s.hatched?ftSnap():null,runaway:s.runaway?{got:s.runaway.got||0,need:CONFIG.runaway.steps}:null,mush:(s.mush||[]).filter(m=>!m.dig&&m.at<=Date.now()).map(m=>m.k).slice(0,6),adv:Math.max(0,((s.adv&&s.adv.stage)||1)-1),pk:(s.pk&&s.pk.best)||0,decor:{placed:D.placed,pos:D.pos||{},flip:D.flip||{}},plots:pl,pl:(s.plots||[]).map((p,i)=>{const q=PC.plotState(s,i,Date.now());return[plotStage(q),q&&q.thirsty?1:0]}),dex:(s.dex||[]).length,pets:PC.petCount(s),den:s.den.level,yard:{pos:s.yard||{},den:s.den.level,nest:s.loveNest?1:0},lounge:s.lounge&&s.lounge.decor?{placed:s.lounge.decor.placed,pos:s.lounge.decor.pos||{},flip:s.lounge.decor.flip||{}}:null}}
 async function cardSync(force,keep){try{if(!await pushUrl())return;const c=myCard(),h=JSON.stringify(c)+ownerName();if(!force&&(h===SOC.cardH||Date.now()-SOC.cardAt<10*60e3))return;
  const r=await pushPost('/me',{name:ownerName(),card:c},keep);if(r&&r.ok){SOC.cardH=h;SOC.cardAt=Date.now();SOC.code=r.code}}catch(e){}}
 function cardSoon(){clearTimeout(SOC.timer);SOC.timer=setTimeout(()=>cardSync(),30000)}
@@ -2668,7 +2669,7 @@ function acceptMate(i){const P=pendGet(),x=P[i];if(!x)return;let f;try{f=decodeM
 async function startVisit(code){const r=await pushPost('/visit',{code}).catch(()=>null);if(!r||!r.ok){toast('❌ '+(r&&r.msg||'連不到伺服器'),3000);return}
  const C=r.card||{},D=C.decor||{},pl={},ps={},fl={};for(const[k,v]of Object.entries(D.placed||{}))if(CONFIG.decor[v])pl[k]=v;if(!pl.paper)pl.paper='paper_cream';
  for(const[k,v]of Object.entries(D.pos||{}))if(Array.isArray(v)&&v.length===2&&v.every(Number.isFinite))ps[k]=v;for(const k in(D.flip||{}))if(D.flip[k])fl[k]=1;
- cancelMode();lgClose();closeModal();VISIT.decor={placed:pl,pos:ps,flip:fl};VISIT.f=r;const p=C.pet;VISIT.key=p&&p.gene?petKey('x:'+p.gene,formCode(p.stage,p.route)):'';
+ cancelMode();lgClose();closeModal();VISIT.decor={placed:pl,pos:ps,flip:fl};VISIT.f=r;VISIT.view='room';VISIT.yard=C.yard&&typeof C.yard==='object'?C.yard:null;VISIT.ldecor=visitDecor(C.lounge);const p=C.pet;VISIT.key=p&&p.gene?petKey('x:'+p.gene,formCode(p.stage,p.route)):'';
  VISIT.r={x:PET_X,tx:null,face:0,act:'idle',until:performance.now()+1500,hop:0,dep:2,key:'v'};VISIT.on=true;roomKey=null;document.body.classList.add('visitMode');visitCard();renderUI();sfx('tap');
  say(p&&visitGone()?`來到 ${r.name} 的家…${p.name} 離家出走了，不在家`:p?`來到 ${r.name} 的家！${p.name} 在這裡～`:`來到 ${r.name} 的家！`,{log:false});try{fitStage()}catch(e){}}
 function endVisit(){const vb=$('vsBub');if(vb)vb.style.opacity='0';VISIT.rub=null;VISIT.on=false;VISIT.f=null;roomKey=null;document.body.classList.remove('visitMode');$('vsCard').classList.add('hidden');renderUI();say('回到家了～',{log:false});try{fitStage()}catch(e){}socialPoll()}
@@ -2699,9 +2700,14 @@ function drawVisitFx(now){const r=VISIT.r;if(!r||!VISIT.rub)return;const x=Math.
  else{const f=VISIT.rub.then;VISIT.rub=null;f&&f()}}
 async function visitPet(){if(!VISIT.f.card.pet||visitGone())return;if(VISIT.rub)return;const pn=VISIT.f.card.pet.name,me=s.owner||'你';if((VISIT.f.used.pet||0)>=(VISIT.f.limit.pet||1)){visitRub(()=>{visitPetHop();visitBubble('嘿嘿～再摸一下嘛');say(`${pn}：嘿嘿～`,{log:false})});return}visitRub(async()=>{const r=await visitAct('pet');if(r){visitPetHop();visitBubble(`${me}，謝謝你～～💕`);say(`${pn}：好舒服～ ${me} 謝謝你！`,{log:false})}})}
 function visitTap(x,y){const r=VISIT.r;if(r&&!visitGone()&&x>=r.x+6&&x<=r.x+42&&y>=PET_Y+r.dep+8&&y<=PET_Y+r.dep+46)visitPet()}
+/* V1.95 拜訪朋友：左右箭頭切換「房間／院子／休息室」，看朋友怎麼佈置 */
+function visitDecor(D){if(!D||typeof D!=='object')return null;const pl={},ps={},fl={};for(const[k,v]of Object.entries(D.placed||{}))if(CONFIG.decor[v])pl[k]=v;if(!pl.paper)pl.paper='paper_cream';for(const[k,v]of Object.entries(D.pos||{}))if(Array.isArray(v)&&v.length===2&&v.every(Number.isFinite))ps[k]=v;for(const k in(D.flip||{}))if(D.flip[k])fl[k]=1;return{placed:pl,pos:ps,flip:fl}}
+function visitView(dir){const V=['room'].concat(VISIT.yard?['yard']:[],VISIT.ldecor?['lounge']:[]);if(V.length<2){toast('朋友還沒更新到新版，只看得到房間喔');return}const i=(V.indexOf(VISIT.view)+dir+V.length)%V.length;VISIT.view=V[i];roomKey=null;VISIT.r.x=clamp(VISIT.r.x,2,W-CELL-2);VISIT.r.tx=null;sfx('tap');const n=(VISIT.f&&VISIT.f.name)||'朋友';say(VISIT.view==='yard'?`🌳 ${n} 的院子`:VISIT.view==='lounge'?`🛋️ ${n} 的休息室`:`🏠 ${n} 的房間`)}
+let vyCache=null,vyKey='';
+function drawVisitYard(now,ph){const Y=VISIT.yard||{},wx=weather(),k=ph+'|'+wx+'|'+JSON.stringify(Y);if(k!==vyKey||!vyCache){vyKey=k;const real=s;s=Object.assign({},real,{yard:Y.pos&&typeof Y.pos==='object'?Y.pos:{},den:Object.assign({},real.den,{level:Y.den|0||1}),loveNest:Y.nest?(real.loveNest||{at:0}):null});try{vyCache=makeBg(ph,s.den.level,wx)}catch(e){vyCache=null}finally{s=real}}if(vyCache)ctx.drawImage(vyCache,0,0)}
 function drawVisit(now,dt){const r=VISIT.r;if(!r||visitGone())return;
  if(r.tx!=null){const d=r.tx-r.x,st=20*dt;if(Math.abs(d)<=st){r.x=r.tx;r.tx=null;r.act=r.next||'idle';r.until=now+(r.act==='sleep'?8000:2000)+Math.random()*3000}else{r.x+=Math.sign(d)*st;r.face=d>0?1:0}}
- else if(now>r.until){const q=Math.random();r.next='idle';if(q<.15&&VISIT.decor.placed.bed){r.next='sleep';r.tx=clamp(Math.round(bedX()),2,W-CELL-2)}else if(q<.75)r.tx=clamp(Math.round(4+Math.random()*(W-CELL-8)),2,W-CELL-2);else r.until=now+2000}
+ else if(now>r.until){const q=Math.random();r.next='idle';if(q<.15&&VISIT.view!=='yard'&&DEC().placed.bed){r.next='sleep';r.tx=clamp(Math.round(bedX()),2,W-CELL-2)}else if(q<.75)r.tx=clamp(Math.round(4+Math.random()*(W-CELL-8)),2,W-CELL-2);else r.until=now+2000}
  const S=sheet(VISIT.key),fn=lgFrame(r,now),fi=S.idx[fn]??S.idx.idle0??0,x=Math.round(r.x),y=PET_Y+r.dep;
  ctx.fillStyle='rgba(20,60,30,.25)';ctx.fillRect(x+13,y+44,22,2);
  {const cp=VISIT.f.card.pet||{};drawAcc(ctx,S,fi,x,y,CELL,r.face===1,cp.acc,cp.accAdj,'back',cp.accLv)}if(r.face===1){ctx.save();ctx.translate(x+CELL,0);ctx.scale(-1,1);ctx.drawImage(S.cv,fi*CELL,0,CELL,CELL,0,y,CELL,CELL);ctx.restore()}else ctx.drawImage(S.cv,fi*CELL,0,CELL,CELL,x,y,CELL,CELL);{const cp=VISIT.f.card.pet||{};drawAcc(ctx,S,fi,x,y,CELL,r.face===1,cp.acc,cp.accAdj,'front',cp.accLv)}
@@ -3004,7 +3010,7 @@ function goalsDialog(){PC.claimDaily(s,Date.now());PC.ensureGoals(s,Date.now());
    🛒 商店與房間裝飾
    ========================================================= */
 const VIEWS=['lounge','room','yard','farm'];   // V1.95 院子往右是農場   // V1.86.7 ◀ ▶ 三個畫面輪流：休息室 ↔ 房間 ↔ 院子
-function toggleView(dir){if(!s.hatched||modeBusy())return;if(VISIT.on){toast('在朋友家喔，先按「🏠 回家」');return}if(s.sleeping){say('噓…牠在睡覺，先叫醒牠才能出門');return}cancelMode();lgClose();petX=PET_X;petTarget=null;
+function toggleView(dir){if(!s.hatched||modeBusy())return;if(VISIT.on){visitView(dir||1);return}if(s.sleeping){say('噓…牠在睡覺，先叫醒牠才能出門');return}cancelMode();lgClose();petX=PET_X;petTarget=null;
  const cur=curView(),nv=dir?VIEWS[(VIEWS.indexOf(cur)+dir+VIEWS.length)%VIEWS.length]:(cur==='room'?'yard':'room');s.view=nv;save();renderUI();sfx('tap');
  if(nv==='farm')farmHint();say(nv==='farm'?'到農場看看田～':nv==='room'?'回到小窩了～':nv==='lounge'?(lgPets().length?'來休息室看看大家～':'休息室還沒有其他夥伴，空蕩蕩的'):'出門走走！',{log:false})}
 const SLOT_NAME={paper:'壁紙',wall:'牆上',window:'窗戶',cushion:'軟墊',tower:'貓跳台',lamp:'燈',plant:'植物',bed:'床',rug:'地毯',toy:'玩具',toilet:'廁所'};
