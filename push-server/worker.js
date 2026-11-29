@@ -67,6 +67,10 @@ const str = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u001f]/g, ' '
 const twHour = t => new Date(t + 8 * 3600e3).getUTCHours();
 const twDay = t => new Date(t + 8 * 3600e3).toISOString().slice(0, 10);
 const quiet = t => { const h = twHour(t); return h >= 23 || h < 8; };   // 晚上 11 點到早上 8 點不推好友通知（打開遊戲就看得到）
+// V1.95 公開聊天室：簡單的髒話過濾（換成 ＊＊）、洗版限制、被 3 個人檢舉就自動藏起來
+const BAD = ['幹你', '幹妳', '操你', '靠北', '靠杯', '白癡', '白痴', '智障', '去死', '他媽', '他马', '王八蛋', '雞掰', '機掰', '賤人', '婊子', '垃圾人', '三小', '屁眼', 'fuck', 'shit', 'bitch', 'damn', 'asshole', 'cunt', 'dick'];
+const filt = t => { let o = t; for (const w of BAD) o = o.split(w).join('＊'.repeat(w.length)).replace(new RegExp(w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'), m => '＊'.repeat(m.length)); return o; };
+const CHAT_KEEP = 200, CHAT_GAP = 4000, CHAT_DAY = 300, CHAT_HIDE = 3, DM_KEEP = 100;
 const CODE_CH = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';   // 好友碼：去掉容易看錯的 0 O 1 I
 
 export class Store extends DurableObject {
@@ -81,6 +85,10 @@ export class Store extends DurableObject {
       CREATE TABLE IF NOT EXISTS steps(id TEXT, day TEXT, n INTEGER, at INTEGER, PRIMARY KEY(id,day));
       CREATE TABLE IF NOT EXISTS calls(f TEXT, t TEXT, at INTEGER, PRIMARY KEY(f,t));
       CREATE TABLE IF NOT EXISTS spark(a TEXT, b TEXT, n INTEGER, last TEXT, da TEXT, db TEXT, PRIMARY KEY(a,b));
+      CREATE TABLE IF NOT EXISTS dm(n INTEGER PRIMARY KEY AUTOINCREMENT, t TEXT, f TEXT, text TEXT, at INTEGER, rd INTEGER DEFAULT 0);
+      CREATE TABLE IF NOT EXISTS chat(n INTEGER PRIMARY KEY AUTOINCREMENT, f TEXT, text TEXT, at INTEGER, rep INTEGER DEFAULT 0);
+      CREATE TABLE IF NOT EXISTS reps(n INTEGER, f TEXT, PRIMARY KEY(n,f));
+      CREATE INDEX IF NOT EXISTS dm_t ON dm(t); CREATE INDEX IF NOT EXISTS dm_f ON dm(f);
       CREATE INDEX IF NOT EXISTS inbox_t ON inbox(t); CREATE INDEX IF NOT EXISTS board_t ON board(t);`);
     for (const c of ['pts INTEGER DEFAULT 1000', 'w INTEGER DEFAULT 0', 'l INTEGER DEFAULT 0']) { try { this.sql.exec('ALTER TABLE users ADD COLUMN ' + c); } catch (_) {} }   // 第二批：對戰積分
   }
@@ -162,7 +170,33 @@ export class Store extends DurableObject {
       if (inbox.length) this.sql.exec('DELETE FROM inbox WHERE t=? AND n<=?', b.id, inbox[inbox.length - 1].n);
       const steps = this.all('SELECT day, n FROM steps WHERE id=? ORDER BY day', b.id); if (steps.length) this.sql.exec('DELETE FROM steps WHERE id=?', b.id);
       const board = this.all('SELECT b.text, b.at, u.name, u.code FROM board b LEFT JOIN users u ON u.id=b.f WHERE b.t=? ORDER BY b.n DESC LIMIT 30', b.id);
-      return json(req, { ok: true, code: me.code, me: this.pub(this.user(b.id)), friends, reqs, sent, inbox, board, steps });
+      const dmu = this.all('SELECT u.code, COUNT(*) AS n FROM dm d JOIN users u ON u.id=d.f WHERE d.t=? AND d.rd=0 GROUP BY d.f', b.id);   // V1.95 私訊未讀
+      return json(req, { ok: true, code: me.code, me: this.pub(this.user(b.id)), friends, reqs, sent, inbox, board, steps, dmu });
+    }
+    // ---------- V1.95 公開聊天室 ----------
+    const chatRow = r => { let pet = null; try { const c = JSON.parse(r.card || '{}'); if (c.pet) pet = { name: c.pet.name, gene: c.pet.gene, stage: c.pet.stage, route: c.pet.route }; } catch (_) {} return { n: r.n, text: r.text, at: r.at, name: r.name || '玩家', code: r.code, pet, me: r.f === b.id }; };
+    if (P === '/chat') {
+      const since = Math.max(0, Math.floor(+b.since || 0));
+      const rows = this.all(`SELECT c.n, c.f, c.text, c.at, u.name, u.code, u.card FROM chat c LEFT JOIN users u ON u.id=c.f WHERE c.n>? AND c.rep<? ORDER BY c.n DESC LIMIT 60`, since, CHAT_HIDE).reverse().map(chatRow);
+      const hid = since ? this.all('SELECT n FROM chat WHERE n>? AND rep>=?', Math.max(0, since - 200), CHAT_HIDE).map(r => r.n) : [];
+      return json(req, { ok: true, msgs: rows, hid, code: me.code });
+    }
+    if (P === '/say') {
+      if (!me.name) return json(req, { ok: false, msg: '先到選單取一個主人名字，才能在聊天室說話喔' });
+      const t = filt(str(b.text, 100).trim()); if (!t) return json(req, { ok: false, msg: '訊息是空的' });
+      const last = this.one('SELECT at, text FROM chat WHERE f=? ORDER BY n DESC LIMIT 1', b.id);
+      if (last && now - last.at < CHAT_GAP) return json(req, { ok: false, msg: '說太快了，等一下再說～' });
+      if (last && last.text === t && now - last.at < 60e3) return json(req, { ok: false, msg: '不要一直重複同一句喔' });
+      if (!this.bump(`say:${b.id}:${twDay(now)}`, CHAT_DAY)) return json(req, { ok: false, msg: '今天說太多話了，明天再聊吧' });
+      this.sql.exec('INSERT INTO chat(f,text,at) VALUES(?,?,?)', b.id, t, now);
+      this.sql.exec('DELETE FROM chat WHERE n NOT IN (SELECT n FROM chat ORDER BY n DESC LIMIT ?)', CHAT_KEEP);
+      return json(req, { ok: true });
+    }
+    if (P === '/report') {
+      const n = Math.floor(+b.n || 0), r = this.one('SELECT f FROM chat WHERE n=?', n); if (!r) return json(req, { ok: false, msg: '找不到這則訊息' });
+      if (r.f === b.id) return json(req, { ok: false, msg: '不能檢舉自己' });
+      this.sql.exec('INSERT OR IGNORE INTO reps(n,f) VALUES(?,?)', n, b.id); const c = this.one('SELECT COUNT(*) AS c FROM reps WHERE n=?', n).c; this.sql.exec('UPDATE chat SET rep=? WHERE n=?', c, n);
+      return json(req, { ok: true, msg: c >= CHAT_HIDE ? '已檢舉，這則訊息被藏起來了' : '已檢舉，謝謝你幫忙維護聊天室' });
     }
     const other = this.byCode(b.code);
     if (!other) return json(req, { ok: false, msg: '找不到這個好友碼，請再確認一次' });
@@ -180,6 +214,19 @@ export class Store extends DurableObject {
     }
     if (P === '/decline') { this.sql.exec('DELETE FROM reqs WHERE (f=? AND t=?) OR (f=? AND t=?)', other.id, b.id, b.id, other.id); return json(req, { ok: true }); }
     if (!this.isFriend(b.id, other.id)) return json(req, { ok: false, msg: '你們還不是好友' });
+    if (P === '/dm') {   // V1.95 私訊：只有對方看得到
+      const t = str(b.text, 200).trim(); if (!t) return json(req, { ok: false, msg: '訊息是空的' });
+      if (!this.bump(`dm:${b.id}:${other.id}:${twDay(now)}`, 100)) return json(req, { ok: false, msg: '今天傳太多了，明天再聊吧' });
+      this.sql.exec('INSERT INTO dm(t,f,text,at) VALUES(?,?,?,?)', other.id, b.id, t, now);
+      this.sql.exec('DELETE FROM dm WHERE ((t=? AND f=?) OR (t=? AND f=?)) AND n NOT IN (SELECT n FROM dm WHERE (t=? AND f=?) OR (t=? AND f=?) ORDER BY n DESC LIMIT ?)', other.id, b.id, b.id, other.id, other.id, b.id, b.id, other.id, DM_KEEP);
+      await this.notify(other, `✉️ ${myName} 傳私訊給你：${t.slice(0, 40)}`, 'dm');
+      return json(req, { ok: true });
+    }
+    if (P === '/dms') {
+      const msgs = this.all('SELECT n, text, at, f FROM dm WHERE (t=? AND f=?) OR (t=? AND f=?) ORDER BY n DESC LIMIT ?', b.id, other.id, other.id, b.id, DM_KEEP).reverse().map(r => ({ n: r.n, text: r.text, at: r.at, me: r.f === b.id }));
+      this.sql.exec('UPDATE dm SET rd=1 WHERE t=? AND f=? AND rd=0', b.id, other.id);
+      return json(req, { ok: true, msgs });
+    }
     if (P === '/remove') { this.sql.exec('DELETE FROM friends WHERE (a=? AND b=?) OR (a=? AND b=?)', b.id, other.id, other.id, b.id); return json(req, { ok: true }); }
     if (P === '/visit') {
       const board = this.all('SELECT b.text, b.at, u.name FROM board b LEFT JOIN users u ON u.id=b.f WHERE b.t=? ORDER BY b.n DESC LIMIT 20', other.id);
