@@ -659,5 +659,7 @@ t('V1.95 血量保留、看醫生、打輸掉錢', () => { const now = Date.now(
 
 t('V1.95 長大食量變大', () => { C.CONFIG.appetite.baby = AP_BABY; const now = Date.now(), mk = stg => { const st = C.sanitize({ hatched: true, stage: stg, hunger: 100, route: 'flame', lastTick: now - 3600e3 }, now - 3600e3); st.stage = stg; st.lastTick = now - 3600e3; st.hunger = 100; C.applyTime(st, now); return 100 - st.hunger; }; const b = mk('baby'), a = mk('adult'), z = mk('ascended'); assert(Math.abs(a / b - 1.4 / .8) < .05 && Math.abs(z / b - 2) < .05, [b, a, z].join(',')); });
 
+t('V1.95 魚池：放魚、生小魚、撈回、擴建', () => { const now = Date.now(), st = C.sanitize({ hatched: true, coins: 1000 }, now); st.fish.raw = { f_creek: 2 }; assert(C.pondPut(st, 'f_creek', now).ok && C.pondPut(st, 'f_creek', now).ok && !C.pondPut(st, 'f_creek', now).ok); assert(C.pondBreed(st, now + 7 * 3600e3).length === 0); assert(C.pondBreed(st, now + 8.1 * 3600e3).length === 1 && st.pond.fish.length === 3 && st.pond.fish[2].b === 1); assert(C.pondTake(st, 0).ok && st.fish.raw.f_creek === 1); assert(C.pondExpand(st).ok && st.pond.cap === 7 && st.coins === 700); const z = C.sanitize(JSON.parse(JSON.stringify(st)), now + 9 * 3600e3); assert(z.pond.cap === 7 && z.pond.fish.length === 2); });
+
 console.log(`\n${pass}/${pass + fail} passed`);
 process.exit(fail ? 1 : 0);

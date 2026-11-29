@@ -97,6 +97,7 @@ img.uic{width:21px;height:21px;vertical-align:-5px;margin-right:5px;display:inli
 #farmZone .fin{width:100%;max-width:520px;color:#fff3d0;display:flex;flex-direction:column;gap:8px}#farmZone .fhd{display:flex;justify-content:space-between;align-items:center;font-size:20px;padding:0 4px}#fmInfo{font-size:15px;color:#e8d0a0;font-weight:700}
 #fmcv{display:block;width:100%;aspect-ratio:128/112;image-rendering:pixelated;border:3px solid var(--line);touch-action:none}#fmMsg{text-align:center;font-weight:800;font-size:17px;min-height:48px;color:#ffd86a;display:flex;align-items:center;justify-content:center;line-height:1.35;padding:0 6px}
 #farmZone .fctl{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:8px}#farmZone .fctl .btn{margin:0;padding:4px;min-width:0;width:100%}#farmZone .fsel4{grid-column:span 3;height:66px;font-size:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}#farmZone .fsel4.on{background:#ffe08a;box-shadow:inset 0 0 0 3px #e8a030;color:#3a2414}#farmZone .fsel4 img.mi{height:22px;width:auto}#farmZone .fs3{grid-column:span 4;height:64px;font-size:15px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}#farmZone .fs3 img{width:22px;height:22px;image-rendering:pixelated}
+#pondBox{margin-top:10px;border-top:3px dashed rgba(255,230,170,.35);padding-top:8px}#pondcv{width:100%;height:auto;aspect-ratio:192/80;image-rendering:pixelated;border:3px solid #2a170a;border-radius:8px;display:block;touch-action:manipulation}#pondBox .prow{display:flex;gap:8px;margin-top:6px}#pondBox .prow .btn{flex:1;writing-mode:horizontal-tb}
 #fishZone{position:fixed;inset:0;z-index:19;background:repeating-linear-gradient(90deg,#2a1a0e 0 3px,#24160c 3px 41px);display:flex;justify-content:center;align-items:flex-start;overflow:auto;padding:calc(8px + env(safe-area-inset-top)) 8px calc(12px + env(safe-area-inset-bottom));touch-action:manipulation;-webkit-user-select:none;user-select:none}
 #fishZone.hidden{display:none}
 #pkZone{position:fixed;inset:0;z-index:19;background:repeating-linear-gradient(90deg,#2a1a0e 0 3px,#24160c 3px 41px);display:flex;justify-content:center;align-items:flex-start;overflow:auto;padding:calc(8px + env(safe-area-inset-top)) 8px calc(12px + env(safe-area-inset-bottom))}#pkZone.hidden{display:none}
@@ -580,7 +581,8 @@ body.arrMode #infoSlot,body.arrMode #app>.panel,body.arrMode #stats,body.arrMode
  <div class="fctl"><button class="btn fsel" id="fsB1"></button><button class="btn fsel" id="fsB2"></button><button class="btn fsel" id="fsRod"></button>
   <button class="btn fs4" id="fsShop"><img class="uic" src="sprites/ui/shop.png" alt="">釣具店</button><button class="btn fs4" id="fsBag"><img class="uic" src="sprites/ui2/basket.png" alt="">魚簍</button><button class="btn fs4" id="fsDex"><img class="uic" src="sprites/ui/book.png" alt="">圖鑑</button><button class="btn fs4" id="fsHome"><img class="uic" src="sprites/ui/house.png" alt="">回院子</button>
   <button class="btn pri" id="fsCast">🎣 按住蓄力，放開甩竿</button><button class="btn pri" id="fsReel">等魚上鉤…</button></div>
- <div id="fsHeavy"><div class="hvL"><div class="hvc"><span>張力</span><div class="hvbar"><i id="hvTen"></i></div></div><div class="hvc"><span>收線</span><div class="hvbar g"><i id="hvProg"></i></div></div><p class="small">張力變紅就轉慢一點<br>偶爾會被猛拉一下！</p></div><div class="hvDial" id="hvDial"><div class="hvKnob" id="hvKnob"></div><b>↻</b><span>順時針轉</span></div></div></div></div>
+ <div id="fsHeavy"><div class="hvL"><div class="hvc"><span>張力</span><div class="hvbar"><i id="hvTen"></i></div></div><div class="hvc"><span>收線</span><div class="hvbar g"><i id="hvProg"></i></div></div><p class="small">張力變紅就轉慢一點<br>偶爾會被猛拉一下！</p></div><div class="hvDial" id="hvDial"><div class="hvKnob" id="hvKnob"></div><b>↻</b><span>順時針轉</span></div></div>
+ <div id="pondBox"><div class="fhd"><b>🐟 我的魚池</b><span id="pondInfo"></span></div><canvas id="pondcv" width="192" height="80"></canvas><div class="prow"><button class="btn" id="pondPutB">🐟 放魚進去</button><button class="btn" id="pondExpB">🪣 擴建</button></div><p class="small" id="pondTip" style="margin:4px 0 0">點一下魚可以看牠、撈回魚簍。同一種魚有兩隻大的，過一陣子就會生小魚！</p></div></div></div>
 <div id="tapZone" class="hidden"><div id="tapMsg"></div><div id="tapHand"></div><div id="sticks"><canvas id="stickL" width="12" height="40"></canvas><span id="bang">BANG!</span><canvas id="stickR" width="12" height="40"></canvas></div><b id="tapN"></b><div id="tapPow"></div><div class="small">點螢幕任何地方都算</div></div>
 <div id="modal" class="hidden" role="dialog" aria-modal="true"><div class="sheet" id="sheet"></div></div>
 <div id="toast" class="off"></div>
@@ -4239,6 +4241,9 @@ let GREET_AT=0;function bondGreet(){if(!s||!s.hatched||s.sleeping||B||mode||s.ru
  const b=PC.bondTier(s.bond),O=ownerName();say(b>=5?`${O}！我一直在等你～💞`:b>=3?`${O}，你來了！好想你～`:`${O}～你來啦！`,{log:false})}
 setTimeout(bondGreet,1800);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(bondGreet,1200)});
 const TOURS=[
+ {id:'v196',t:'魚池・聊天室・新家具',new:['🐟 自己的魚池：釣到的魚放進去養，同種兩隻會生小魚','💬 公開聊天室，所有玩家都能聊','✉️ 私訊：只有對方看得到','🏠 拜訪朋友可以看他的院子和休息室','🛋️ 12 件新家具、小窩多了五個擺放位置','🏥 醫院照缺多少血收錢'],steps:[
+  {open:()=>{closeModal();if(curView()!=='yard'){s.view='yard';renderUI()}},wait:500,sel:'#bFish',t:'🐟 魚池',d:'釣魚畫面下面多了自己的魚池。把釣到的生魚放進去，牠們會游來游去；同一種有兩隻大魚，過一陣子就會生小魚。'},
+  {open:()=>closeModal(),wait:300,sel:'#bMate',t:'💬 聊天室・✉️ 私訊',d:'在「好友」裡可以進公開聊天室跟所有玩家聊天，也可以傳私訊給好友，只有他看得到。拜訪朋友時按左右箭頭，可以看他的院子和休息室。'}]},
  {id:'v195',t:'農場・廚餘機・更強的魔王',new:['🌾 院子往右是農場，點田直接種、澆水、收成','♻️ 廚餘機：果皮骨頭做肥料，收成加倍','⚡🌿🔥 雷電麻痺、森羅萬象捆綁、火系大招打兩隻','👹 魔王變強：越級打會被壓制、大招第 2 回合就放','🐲 赤龍冰龍每場隨機多一個被動','🎵 五首以上戰鬥音樂輪流放'],steps:[
   {open:()=>{closeModal();if(curView()!=='yard'){s.view='yard';renderUI()}},wait:500,sel:'#navR',t:'🌾 農場',d:'在院子按右邊的箭頭，就會走到農場。田、灑水器、廚餘機都搬到這裡了，直接點田就能種、澆水、收成。'},
   {open:()=>{s.view='farm';renderUI()},wait:600,sel:'#bFarm',t:'🌱 種田',d:'選種子、買種子、賣水果、廚餘機，都還是在「種田」裡。'}]},
@@ -4772,11 +4777,39 @@ function fsInfo(){const F=PC.fishOf(s),R=PC.rodOf(s),now=Date.now();$('fsInfo').
  if(F.sel==='premium'&&F.bait2<1)F.sel='normal';const pr=F.sel==='premium',I=n=>ICV[n]?MI(n):'';
  $('fsB1').innerHTML=`${I('bait')||'🪱'}<span>魚餌 ×${F.bait}</span>`;$('fsB2').innerHTML=`${I('bait2')||'✨'}<span>高級魚餌 ×${F.bait2}</span>`;$('fsB1').classList.toggle('on',!pr);$('fsB2').classList.toggle('on',pr);
  $('fsRod').innerHTML=`${I('rod_'+R.id)||'🎣'}<span>${R.name} ▾</span>`;$('fsCast').innerHTML=`🎣 按住蓄力，放開甩竿<br><small>拋一次用 1 個${pr?'高級魚餌':'魚餌'}、體力 −${CONFIG.fishing.energy}</small>`}
+/* V1.95 自己的魚池：魚會游、擺尾巴、轉身、吐泡泡；同種兩隻大魚會生小魚 */
+const PONDFISH={img:null,row:{f_creek:[0],f_carp:[3],f_catfish:[6],f_ayu:[8],f_rain:[7],f_koi:[2],f_dew:[4],f_sunset:[1],f_moon:[0,'hue-rotate(190deg) saturate(1.6) brightness(1.15)'],f_eel:[5],f_rainbow:[9],f_star:[11],f_king:[6,'brightness(.62) saturate(1.5) hue-rotate(-20deg)'],f_dragon:[10]},tint:{}};
+const PV={fish:[],bub:[],sel:-1};
+function pondSpr(k,fr){const R=PONDFISH.row[k]||[0];if(!PONDFISH.img){const im=new Image();im.src=SP('sprites/uik/pondfish.png');PONDFISH.img=im}const im=PONDFISH.img;if(!im.complete||!im.naturalWidth)return null;
+ if(!R[1])return[im,fr*26,R[0]*15];const key=k;let c=PONDFISH.tint[key];if(!c){c=document.createElement('canvas');c.width=78;c.height=15;const x=c.getContext('2d');x.filter=R[1];x.drawImage(im,0,R[0]*15,78,15,0,0,78,15);PONDFISH.tint[key]=c}return[c,fr*26,0]}
+function pondInit(){const P=PC.pondOf(s);PV.fish=P.fish.map((f,i)=>PV.fish[i]&&PV.fish[i].k===f.k?PV.fish[i]:{k:f.k,x:20+Math.random()*150,y:18+Math.random()*50,vx:(Math.random()<.5?-1:1)*(6+Math.random()*8),vy:0,t:Math.random()*9,turn:0,next:performance.now()+1000+Math.random()*3000});PV.fish.length=P.fish.length;pondUI()}
+function pondUI(){const P=PC.pondOf(s),C=CONFIG.pond,n=P.fish.length;$('pondInfo').textContent=`${n} / ${P.cap} 隻`;const raw=Object.values(PC.fishOf(s).raw).reduce((a,b)=>a+b,0);$('pondPutB').disabled=!raw||n>=P.cap;$('pondPutB').textContent=n>=P.cap?'🐟 魚池滿了':raw?`🐟 放魚進去（魚簍 ${raw}）`:'🐟 魚簍沒有生魚';$('pondExpB').textContent=P.cap>=C.max?'🪣 已經最大':`🪣 擴建 ${C.expand[P.cap-C.cap]} 金幣`;$('pondExpB').disabled=P.cap>=C.max;
+ if(s.pondBorn&&s.pondBorn.length){const L=s.pondBorn.map(k=>PC.FISH[k].name);s.pondBorn=[];save();setTimeout(()=>toast(`🐣 魚池生了小魚：${L.join('、')}！`,3500),400)}}
+function pondDraw(now,dt){const c=$('pondcv');if(!c||!FZ)return;const x=c.getContext('2d'),W2=192,H2=80,P=PC.pondOf(s),nowMs=Date.now();x.imageSmoothingEnabled=false;
+ const g=x.createLinearGradient(0,0,0,H2);g.addColorStop(0,'#5ec8e8');g.addColorStop(1,'#1f6aa0');x.fillStyle=g;x.fillRect(0,0,W2,H2);
+ x.fillStyle='rgba(255,255,255,.18)';for(let i=0;i<6;i++){const yy=6+i*13+Math.sin(now/900+i)*2;x.fillRect(Math.round((now/40+i*37)%(W2+40))-20,Math.round(yy),18,1)}
+ x.fillStyle='#d8c08a';x.fillRect(0,H2-6,W2,6);x.fillStyle='#b89a6a';for(let i=0;i<W2;i+=7)x.fillRect(i,H2-6+(i%3),3,2);
+ for(const[px2,h2,ph2]of[[14,20,0],[40,14,1],[150,24,2],[176,16,3]]){x.fillStyle='#3f9a4a';for(let j=0;j<h2;j++){const sw=Math.round(Math.sin(now/600+j/4+ph2)*2);x.fillRect(px2+sw,H2-6-j,2,1)}}
+ if(!P.fish.length){x.fillStyle='rgba(255,255,255,.85)';x.font='10px sans-serif';x.textAlign='center';x.fillText('魚池空空的，把釣到的魚放進來吧！',W2/2,H2/2);return}
+ if(PV.fish.length!==P.fish.length)pondInit();
+ P.fish.forEach((f,i)=>{const v=PV.fish[i];if(!v)return;v.t+=dt;if(now>v.next){v.next=now+1500+Math.random()*3500;if(Math.random()<.35){v.vx=-v.vx;v.turn=now}v.vx=Math.sign(v.vx||1)*(5+Math.random()*(f.b&&!PC.pondAdult(f,nowMs)?14:9));v.vy=(Math.random()-.5)*6;if(Math.random()<.4)PV.bub.push({x:v.x+(v.vx>0?14:-2),y:v.y-3,t:0})}
+  v.x+=v.vx*dt;v.y+=v.vy*dt+Math.sin(v.t*2)*.08;if(v.x<4){v.x=4;v.vx=Math.abs(v.vx)}if(v.x>W2-30){v.x=W2-30;v.vx=-Math.abs(v.vx)}v.y=Math.max(10,Math.min(H2-14,v.y));
+  const sp=pondSpr(f.k,[0,1,2,1][Math.floor(v.t*6)%4]);if(!sp)return;const grow=f.b?Math.min(1,.45+.55*(nowMs-f.at)/(CONFIG.pond.growH*3600e3)):1,w=Math.round(26*grow),h=Math.round(15*grow),right=v.vx>0;
+  x.save();x.translate(Math.round(v.x)+(right?0:w),Math.round(v.y));x.scale(right?1:-1,1);x.drawImage(sp[0],sp[1],sp[2],26,15,0,-h/2,w,h);x.restore();
+  if(PV.sel===i){x.strokeStyle='#fff3a6';x.lineWidth=1;x.strokeRect(Math.round(v.x)-1.5,Math.round(v.y-h/2)-1.5,w+3,h+3)}});
+ PV.bub=PV.bub.filter(b=>(b.t+=dt)<2.5);x.strokeStyle='rgba(255,255,255,.8)';for(const b of PV.bub){x.beginPath();x.arc(b.x+Math.sin(b.t*4)*1.5,b.y-b.t*14,1.3+b.t*.4,0,Math.PI*2);x.stroke()}}
+function pondTap(e){const c=$('pondcv'),r=c.getBoundingClientRect(),tx=(e.clientX-r.left)*192/r.width,ty=(e.clientY-r.top)*80/r.height,P=PC.pondOf(s);
+ let best=-1,bd=1e9;PV.fish.forEach((v,i)=>{const d=Math.hypot(tx-(v.x+13),ty-v.y);if(d<bd&&d<18){bd=d;best=i}});if(best<0)return;PV.sel=best;const f=P.fish[best],F=PC.FISH[f.k],adult=PC.pondAdult(f,Date.now()),same=P.fish.filter(q=>q.k===f.k&&PC.pondAdult(q,Date.now())).length;
+ sfx('tap');openModal(`🐟 ${F.name}`,`<p>${'★'.repeat(F.star)}　${adult?'大魚':'🐣 小魚（還在長大）'}</p><p class="small">${f.b?'在魚池出生':'放進魚池'}：${new Date(f.at).toLocaleDateString()}<br>魚池裡有 ${same} 隻大的${F.name}${same>=2?`，大約每 ${CONFIG.pond.breedH[F.star]} 小時會生一隻小魚`:'，再放一隻同種的就能生小魚'}</p>`,[{t:'關閉',fn:()=>{PV.sel=-1}},{t:'🪣 撈回魚簍',fn:()=>{const q=PC.pondTake(s,best);toast(q.msg);PV.fish.splice(best,1);PV.sel=-1;save();pondUI()}}])}
+function pondPutDialog(){const F=PC.fishOf(s),L=Object.entries(F.raw).filter(([k,n])=>n>0&&PC.FISH[k]);if(!L.length){toast('魚簍裡沒有生魚，先去釣吧！');return}
+ openModal('🐟 放哪隻魚進魚池？',`<p class="small" style="margin-top:0">放進魚池的魚就不能吃了，撈回魚簍才能吃或賣。</p>${L.map(([k,n])=>`<div class="row" style="align-items:center"><span style="flex:1">${'★'.repeat(PC.FISH[k].star)} ${PC.FISH[k].name} ×${n}</span><button class="btn pri" data-pp="${k}">放進去</button></div>`).join('')}`);
+ document.querySelectorAll('[data-pp]').forEach(b=>b.onclick=()=>{const r=PC.pondPut(s,b.dataset.pp,Date.now());toast(r.msg);if(r.ok){sfx('splash');save();pondInit()}closeModal()})}
 function openFish(){if(!s.hatched){toast('先把蛋孵出來吧！');return}if(nestBusy())return;if(firstTip('fish',openFish))return;if(modeBusy()){toast('先完成現在的互動吧');return}cancelMode();unlockAudio();
  FZ={ph:'idle',t:0,fx:[],hold:false,c:null,res:null,qx:58,qy:66};$('fishZone').classList.remove('hidden');$('fsFin').className='fin';fsInfo();
  const P=PC.fishPool(s,Date.now()).filter(k=>PC.fishOf(s).dex[k]),N=PC.fishPool(s,Date.now()).length;
  fsMsg(`按住拋竿蓄力，放開甩出去，甩越遠越容易釣到好魚。現在有 <b>${N}</b> 種魚${P.length<N?`（${N-P.length} 種沒釣過）`:''}`);sfx('tap');let last=performance.now();
- const loop=now=>{if(!FZ)return;const dt=Math.min(.05,(now-last)/1000);last=now;fsUpdate(dt,now);fsDraw(now);requestAnimationFrame(loop)};requestAnimationFrame(loop)}
+ pondInit();const loop=now=>{if(!FZ)return;const dt=Math.min(.05,(now-last)/1000);last=now;fsUpdate(dt,now);fsDraw(now);try{pondDraw(now,dt)}catch(e){}requestAnimationFrame(loop)};requestAnimationFrame(loop)}
+$('pondPutB').onclick=pondPutDialog;$('pondExpB').onclick=()=>{const r=PC.pondExpand(s);toast(r.msg);if(r.ok){sfx('level');save();renderUI()}pondUI()};$('pondcv').addEventListener('pointerdown',pondTap);
 function closeFish(){if(FZ&&['wait','bite','reel','fly','heavy','charge'].includes(FZ.ph)&&!FZ.leave){FZ.leave=1;toast('還在釣魚喔，再按一次就回院子（這一竿會放掉）');setTimeout(()=>{if(FZ)FZ.leave=0},2500);return}FZ=null;$('fishZone').classList.add('hidden');save();renderUI()}
 /* 第一段：按住蓄力（力道來回擺），放開甩出去 */
 function fsCharge(){if(!FZ||!['idle','result'].includes(FZ.ph))return;const F=PC.fishOf(s),premium=F.sel==='premium';if(s.energy<CONFIG.fishing.minEnergy){fsMsg(`😴 牠太累了（拋一次要 ${CONFIG.fishing.minEnergy} 體力），先休息一下吧`);sfx('no');return}if((premium?F.bait2:F.bait)<1){fsMsg('❌ '+(premium?'沒有高級魚餌了':'沒有魚餌了（釣具店可以買，5 金幣一個）'));sfx('no');if(!premium)setTimeout(fishShop,350);return}
@@ -4809,12 +4842,12 @@ function fsHeavyAng(a){const Z=FZ;if(!Z||Z.ph!=='heavy'||!Z.hold)return;const no
  if(Z.ang!=null){let d=a-Z.ang;if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;const dt=Math.max(.008,(now-Z.at)/1000);Z.spd=Z.spd*.7+(d/dt)*.3;
   if(d>0)Z.prog+=d/(2*Math.PI*7)*(Z.spd>1.5?1:.4);else Z.prog+=d/(2*Math.PI*10)}
  Z.ang=a;Z.at=now;const k=$('hvKnob');if(k)k.style.transform=`rotate(${a}rad) translateX(52px)`}
-function fsLand(ok,why){const r=(ok&&setTimeout(()=>guideHit('fish'),1500),PC.landFish)(s,FZ.c.key,ok);const x0=s.xp;save();renderUI();FZ.ph='result';FZ.t=0;FZ.res=Object.assign({fail:!ok},r);$('fsFin').className='fin';fsInfo();
+function fsLand(ok,why){const r=(ok&&setTimeout(()=>guideHit('fish'),1500),PC.landFish)(s,FZ.c.key,ok);const x0=s.xp;save();renderUI();try{pondUI()}catch(e){}FZ.ph='result';FZ.t=0;FZ.res=Object.assign({fail:!ok},r);$('fsFin').className='fin';fsInfo();
  if(!ok){fsMsg('💦 '+(why||r.msg));sfx('no');buzz(40);return}
  fsMsg(r.msg+(r.xp?`　經驗 +${r.xp}`:''));sfx(r.first||(FZ.c.star||0)>=3?'level':'eat');buzz(30);for(let i=0;i<(r.first?10:5);i++)FZ.fx.push({x:FZ.qx,y:FZ.qy-10,vx:(Math.random()-.5)*50,vy:-30-Math.random()*25,t:0,life:.9});
  const k=FZ.c.key,f=PC.FISH[k],rows=[];
  if(f){const E=PC.fishFood(k,false);rows.push([k,f.name,'×1',`${'★'.repeat(f.star)}${r.first?'　🆕 新魚種':''}`]);if(r.xp)rows.push(['star','經驗',`+${r.xp}`,'']);
-  setTimeout(()=>resultCard(r.first?'🎉 釣到新魚種！':'🎣 釣到了！',rows,`烤過才能吃：飽食 +${PC.fishFood(k,true).hunger}、體力 +${PC.fishFood(k,true).energy}<br>可以賣 🪙${f.price}，放在 🧺 魚簍${FZ&&FZ.c.zap?'<br>⚡ 雷系電魚，保證釣到！':''}`).then(()=>afterChange(x0)),450)}
+  setTimeout(()=>resultCard(r.first?'🎉 釣到新魚種！':'🎣 釣到了！',rows,`烤過才能吃：飽食 +${PC.fishFood(k,true).hunger}、體力 +${PC.fishFood(k,true).energy}<br>可以賣 🪙${f.price}，放在 🧺 魚簍；也可以放進下面的 🐟 魚池養${FZ&&FZ.c.zap?'<br>⚡ 雷系電魚，保證釣到！':''}`).then(()=>afterChange(x0)),450)}
  else{if(PC.JUNK[k])rows.push([k,PC.JUNK[k].name,'×1','雜物']);else if(r.coins)rows.push(['coin','小寶箱裡的金幣',`+${r.coins}`,'']);else rows.push(['seed2','小寶箱裡的優良種子','+1','']);
   setTimeout(()=>resultCard(PC.JUNK[k]?'😅 拉上來是雜物…':'🎁 拉上來一個小寶箱！',rows,PC.JUNK[k]?(PC.hasSkill(s,'metal')?'⚙️ 鋼系會幫你回收成廢鐵（一個賣 20）':`可以賣 🪙${PC.JUNK[k].price}；家裡有成年鋼系會幫你回收成廢鐵`):'').then(()=>afterChange(x0)),450)}}
 function fsFail(msg){PC.statAdd(s,'miss');const Z=FZ;Z.ph='result';Z.t=0;Z.res={fail:1};fsMsg(msg);$('fsFin').className='fin';sfx('no');buzz(40)}

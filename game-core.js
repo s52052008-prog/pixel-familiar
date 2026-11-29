@@ -111,6 +111,7 @@ const CONFIG = {
     kinds: { dodge: { name: '閃避訓練：躲避球', skill: 'dodge' }, rush: { name: '攻擊訓練：沙包連打', skill: 'attack' }, combo: { name: '攻擊訓練：組合拳', skill: 'attack' }, flash: { name: '攻擊訓練：靈光一閃', skill: 'attack' }, zen: { name: '防禦訓練：瀑布打坐', skill: 'defense' } } },
   ult: { power: 2.2, bind: .4 },
   compost: { price: 800, need: 50, hours: 24 },
+  pond: { cap: 6, max: 12, expand: [300, 500, 800, 1200, 1600, 2000], growH: 6, breedH: [0, 8, 12, 18, 30, 48] },   // V1.95 自己的魚池：一開始 6 格最多 12 格；長大要 6 小時；同種兩隻大魚會生小魚（星越多越久）
   balance: { gapPer: .04, gapMax: .4, bossCap: .3 },
   clinic: { tiers: [[20, 5], [29, 10], [99, 20]], regenHours: 6, sleepX: 2, minFrac: .25, lossCoin: .05, foodHeal: .15 },   /* V1.95 血量會保留：自己慢慢回、吃東西回一點、花錢看醫生馬上回滿；打輸掉 5% 金幣 */   // V1.95 草系大絕招「森羅萬象」40% 機率用藤蔓捆住對手一回合
   stageX: { egg: 1, baby: 1, juvenile: 1, adolescent: 1.1, adult: 1.3, ascended: 1.5 },   // V1.43 進化階段加能力：幼年 ×1.0、成長 ×1.1、成年 ×1.3、高階 ×1.5（星耀覺醒再 ×2）
@@ -491,7 +492,9 @@ function sanitize(o, now = Date.now()) {
   r.washes = int(o.washes, 0, 0, 1e7); r.earthWins = int(o.earthWins, 0, 0, 1e7);
   r.tree = o.tree && typeof o.tree === 'object' ? { n: int(o.tree.n, 0, 0, CONFIG.appleTree.max), ground: int(o.tree.ground, 0, 0, CONFIG.appleTree.max), at: num(o.tree.at, now, 0, now) } : { n: 0, ground: 0, at: now };
   { const F = o.fish && typeof o.fish === 'object' ? o.fish : {}, cnt = m => { const q = {}; if (m && typeof m === 'object') for (const k in m) if ((FISH[k] || JUNK[k]) && Number.isFinite(+m[k]) && +m[k] > 0) q[k] = int(m[k], 0, 0, 9999); return q; };   // V1.83 釣魚
+    r.pondBorn = Array.isArray(o.pondBorn) ? o.pondBorn.filter(k => FISH[k]).slice(-6) : [];
     r.fish = { rods: Array.isArray(F.rods) ? F.rods.filter(k => RODS.some(x => x.id === k)) : undefined, rod: RODS.some(x => x.id === F.rod) ? F.rod : 'bamboo', bait: int(F.bait, 0, 0, 9999), bait2: int(F.bait2, 0, 0, 9999), raw: cnt(F.raw), cooked: cnt(F.cooked), dex: cnt(F.dex), junk: cnt(F.junk), zap: Array.isArray(F.zap) && typeof F.zap[0] === 'string' ? [F.zap[0], int(F.zap[1], 0, 0, 99)] : ['', 0] }; }
+  { const P = o.pond && typeof o.pond === 'object' ? o.pond : {}, cap = int(P.cap, CONFIG.pond.cap, CONFIG.pond.cap, CONFIG.pond.max); r.pond = { cap, fish: (Array.isArray(P.fish) ? P.fish : []).filter(f => f && FISH[f.k]).slice(0, cap).map(f => ({ k: f.k, at: num(f.at, now, 0, now), b: f.b ? 1 : 0 })), last: {} }; if (P.last && typeof P.last === 'object') for (const k in P.last) if (FISH[k]) r.pond.last[k] = num(P.last[k], 0, 0, now); }   // V1.95 魚池
   { const L = o.loot && typeof o.loot === 'object' ? o.loot : {}; r.loot = { fossils: {} }; for (const k in GOODS) r.loot[k] = int(L[k], 0, 0, 9999); if (L.fossils && typeof L.fossils === 'object') for (const k in FOSSILS) if (L.fossils[k]) r.loot.fossils[k] = 1; }
   r.bush = { at: o.bush && typeof o.bush === 'object' ? num(o.bush.at, now, 0, now) : now };
   { const S = o.stats && typeof o.stats === 'object' ? o.stats : {}, n0 = v => Math.max(0, Math.floor(+v || 0)), obj = (m, keys) => { const q = {}; if (m && typeof m === 'object') for (const k in m) if (!keys || keys.includes(k)) q[k] = n0(m[k]); return q; };   // V1.84 遊戲紀錄
@@ -647,7 +650,7 @@ function mushEat(st, key, now = Date.now()) {
   return { ok: true, eff: E, love, xp, buff: E.buff || null, cooked };
 }
 function applyTime(st, now = Date.now()) {
-  ensureCrave(st, now); growTree(st, now);
+  ensureCrave(st, now); growTree(st, now); pondBreed(st, now);
   if (now < st.lastTick) { st.clockWarn = now; return { warn: 'back', hours: 0, events: [] }; }   // 時間倒退：不回溯，記錄警告
   if (st.nestUntil && st.lastTick < st.nestUntil) st.lastTick = Math.min(now, Math.max(st.lastTick, st.nestUntil));   // V1.86.2 在愛的小窩裡：數值暫停
   loveTick(st, now); loungeTick(st, now); mushTick(st, now);
@@ -1215,6 +1218,28 @@ function castLine(st, now = Date.now(), r = Math.random, premium = false, power 
   return { ok: true, key: pick, star: FISH[pick] ? FISH[pick].star : 0, heavy: !FISH[pick], mv: FISH[pick] ? FISH[pick].mv : null, power: pw, zap, bar: rodOf(st).bar + (hasSkill(st, 'tide') ? C.tideBar : 0), steady: rodOf(st).steady };
 }
 /* 收竿：ok＝拉條成功 */
+/* V1.95 魚池：釣到的魚放進來養；同種兩隻長大的魚過一段時間會生小魚 */
+function pondOf(st) { const P = st.pond || (st.pond = { cap: CONFIG.pond.cap, fish: [], last: {} }); if (!Array.isArray(P.fish)) P.fish = []; if (!P.last) P.last = {}; return P; }
+const pondAdult = (f, now) => !f.b || now - f.at >= CONFIG.pond.growH * H;
+function pondPut(st, key, now = Date.now()) {
+  const P = pondOf(st), F = fishOf(st); if (!FISH[key]) return { ok: false, msg: '?' };
+  if ((F.raw[key] || 0) < 1) return { ok: false, msg: `魚簍裡沒有生的${FISH[key].name}` };
+  if (P.fish.length >= P.cap) return { ok: false, msg: '魚池滿了，先擴建或撈幾隻出來' };
+  F.raw[key]--; if (!F.raw[key]) delete F.raw[key]; P.fish.push({ k: key, at: now, b: 0 });
+  if (!P.last[key]) P.last[key] = now;   // 從放進第二隻開始算
+  return { ok: true, msg: `🐟 ${FISH[key].name} 放進魚池了！` };
+}
+function pondTake(st, i) { const P = pondOf(st), f = P.fish[i]; if (!f) return { ok: false, msg: '?' }; P.fish.splice(i, 1); const F = fishOf(st); F.raw[f.k] = (F.raw[f.k] || 0) + 1; return { ok: true, msg: `撈起${FISH[f.k].name}，放回魚簍了` }; }
+function pondExpand(st) { const P = pondOf(st), C = CONFIG.pond; if (P.cap >= C.max) return { ok: false, msg: '魚池已經最大了' }; const price = C.expand[P.cap - C.cap]; if (st.coins < price) return { ok: false, msg: `擴建要 ${price} 金幣` }; st.coins -= price; P.cap++; return { ok: true, price, msg: `🪣 魚池擴建到 ${P.cap} 格！` }; }
+function pondBreed(st, now = Date.now()) {
+  const P = st.pond; if (!P || !Array.isArray(P.fish) || P.fish.length >= P.cap) return [];
+  const born = [], cnt = {}; for (const f of P.fish) if (pondAdult(f, now)) cnt[f.k] = (cnt[f.k] || 0) + 1;
+  for (const k in cnt) { if (cnt[k] < 2 || P.fish.length >= P.cap) continue; const need = CONFIG.pond.breedH[FISH[k].star] * H, last = P.last[k] || now;
+    if (!P.last[k]) { P.last[k] = now; continue; }
+    if (now - last >= need) { const at = last + need; P.fish.push({ k, at: Math.min(now, at), b: 1 }); P.last[k] = Math.min(now, at); born.push(k); const F = fishOf(st); F.dex[k] = F.dex[k] || 1; } }
+  if (born.length) st.pondBorn = (st.pondBorn || []).concat(born).slice(-6);
+  return born;
+}
 function landFish(st, key, ok, r = Math.random) {
   if (!ok) return { ok: false, msg: '啊…魚跑掉了 💦' };
   const F = fishOf(st);
@@ -1861,7 +1886,7 @@ function wrapStats(api) {
   return api;
 }
 
-const API = { clinicCost, bondCost, hpNow, setHp, healHp, clinicPrice, clinic, relicCount, equipRelic, unequipRelic, sellRelic, CONFIG, ROUTES, STAGES, ROUTE_EVENT, EVENT_TEXT, clamp, num, chars, dayKey, hourIn, level, rng, makeGenome, CLASSIC_G, encodeGenome, decodeGenome, breedGenome,
+const API = { pondOf, pondPut, pondTake, pondExpand, pondBreed, pondAdult, clinicCost, bondCost, hpNow, setHp, healHp, clinicPrice, clinic, relicCount, equipRelic, unequipRelic, sellRelic, CONFIG, ROUTES, STAGES, ROUTE_EVENT, EVENT_TEXT, clamp, num, chars, dayKey, hourIn, level, rng, makeGenome, CLASSIC_G, encodeGenome, decodeGenome, breedGenome,
   G_SIDE, G_TOP, G_TAIL, G_PAT, G_EYE, EL_LIST, genomeOfSeed, gidOf, genomeFromId, okId, formCode, fresh, sanitize, applyTime, ageHours, journal, claimDaily, canGather, gather,
   act, pet, bondTier, discover, pickRoute, specialDone, stageReq, checkStages, tendencyHint, hatch, creditSteps, stepTier,
   eqStats, eqApply, accUpgrade, eqGift,
