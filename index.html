@@ -55,7 +55,7 @@ h1{margin:0;font-size:20px;letter-spacing:1px;white-space:nowrap}
 .bar i{display:block;height:100%;transition:width .4s steps(6);box-shadow:inset 0 3px 0 #ffffff55}
 .stat.low{animation:low 1s steps(2) infinite}
 @keyframes low{50%{box-shadow:inset 0 0 0 2px #ff5a6a}}
-.actions{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.actions{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}#bCompanion{position:relative}
 .act{appearance:none;-webkit-appearance:none;border:3px solid var(--line);background:#e8c98c;color:#3a2a2a;border-radius:0;
  box-shadow:inset 0 -5px 0 #b88a52,inset 0 3px 0 #fff3c0;padding:8px 2px 11px;font-size:14px;font-weight:900;display:flex;flex-direction:column;align-items:center;gap:4px;min-height:70px}
 .act:active{transform:translateY(2px);box-shadow:inset 0 -2px 0 #b88a52,inset 0 3px 0 #fff3c0}
@@ -313,6 +313,10 @@ body.scrollm #app{height:auto!important;min-height:100dvh!important;overflow:vis
 .cname{font-size:12px;font-weight:800;color:#8a4a1a}.ctext{font-size:15px;word-break:break-word;white-space:pre-wrap}.ctime{font-size:10px;opacity:.6;display:flex;align-items:center;gap:6px}
 .cmore{font:inherit;font-size:14px;line-height:1;padding:2px 8px;min-height:0;border:0;background:none;color:inherit;cursor:pointer}
 .cpop{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:9999;background:#fff3d8;border:3px solid #2a170a;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px;min-width:240px;color:#3a2210;box-shadow:0 6px 0 rgba(0,0,0,.3)}
+.vcard{background:#fff8e8;color:#4a2a10;border:3px solid #c08a50;border-radius:12px;padding:12px 14px;margin:8px 0;box-shadow:inset 0 0 0 2px #ffe7b8}.vtitle{font-size:13px;font-weight:800;color:#a0602a;margin-bottom:4px}.vtext{font-size:18px;line-height:1.7}.vref{text-align:right;font-size:13px;margin-top:4px;color:#8a5a2a}
+.cmpg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.cmpb{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 4px;min-height:84px}.cmpb small{font-size:11px;opacity:.8}
+.letter{background:#fffdf4;color:#4a2a10;border:2px dashed #d0a070;border-radius:10px;padding:10px 12px;margin:6px 0;line-height:1.6}.letter.big{font-size:17px;background:repeating-linear-gradient(#fffdf4 0 27px,#f3e0c0 27px 28px)}
+.vrow{display:flex;gap:8px;align-items:center;justify-content:space-between;border-bottom:1px dashed rgba(255,230,170,.3);padding:6px 0}
 #hurtChip{position:absolute;left:2px;top:26px;z-index:4;font:inherit;min-height:44px;min-width:44px;padding:0 4px;background:none;border:0;cursor:pointer}#hurtChip span{display:inline-block;font-size:12px;font-weight:800;padding:2px 9px;border-radius:10px;background:#ffe2dc;border:2px solid #2a170a;box-shadow:inset 0 0 0 1.5px #ff8a7a,0 2px 0 #8a3a2a;color:#7a2a1a}
 #wxChip{position:absolute;left:6px;top:6px;z-index:3;display:flex;align-items:center;gap:4px;background:rgba(20,12,6,.6);color:#fff3d8;font-size:12px;font-weight:800;padding:2px 9px 2px 4px;border-radius:12px;border:2px solid rgba(255,230,170,.35);pointer-events:none}#wxChip img{width:20px;height:20px;image-rendering:pixelated}
 .snav{position:absolute;top:50%;transform:translateY(-50%);z-index:3;width:44px;height:48px;padding:0;border:0;background:none;min-width:0;display:flex;align-items:center}.snav span{display:flex;align-items:center;justify-content:center;width:24px;height:44px;border:2px solid #2a170a;background:#f0c868;color:#5a3510;font-size:12px;font-weight:900;border-radius:6px;box-shadow:inset 0 -3px 0 #b8852a;opacity:.92}.snav.l{left:-40px;justify-content:flex-end}.snav.r{right:-40px;justify-content:flex-start}.snav:active{transform:translateY(-50%) scale(.92)}
@@ -515,6 +519,7 @@ body.arrMode #infoSlot,body.arrMode #app>.panel,body.arrMode #stats,body.arrMode
   <button class="act" data-act="play"><canvas class="picon" data-icon="ball"></canvas>玩耍</button>
   <button class="act" data-act="wash"><canvas class="picon" data-icon="sponge"></canvas>洗澡</button>
   <button class="act" data-act="sleep" id="sleepBtn"><canvas class="picon" data-icon="moon" id="sleepIcon"></canvas><span id="sleepLabel">睡覺</span></button>
+  <button class="act" id="bCompanion"><canvas class="picon" data-icon="heart"></canvas>陪伴<span id="compDot" class="dot hidden"></span></button>
  </div>
  <nav class="toolbar five">
   <button class="tool big" id="bAdv"><img class="uic" src="sprites/ui/swords.png" alt="">冒險</button>
@@ -4175,6 +4180,177 @@ function yaReset(){if(YA.sel){delete s.yard[YA.sel];toast(`↺ ${YNAME[YA.sel]}�
 $('yaPlus').onclick=()=>yaScale(.1);$('yaMinus').onclick=()=>yaScale(-.1);$('yaFlip').onclick=yaFlip;
 $('arrReset').onclick=()=>{if(YA.on){yaReset();return}const sl=ARR.pick;if(sl){if(DEC().pos)delete DEC().pos[sl];if(DEC().flip)delete DEC().flip[sl];toast(`↺ ${RNAME[sl]||'家具'}回到原本的樣子`,2200)}else{DEC().pos={};DEC().flip={};toast('↺ 家具回到原本的位置',2200)}save();sfx('tap');arHint()};
 let denTapAt=0;
+/* V1.96 陪伴與信仰：經文（和合本，公共版權）、聖經故事、認識耶穌小冊、牠寫的信 */
+const VERSES = {
+  comfort: [
+    ['詩篇 34:18', '耶和華靠近傷心的人，拯救靈性痛悔的人。'],
+    ['馬太福音 11:28', '凡勞苦擔重擔的人可以到我這裡來，我就使你們得安息。'],
+    ['以賽亞書 41:10', '你不要害怕，因為我與你同在；不要驚惶，因為我是你的神。我必堅固你，我必幫助你；我必用我公義的右手扶持你。'],
+    ['彼得前書 5:7', '你們要將一切的憂慮卸給神，因為他顧念你們。'],
+    ['約翰福音 14:27', '我留下平安給你們，我將我的平安賜給你們。我所賜的，不像世人所賜的。你們心裡不要憂愁，也不要膽怯。'],
+    ['詩篇 46:1', '神是我們的避難所，是我們的力量，是我們在患難中隨時的幫助。'],
+    ['腓立比書 4:6-7', '應當一無掛慮，只要凡事藉著禱告、祈求，和感謝，將你們所要的告訴神。神所賜出人意外的平安，必在基督耶穌裡保守你們的心懷意念。'],
+    ['詩篇 23:1', '耶和華是我的牧者，我必不致缺乏。'],
+    ['羅馬書 8:28', '我們曉得萬事都互相效力，叫愛神的人得益處，就是按他旨意被召的人。'],
+  ],
+  joy: [
+    ['帖撒羅尼迦前書 5:16-18', '要常常喜樂，不住的禱告，凡事謝恩；因為這是神在基督耶穌裡向你們所定的旨意。'],
+    ['詩篇 118:24', '這是耶和華所定的日子，我們在其中要高興歡喜。'],
+    ['腓立比書 4:4', '你們要靠主常常喜樂。我再說，你們要喜樂。'],
+    ['詩篇 16:11', '你必將生命的道路指示我。在你面前有滿足的喜樂；在你右手中有永遠的福樂。'],
+    ['詩篇 136:1', '你們要稱謝耶和華，因他本為善；他的慈愛永遠長存。'],
+  ],
+  love: [
+    ['約翰福音 3:16', '神愛世人，甚至將他的獨生子賜給他們，叫一切信他的，不致滅亡，反得永生。'],
+    ['約翰一書 4:19', '我們愛，因為神先愛我們。'],
+    ['耶利米書 29:11', '耶和華說：我知道我向你們所懷的意念是賜平安的意念，不是降災禍的意念，要叫你們末後有指望。'],
+    ['西番雅書 3:17', '耶和華你的神是施行拯救、大有能力的主。他在你中間必因你歡欣喜樂，默然愛你，且因你喜樂而歡呼。'],
+    ['哥林多前書 13:4', '愛是恆久忍耐，又有恩慈；愛是不嫉妒；愛是不自誇，不張狂。'],
+    ['希伯來書 13:5', '主曾說：我總不撇下你，也不丟棄你。'],
+    ['詩篇 139:14', '我要稱謝你，因我受造，奇妙可畏；你的作為奇妙，這是我心深知道的。'],
+  ],
+  strength: [
+    ['腓立比書 4:13', '我靠著那加給我力量的，凡事都能做。'],
+    ['約書亞記 1:9', '你當剛強壯膽！不要懼怕，也不要驚惶；因為你無論往哪裡去，耶和華你的神必與你同在。'],
+    ['以賽亞書 40:31', '但那等候耶和華的必從新得力。他們必如鷹展翅上騰；他們奔跑卻不困倦，行走卻不疲乏。'],
+    ['箴言 3:5-6', '你要專心仰賴耶和華，不可倚靠自己的聰明，在你一切所行的事上都要認定他，他必指引你的路。'],
+    ['詩篇 121:1-2', '我要向山舉目；我的幫助從何而來？我的幫助從造天地的耶和華而來。'],
+  ],
+  daily: [
+    ['耶利米哀歌 3:22-23', '我們不至消滅，是出於耶和華諸般的慈愛；是因他的憐憫不至斷絕。每早晨，這都是新的；你的誠實極其廣大！'],
+    ['詩篇 119:105', '你的話是我腳前的燈，是我路上的光。'],
+    ['馬太福音 6:34', '所以，不要為明天憂慮，因為明天自有明天的憂慮；一天的難處一天當就夠了。'],
+    ['馬太福音 6:26', '你們看那天上的飛鳥，也不種，也不收，也不積蓄在倉裡，你們的天父尚且養活他。你們不比飛鳥貴重得多嗎？'],
+    ['箴言 12:10', '義人顧惜他牲畜的命。'],
+    ['創世記 1:31', '神看著一切所造的都甚好。'],
+  ],
+  night: [
+    ['詩篇 4:8', '我必安然躺下睡覺，因為獨有你耶和華使我安然居住。'],
+    ['詩篇 121:3-4', '他必不叫你的腳搖動；保護你的必不打盹！保護以色列的，也不打盹也不睡覺。'],
+  ],
+  sunday: [
+    ['詩篇 122:1', '人對我說：我們往耶和華的殿去，我就歡喜。'],
+    ['詩篇 95:6', '來啊，我們要屈身敬拜，在造我們的耶和華面前跪下。'],
+  ],
+};
+const VERSE_ALL = Object.values(VERSES).flat();
+/* 認識耶穌：5 頁，用幻獸的口吻 */
+const GOSPEL = [
+  { t: '神很愛你', d: '主人，我想跟你說一個很重要的祕密：創造天地、也創造了我們的神，非常非常愛你。祂認識你、記得你的名字，想要跟你做好朋友。', v: ['約翰福音 3:16', '神愛世人，甚至將他的獨生子賜給他們，叫一切信他的，不致滅亡，反得永生。'] },
+  { t: '可是我們離神好遠', d: '每個人都有做錯事、說錯話、心裡不好的時候，聖經把這叫做「罪」。罪就像一道牆，把我們和神隔開了，我們自己怎麼努力都翻不過去。', v: ['羅馬書 3:23', '因為世人都犯了罪，虧缺了神的榮耀。'] },
+  { t: '耶穌來救我們', d: '神沒有放棄我們！祂差耶穌來到世界上。耶穌從來沒有犯罪，卻替我們被釘在十字架上，擔當了我們的罪；第三天，祂從死裡復活了！', v: ['羅馬書 5:8', '惟有基督在我們還作罪人的時候為我們死，神的愛就在此向我們顯明了。'] },
+  { t: '這是送給你的禮物', d: '耶穌把那道牆拆掉了。這份禮物不用錢買、也不是靠表現換來的，只要你願意相信、打開心門接受祂，就能成為神的孩子，永遠不再孤單。', v: ['約翰福音 1:12', '凡接待他的，就是信他名的人，他就賜他們權柄作神的兒女。'] },
+  { t: '你想跟耶穌說話嗎？', d: '如果你願意，可以在心裡這樣跟祂說：<br><b>「親愛的耶穌，謝謝你愛我。我承認我做錯過很多事，謝謝你為我死在十字架上、又復活了。我願意打開心門接受你，請你住在我心裡，帶領我的人生。奉耶穌的名禱告，阿們。」</b><br><br>如果你禱告了，歡迎跟身邊的基督徒朋友說，或找一間附近的教會，大家會很開心陪你一起認識祂 💛', v: ['啟示錄 3:20', '看哪，我站在門外叩門，若有聽見我聲音就開門的，我要進到他那裡去，我與他，他與我一同坐席。'] },
+];
+/* 睡前聖經故事：用小朋友聽得懂的話說，每個故事幾頁 */
+const STORIES = [
+  { id: 'noah', t: '挪亞方舟', icon: '🌈', p: [
+    '很久很久以前，世界上的人變得很壞，只有一個叫挪亞的人，每天都很愛神、聽神的話。',
+    '神對挪亞說：「你要造一艘很大很大的船，叫做方舟。」挪亞就一天一天地敲敲打打，就算別人笑他，他也沒有停下來。',
+    '方舟造好了，各種動物一對一對地走進去：獅子、長頸鹿、小兔子……挪亞一家人也進去了。接著下了好大好大的雨，下了四十天四十夜。',
+    '雨停了，水慢慢退去。挪亞放出一隻鴿子，鴿子叼回一片橄欖葉！大家終於可以下船了。',
+    '天空出現一道美麗的彩虹。神說：「這是我和你們的約，我會一直看顧你們。」所以每次看到彩虹，都要記得神的應許喔 🌈'],
+    v: ['創世記 9:13', '我把虹放在雲彩中，這就可作我與地立約的記號了。'] },
+  { id: 'david', t: '大衛打敗歌利亞', icon: '🪨', p: [
+    '有一個很高很高的巨人叫歌利亞，他穿著厚厚的盔甲，每天大聲嘲笑神的百姓，大家都嚇得不敢出聲。',
+    '有個放羊的小男孩叫大衛。他說：「我不怕！以前獅子和熊來抓我的羊，神都幫助我打敗牠們。」',
+    '大衛沒有穿盔甲，只拿了一根杖、一個甩石的機弦，還有五顆光滑的小石頭。',
+    '歌利亞哈哈大笑。大衛說：「你靠的是刀和槍，我靠的是神！」咻——一顆小石頭飛出去，正中巨人的額頭，巨人就倒下了！',
+    '大衛知道，不是因為自己很強，而是因為神與他同在。遇到很大的困難時，我們也可以像大衛一樣，勇敢地相信神。'],
+    v: ['撒母耳記上 17:47', '耶和華使人得勝，不是用刀用槍，因為爭戰的勝敗全在乎耶和華。'] },
+  { id: 'jonah', t: '約拿和大魚', icon: '🐋', p: [
+    '神叫約拿去尼尼微城，告訴那裡的人要改過向善。可是約拿不想去，偷偷坐船往反方向逃跑。',
+    '海上突然颳起大風浪，船快要沉了！約拿知道是自己不聽話，就說：「把我丟進海裡吧。」',
+    '約拿掉進海裡，一條好大好大的魚把他吞進肚子裡。約拿在魚肚子裡待了三天三夜，向神禱告認錯。',
+    '神叫大魚把約拿吐到岸上。這一次，約拿乖乖去了尼尼微，城裡的人聽了都改過，神就饒恕了他們。',
+    '神好有耐心，就算我們跑開了，祂還是會等我們回來，也願意給每個人重新開始的機會。'],
+    v: ['約拿書 2:2', '我遭遇患難求告耶和華，你就應允我。'] },
+  { id: 'samaritan', t: '好撒馬利亞人', icon: '🩹', p: [
+    '有一個人走在路上，遇到強盜，被打傷、東西也被搶走了，躺在路邊好痛好痛。',
+    '一個很有名的祭司經過，看了一眼，就從旁邊走過去了。後來又有一個利未人經過，也沒有停下來。',
+    '最後來了一個撒馬利亞人，大家平常都不喜歡他們。可是他看到受傷的人，心裡很難過，馬上停下來幫他包紮傷口。',
+    '他把受傷的人扶上自己的驢子，帶到旅店照顧，還付錢給店主說：「請好好照顧他，不夠的錢我回來再給你。」',
+    '耶穌說：「你去照樣做吧。」愛不是只用嘴巴說，而是看見別人需要的時候，停下來伸出手。'],
+    v: ['路加福音 10:27', '你要盡心、盡性、盡力、盡意愛主你的神；又要愛鄰舍如同自己。'] },
+  { id: 'prodigal', t: '浪子回頭', icon: '🏠', p: [
+    '有一個爸爸有兩個兒子。小兒子對爸爸說：「把我的那份家產先給我吧！」然後就帶著錢跑到很遠的地方。',
+    '他每天吃喝玩樂，很快就把錢花光了。後來那裡鬧饑荒，他只好去幫人餵豬，餓到想吃豬吃的豆莢。',
+    '他想：「我爸爸家裡的工人都吃得飽飽的，我回家去跟爸爸道歉吧。」',
+    '他還離家很遠，爸爸就看見他了！爸爸跑過去緊緊抱住他、親他，還幫他穿上最好的衣服，辦了一場大大的派對。',
+    '耶穌說，天父就像這個爸爸。不管我們走多遠、做錯什麼，只要願意回家，祂一直都在門口等我們。'],
+    v: ['路加福音 15:20', '相離還遠，他父親看見，就動了慈心，跑去抱著他的頸項，連連與他親嘴。'] },
+];
+/* 牠寫給你的信（{o}＝主人、{n}＝牠的名字） */
+const LETTERS = {
+  miss: ['{o}，你好久沒來了…我每天都坐在門口等你。今天終於見到你，我好開心！', '{o}！你不在的時候，我把你的位置留得好好的喔。'],
+  happy: ['{o}，昨天跟你玩得好開心！今天也要一起玩喔。', '早安 {o}～我今天特別有精神，因為想到等一下就能見到你！', '{o}，謝謝你每天照顧我，我最喜歡你了。'],
+  hungry: ['{o}…我的肚子在咕嚕咕嚕叫，可以給我一點好吃的嗎？（偷看）'],
+  sleepy: ['{o}，昨晚我夢到我們一起去冒險，醒來發現你就在旁邊，真好。'],
+  sunday: ['主日平安，{o}！今天是特別的日子，我們一起感謝神吧。'],
+  birthday: ['{o}，生日快樂！🎂 謝謝神讓你來到這個世界，也讓我遇見你。'],
+};
+
+/* V1.96 陪伴：抱抱、心情、禱告、牠的信、經文、睡前聖經故事、認識耶穌（信仰內容可以關掉） */
+const faithOn=()=>s.settings.faith===true;
+const todayK=()=>{const d=new Date();return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const mmdd=t=>{const d=new Date(t);return`${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const pickV=cat=>{const L=VERSES[cat]||VERSE_ALL;return L[Math.floor(Math.random()*L.length)]};
+const fmtO=t=>t.replace(/\{o\}/g,ownerName()).replace(/\{n\}/g,s.name||'牠');
+function verseCard(v,title){return`<div class="vcard"><div class="vtitle">${title||'📖 今天想跟你分享的話'}</div><div class="vtext">「${esc(v[1])}」</div><div class="vref">—— ${esc(v[0])}（和合本）</div></div>`}
+function verseBtns(v){const saved=s.faith.verses.includes(v[0]);return[{t:saved?'⭐ 已收藏':'⭐ 收藏這節',fn:()=>{if(!s.faith.verses.includes(v[0])){s.faith.verses.push(v[0]);save();toast('⭐ 收進經文收藏本了')}return false}},{t:'📤 分享卡片',fn:()=>{shareVerse(v);return false}}]}
+function companionDialog(){if(!s.hatched){toast('先把蛋孵出來吧！');return}const h=new Date().getHours(),F=s.faith,dk=todayK();
+ const B=(id,ic,t,sub)=>`<button class="btn cmpb" id="${id}"><span style="font-size:24px">${ic}</span><b>${t}</b>${sub?`<small>${sub}</small>`:''}</button>`;
+ openModal('💗 陪伴',`<div class="cmpg">${B('cpHug','🤗','抱抱','也可以長按牠')}${B('cpMood','💭','今天心情',F.moodDay===dk?'今天問過了':'')}${B('cpLetters','💌','牠的信',`${F.letters.length} 封`)}
+ ${faithOn()?B('cpPray','🙏',h>=20||h<5?'睡前禱告':'謝飯禱告','')+B('cpVerse','📖','今日經文','')+B('cpSaved','⭐','經文收藏本',`${F.verses.length} 節`)+B('cpStory','🌙','睡前聖經故事','')+B('cpGospel','✝️','認識耶穌',''):''}${B('cpBday','🎂','我的生日',s.ownerBday?s.ownerBday.replace('-','/'):'還沒設定')}${B('cpFaith','⛪',faithOn()?'信仰內容：開':'信仰內容：關','')}</div>
+ <p class="small" style="margin-top:6px">小技巧：長按牠＝抱抱、點兩下＝擊掌、點臉頰＝戳臉、在頭上來回摸＝哄睡</p>`);
+ const on=(id,f)=>{const e=$(id);if(e)e.onclick=f};
+ on('cpHug',()=>{closeModal();petHug()});on('cpMood',moodDialog);on('cpLetters',lettersDialog);on('cpPray',prayDialog);on('cpVerse',()=>verseDialog(pickV(),'📖 今日經文'));on('cpSaved',savedVersesDialog);on('cpStory',storyListDialog);on('cpGospel',()=>gospelDialog(0));on('cpBday',bdayDialog);
+ on('cpFaith',()=>{s.settings.faith=!faithOn();s.faith.asked=s.faith.asked||todayK();save();toast(faithOn()?'⛪ 信仰內容打開了，牠會跟你分享聖經的話':'信仰內容關掉了，隨時可以再打開',2600);companionDialog()})}
+function verseDialog(v,title){openModal(title||'📖 經文',verseCard(v,`${s.name} 想跟你分享`),[{t:'關閉'},...verseBtns(v)])}
+function savedVersesDialog(){const L=s.faith.verses.map(r=>VERSE_ALL.find(v=>v[0]===r)||GOSPEL.map(g=>g.v).find(v=>v[0]===r)||STORIES.map(x=>x.v).find(v=>v[0]===r)).filter(Boolean);
+ openModal('⭐ 經文收藏本',L.length?L.map((v,i)=>`<div class="vrow"><div><b>${esc(v[0])}</b><div class="small">${esc(v[1])}</div></div><div style="display:flex;flex-direction:column;gap:4px"><button class="btn" data-vs="${i}">📤</button><button class="btn" data-vx="${i}">✕</button></div></div>`).join(''):'<p>還沒有收藏。看到喜歡的經文按「⭐ 收藏這節」吧！</p>');
+ document.querySelectorAll('[data-vs]').forEach(b=>b.onclick=()=>shareVerse(L[+b.dataset.vs]));document.querySelectorAll('[data-vx]').forEach(b=>b.onclick=()=>{s.faith.verses=s.faith.verses.filter(r=>r!==L[+b.dataset.vx][0]);save();savedVersesDialog()})}
+/* 經文卡片：畫成圖片，可以分享到 LINE */
+async function shareVerse(v){const W2=720,H2=960,c=document.createElement('canvas');c.width=W2;c.height=H2;const x=c.getContext('2d');
+ const g=x.createLinearGradient(0,0,0,H2);g.addColorStop(0,'#fff6e0');g.addColorStop(1,'#ffe0ec');x.fillStyle=g;x.fillRect(0,0,W2,H2);x.strokeStyle='#8a5a2a';x.lineWidth=10;x.strokeRect(24,24,W2-48,H2-48);x.strokeStyle='#e8b07a';x.lineWidth=4;x.strokeRect(40,40,W2-80,H2-80);
+ const font=`"${getComputedStyle(document.body).fontFamily.split(',')[0].replace(/"/g,'')}",sans-serif`;x.fillStyle='#5a3412';x.textAlign='center';x.font=`bold 34px ${font}`;x.fillText(`${s.name} 想跟你分享 💛`,W2/2,110);
+ x.font=`40px ${font}`;const words=[...v[1]];let line='',y=220;const lines=[];for(const ch of words){if(x.measureText(line+ch).width>W2-150){lines.push(line);line=ch}else line+=ch}if(line)lines.push(line);
+ y=Math.max(190,420-lines.length*30);for(const L of lines){x.fillText(L,W2/2,y);y+=60}x.font=`bold 30px ${font}`;x.fillStyle='#8a5a2a';x.fillText(`—— ${v[0]}`,W2/2,y+20);
+ try{const S=sheet(formKey());x.imageSmoothingEnabled=false;x.drawImage(S.cv,S.idx.happy1*CELL,0,CELL,CELL,W2/2-120,H2-330,240,240)}catch(e){}
+ x.font=`24px ${font}`;x.fillStyle='#a07050';x.fillText('《幻獸日記》 '+HOME_URL.replace(/^https?:\/\//,''),W2/2,H2-60);
+ const blob=await new Promise(r=>c.toBlob(r,'image/png'));try{const f=new File([blob],'verse.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})&&!inFrame){await navigator.share({files:[f],text:`「${v[1]}」${v[0]}\n—— 來《幻獸日記》養一隻自己的幻獸：${HOME_URL}`});return}}catch(e){if(e&&e.name==='AbortError')return}
+ openModal('📤 經文卡片',`<p class="small" style="margin-top:0">長按圖片可以儲存或分享 👇</p><img src="${c.toDataURL('image/png')}" style="width:100%;border-radius:10px;border:3px solid #2a170a">`)}
+function moodDialog(){const M=[['😊','開心','joy'],['🥰','幸福','love'],['😐','普通','daily'],['😢','難過','comfort'],['😰','緊張','strength'],['😴','好累','comfort'],['😡','生氣','comfort']];
+ openModal('💭 今天心情',`<p>${s.name} 歪著頭看你：「${ownerName()}，你今天過得怎麼樣？」</p><div class="cmpg">${M.map((m,i)=>`<button class="btn cmpb" data-md="${i}"><span style="font-size:28px">${m[0]}</span><b>${m[1]}</b></button>`).join('')}</div>`);
+ document.querySelectorAll('[data-md]').forEach(b=>b.onclick=()=>{const m=M[+b.dataset.md],first=s.faith.moodDay!==todayK();s.faith.moodDay=todayK();if(first){s.mood=Math.min(100,s.mood+5);s.bond=Math.min(100,s.bond+1)}save();renderUI();
+  const R={'開心':`耶！${ownerName()}開心，我也好開心！我們一起轉圈圈～`,'幸福':`嘿嘿，看到你幸福，我的尾巴都搖不停了 💕`,'普通':`普通的日子也很好！有我陪你喔。`,'難過':`（輕輕靠在你身邊）${ownerName()}，難過的時候不用假裝沒事，我會一直陪著你。`,'緊張':`深呼吸～吸～吐～你已經很努力了，我相信你！`,'好累':`辛苦了！今天早點休息，讓我窩在你旁邊陪你。`,'生氣':`呼～先跟我一起數到十…你的感受很重要，等一下我們再慢慢說。`}[m[1]];
+  playAnim(m[2]==='comfort'?'shy':'happy',1200);spawn('heart',m[2]==='comfort'?8:5,{y:70,life:1.2,stagger:.1});closeModal();
+  const vv=pickV(m[2]);setTimeout(()=>openModal(`${m[0]} ${s.name}`,`<p>${R}</p>${faithOn()?verseCard(vv,'📖 送你一句話'):''}${first?'<p class="small">心情 +5、親密度 +1</p>':''}`,faithOn()?[{t:'謝謝你 💛'},...verseBtns(vv)]:[{t:'謝謝你 💛'}]),300)})}
+function prayDialog(){const h=new Date().getHours(),night=h>=20||h<5,k=night?'night':'meal',first=s.faith[k]!==todayK();
+ const P=night?`親愛的天父，謝謝你今天保守我和${s.name}。求你赦免我今天做錯的事，讓我們今晚睡得安穩、做個好夢，明天醒來也有你同在。奉耶穌的名禱告，阿們。`:`親愛的天父，謝謝你賞賜我們食物，也謝謝你讓${s.name}陪在我身邊。求你祝福這一餐，也祝福那些還在餓肚子的人。奉耶穌的名禱告，阿們。`;
+ openModal(night?'🙏 睡前禱告':'🙏 謝飯禱告',`<p class="small" style="margin-top:0">${s.name} 合起小手、閉上眼睛…</p><div class="vcard"><div class="vtext" style="font-size:17px">${P}</div></div>`,[{t:'阿們 🙏',fn:()=>{playAnim('happy',900);spawn('star',6,{y:66,vy:-18,jx:30,life:1});flashTint('#fff3c0',700);if(first){s.faith[k]=todayK();s.mood=Math.min(100,s.mood+5);s.bond=Math.min(100,s.bond+1);save();renderUI();toast('🙏 一起禱告了！心情 +5、親密度 +1',2600)}else toast('🙏 阿們！',1600);if(night)setTimeout(()=>{if(!s.sleeping)say(`${s.name}：晚安，${ownerName()}…（打哈欠）`)},900)}}])}
+function lettersDialog(){const L=s.faith.letters.slice().reverse();openModal('💌 牠的信',L.length?L.map((l,i)=>`<div class="letter"><div class="small">${esc(l.day)}</div><div>${esc(l.text)}</div>${l.v?`<div class="small" style="margin-top:4px">📖「${esc(l.v[1])}」— ${esc(l.v[0])}</div>`:''}</div>`).join(''):'<p>還沒有信。牠每天會寫一封信給你喔！</p>')}
+function storyListDialog(){openModal('🌙 睡前聖經故事',`<p class="small" style="margin-top:0">挑一個故事，${s.name} 會乖乖聽完、夢到故事裡的畫面。</p><div class="cmpg">${STORIES.map((x,i)=>`<button class="btn cmpb" data-st="${i}"><span style="font-size:26px">${x.icon}</span><b>${x.t}</b></button>`).join('')}</div>`);document.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>storyDialog(+b.dataset.st,0))}
+function storyDialog(i,pg){const S=STORIES[i],last=pg>=S.p.length;
+ if(last){const first=s.faith.storyDay!==todayK();if(first){s.faith.storyDay=todayK();s.mood=Math.min(100,s.mood+5);save();renderUI()}openModal(`${S.icon} ${S.t}`,`<p>${s.name} 聽完故事，眼睛慢慢閉起來了…💤</p>${verseCard(S.v,'📖 這個故事的經文')}${first?'<p class="small">心情 +5</p>':''}`,[{t:'晚安 🌙',fn:()=>{const h=new Date().getHours();if(!s.sleeping&&(h>=20||h<5))setTimeout(()=>act('sleep'),400)}},...verseBtns(S.v)]);return}
+ openModal(`${S.icon} ${S.t}（${pg+1}/${S.p.length}）`,`<p style="font-size:17px;line-height:1.8">${S.p[pg]}</p>`,[...(pg>0?[{t:'← 上一頁',fn:()=>{storyDialog(i,pg-1);return false}}]:[]),{t:'下一頁 →',fn:()=>{storyDialog(i,pg+1);return false}}])}
+function gospelDialog(pg){const G=GOSPEL[pg];openModal(`✝️ 認識耶穌（${pg+1}/${GOSPEL.length}）`,`<p style="font-size:13px;margin:0;opacity:.8">${s.name} 想跟你說一件很重要的事</p><h3 style="margin:6px 0">${G.t}</h3><p style="line-height:1.8">${G.d}</p>${verseCard(G.v,'📖 聖經這樣說')}`,[...(pg>0?[{t:'← 上一頁',fn:()=>{gospelDialog(pg-1);return false}}]:[]),pg<GOSPEL.length-1?{t:'下一頁 →',fn:()=>{gospelDialog(pg+1);return false}}:{t:'阿們 💛',fn:()=>{spawn('heart',12,{y:70,vy:-24,jx:60,life:1.4,stagger:.05});flashTint('#fff3c0',900)}}])}
+function bdayDialog(){openModal('🎂 我的生日',`<p>告訴 ${s.name} 你的生日，那天牠會幫你慶祝！</p><div class="row"><input id="bdM" type="number" min="1" max="12" placeholder="月" value="${s.ownerBday?+s.ownerBday.slice(0,2):''}" style="width:80px;font-size:18px;padding:8px"> 月 <input id="bdD" type="number" min="1" max="31" placeholder="日" value="${s.ownerBday?+s.ownerBday.slice(3):''}" style="width:80px;font-size:18px;padding:8px"> 日</div>`,[{t:'取消'},{t:'儲存',fn:()=>{const m=+$('bdM').value,d=+$('bdD').value;if(!(m>=1&&m<=12&&d>=1&&d<=31)){toast('日期不對喔');return false}s.ownerBday=`${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;save();toast(`🎂 記住了！${m} 月 ${d} 日`)}}])}
+/* 每天第一次打開：先問要不要信仰內容（只問一次），再收到牠的信；生日、孵化週年、主日有特別的信 */
+function dailyCompanion(){if(window.PF_NO_GUIDE||!s.hatched||TOUR||B||mode||s.runaway||!$('modal').classList.contains('hidden'))return;const dk=todayK(),F=s.faith;
+ if(s.settings.faith===null&&!F.asked&&(s.dex||[]).length&&Date.now()-(s.hatchedAt||0)>36e5){F.asked=dk;save();
+  openModal(`💗 ${s.name} 有話想說`,`<p>${ownerName()}，我最近學會了一些很溫暖的話，是從聖經裡來的。</p><p>要不要每天聽我分享一句？難過的時候，我也可以用這些話安慰你。</p><p class="small">之後隨時可以在「💗 陪伴 → ⛪ 信仰內容」開關。</p>`,[{t:'先不用',fn:()=>{s.settings.faith=false;save();toast('好喔～想聽的時候再跟我說',2400)}},{t:'好啊 💛',fn:()=>{s.settings.faith=true;save();setTimeout(dailyCompanion,500)}}]);return}
+ if(F.letterDay===dk)return;const now=new Date(),y=now.getFullYear(),md=mmdd(Date.now());let kind='happy',extra='';
+ if(s.ownerBday===md&&F.bdayYear!==y){kind='birthday';F.bdayYear=y;s.inv.cake=(s.inv.cake||0)+1;extra='🎁 牠送你一個蛋糕（放進背包了）'}
+ else if(s.hatchedAt&&mmdd(s.hatchedAt)===md&&new Date(s.hatchedAt).getFullYear()<y&&F.annYear!==y){kind='ann';F.annYear=y}
+ else if(now.getDay()===0)kind='sunday';else if(F.letterDay&&(Date.parse(dk)-Date.parse(F.letterDay))>2*864e5)kind='miss';else if(s.hunger<30)kind='hungry';else if(Math.random()<.25)kind='sleepy';
+ const yrs=kind==='ann'?y-new Date(s.hatchedAt).getFullYear():0,text=kind==='ann'?`${ownerName()}，今天是我們認識 ${yrs} 週年的日子！謝謝你一直照顧我，以後也要一直在一起喔 💕`:fmtO(LETTERS[kind][Math.floor(Math.random()*LETTERS[kind].length)]);
+ const v=faithOn()?pickV(kind==='sunday'?'sunday':kind==='miss'?'love':kind==='birthday'||kind==='ann'?'love':['daily','joy','love','strength'][Math.floor(Math.random()*4)]):null;
+ F.letterDay=dk;F.letters.push({day:dk,text,v});F.letters=F.letters.slice(-40);save();
+ playAnim('happy',1000);spawn('heart',4,{y:70,life:1});if(kind==='birthday'){flashUntil=performance.now()+500;spawn('star',14,{y:60,vy:-30,jx:70,life:1.6,stagger:.04})}
+ openModal(kind==='birthday'?'🎂 生日快樂！':kind==='sunday'?'⛪ 主日平安！':'💌 牠寫了一封信給你',`<div class="letter big">${esc(text)}<div style="text-align:right;margin-top:6px">—— ${esc(s.name)} 🐾</div></div>${v?verseCard(v,'📖 附上一句話送你'):''}${extra?`<p class="small">${extra}</p>`:''}`,v?[{t:'收到了 💛'},...verseBtns(v)]:[{t:'收到了 💛'}])}
+setTimeout(()=>{try{dailyCompanion()}catch(e){}},6500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(()=>{try{dailyCompanion()}catch(e){}},4000)});
+$('bCompanion').onclick=()=>{sfx('tap');companionDialog()};
 /* V1.96 摸牠的手勢：長按＝抱抱、點兩下＝擊掌、點臉頰＝戳臉、在頭上來回滑＝摸頭哄睡；單點還是原本的摸摸 */
 const TOUCH={g:null,lastTap:0,tapT:0,hug:0,blush:0,pokes:0,pokeAt:0};
 function touchOk(){return s.hatched&&!mode&&!evo&&!VISIT.on&&!s.runaway&&!s.sleeping&&curView()!=='lounge'&&curView()!=='farm'&&Date.now()>=busyUntil}

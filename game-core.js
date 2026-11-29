@@ -406,7 +406,8 @@ function fresh(now = Date.now()) {
     adv: { stage: 1, wins: 0, losses: 0 },
     dex: [], eggs: [], breedAt: 0, journal: [],
     created: now, hatchedAt: 0, lastTick: now, updated: now, clockWarn: 0, lastExport: 0,
-    settings: { sound: true, reducedMotion: false, light: true, music: true, notify: { on: false, k: { hungry: true, egg: true, farm: true, piggy: true, energy: true } } } };
+    faith: { asked: '', letterDay: '', moodDay: '', meal: '', night: '', bdayYear: 0, annYear: 0, storyDay: '', verses: [], letters: [] }, ownerBday: '',
+    settings: { faith: null, sound: true, reducedMotion: false, light: true, music: true, notify: { on: false, k: { hungry: true, egg: true, farm: true, piggy: true, energy: true } } } };
 }
 const OLD_ROUTE = { ember: 'flame', mist: 'tide', sylvan: 'forest' };
 function sanitize(o, now = Date.now()) {
@@ -518,6 +519,11 @@ function sanitize(o, now = Date.now()) {
   r.loveEgg = o.loveEgg && okId(o.loveEgg.id) ? { id: o.loveEgg.id, from: typeof o.loveEgg.from === 'string' ? chars(o.loveEgg.from).slice(0, 40).join('') : '', end: num(o.loveEgg.end, now, 0, 9e15), names: typeof o.loveEgg.names === 'string' ? chars(o.loveEgg.names).slice(0, 40).join('') : '', away: o.loveEgg.away ? 1 : 0 } : null;
   r.loveNote = typeof o.loveNote === 'string' ? chars(o.loveNote).slice(0, 80).join('') : '';
   r.hugAt = num(o.hugAt, 0, 0, now);
+  { const F = o.faith && typeof o.faith === 'object' ? o.faith : {}, ss = v => typeof v === 'string' ? v.slice(0, 20) : '';   // V1.96 陪伴與信仰
+    r.faith = { asked: ss(F.asked), letterDay: ss(F.letterDay), moodDay: ss(F.moodDay), meal: ss(F.meal), night: ss(F.night), bdayYear: int(F.bdayYear, 0, 0, 9999), annYear: int(F.annYear, 0, 0, 9999), storyDay: ss(F.storyDay),
+      verses: Array.isArray(F.verses) ? F.verses.filter(x => typeof x === 'string').map(x => x.slice(0, 30)).slice(-200) : [],
+      letters: Array.isArray(F.letters) ? F.letters.filter(x => x && typeof x.text === 'string').map(x => ({ day: ss(x.day), text: x.text.slice(0, 300), v: Array.isArray(x.v) ? [String(x.v[0]).slice(0, 30), String(x.v[1]).slice(0, 200)] : null })).slice(-40) : [] }; }
+  r.ownerBday = typeof o.ownerBday === 'string' && /^\d\d-\d\d$/.test(o.ownerBday) ? o.ownerBday : '';
   r.hpFrac = Number.isFinite(+o.hpFrac) ? Math.min(1, Math.max(0, +o.hpFrac)) : 1; r.hpAt = num(o.hpAt, 0, 0, 9e15);   // V1.95 血量保留
   r.harvests = int(o.harvests, 0, 0, 1e7); r.bondUses = int(o.bondUses, 0, 0, 1e7); r.petBond = o.petBond != null ? int(o.petBond, 0, 0, 1e7) : (o.ascBase && o.stage === 'adult' ? Math.max(0, r.bondUses - num(o.ascBase.bondUses, 0, 0, 1e9)) : 0); r.cleanups = int(o.cleanups, 0, 0, 1e7); r.trains = int(o.trains, 0, 0, 1e7); { const tl = o.trainLog && typeof o.trainLog === 'object' ? o.trainLog : {}; r.trainLog = { dodge: int(tl.dodge, 0, 0, 1e7), attack: int(tl.attack, 0, 0, 1e7), defense: int(tl.defense, 0, 0, 1e7) }; }
   if (Array.isArray(o.plots)) r.plots = Array.from({ length: Math.max(CONFIG.farm.plots, Math.min(CONFIG.farm.maxPlots, o.plots.length)) }, (_, i) => ({ at: num(o.plots[i] && o.plots[i].at, 0, 0, 9e15), k: o.plots[i] && PLOT_KINDS.includes(o.plots[i].k) ? o.plots[i].k : 'food', ...(o.plots[i] && o.plots[i].g ? { g: [1, 2, 3].includes(o.plots[i].g) ? o.plots[i].g : 1 } : {}), ...(o.plots[i] && [0, 1].includes(o.plots[i].wn) ? { wn: o.plots[i].wn } : {}) }));
@@ -550,7 +556,7 @@ function sanitize(o, now = Date.now()) {
   r.lastTick = num(o.lastTick !== undefined ? o.lastTick : o.updated, now, 0, 9e15);   // 未來時間保留，交由 applyTime 判斷倒退
   r.updated = num(o.updated, now, 0, 9e15); r.clockWarn = num(o.clockWarn, 0, 0, 9e15); r.lastExport = num(o.lastExport, 0, 0, 9e15);
   const sg = o.settings && typeof o.settings === 'object' ? o.settings : {};
-  r.settings = { sound: (sg.sound !== undefined ? sg.sound : o.sound) !== false, reducedMotion: sg.reducedMotion === true, light: sg.light !== false, music: sg.music !== false,
+  r.settings = { faith: sg.faith === true ? true : sg.faith === false ? false : null, sound: (sg.sound !== undefined ? sg.sound : o.sound) !== false, reducedMotion: sg.reducedMotion === true, light: sg.light !== false, music: sg.music !== false,
     notify: (() => { const n = sg.notify && typeof sg.notify === 'object' ? sg.notify : {}, k = n.k && typeof n.k === 'object' ? n.k : {}; return { on: n.on === true, k: Object.fromEntries(['hungry', 'egg', 'farm', 'piggy', 'energy'].map(x => [x, k[x] !== false])) }; })() };   // V1.86.9 推播通知
   if (r.hatched) { const id = gidOf(r); let e = r.dex.find(x => x.id === id); if (!e) { e = { id, route: null, stage: r.stage, petName: r.name, at: r.hatchedAt || now }; r.dex.push(e); } e.route = r.route; e.stage = r.stage; e.petName = r.name; }
   return r;
