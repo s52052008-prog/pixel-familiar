@@ -171,7 +171,7 @@ const CONFIG = {
   ballGame: { lives: 3, max: 99, goalCap: 5, coinEvery: 3, coinMax: 10, xpPer: 3, xpMax: 30 },   // V1.64 每進一球 +3 經驗（一場最多 30）   // 頂球：3 條命一直玩到漏接 3 次；每 3 球 1 金幣（最多 10）；冒險路線最多算 5 球
   den: [ { name: '草叢小窩', cap: 1, cost: 0 }, { name: '稻草窩', cap: 2, cost: 120 }, { name: '樹根洞窟', cap: 3, cost: 300 }, { name: '大樹屋', cap: 4, cost: 600 }, { name: '燈籠樹屋', cap: 5, cost: 1000 }, { name: '旗幟樹屋', cap: 6, cost: 1500 }, { name: '星光樹屋', cap: 7, cost: 2200 } ],   // V1.45 最多 7 隻（每個屬性一隻）                            // 商店零食「星星糖」
   lounge: [ { name: '基本款', xpH: 0, cost: 0 }, { name: '大容量款', xpH: 3, cost: 400 }, { name: '豪華營養款', xpH: 6, cost: 1200 } ],   // V1.86.7 休息室的自動投餵機＋飲水機：免費，升級後休息的寵物每小時慢慢長經驗
-  decorSlots: ['paper', 'wall', 'window', 'hang', 'lamp', 'plant', 'bed', 'cushion', 'tower', 'seat', 'shelf', 'desk', 'tank', 'rug', 'toy', 'toilet'],
+  decorSlots: ['paper', 'wall', 'window', 'hang', 'lamp', 'plant', 'bed', 'cushion', 'tower', 'seat', 'shelf', 'desk', 'tank', 'xmas', 'xtree', 'rug', 'toy', 'toilet'],
   decor: {                                                                      // 房間家具：純裝飾，不影響數值
     paper_cream: { slot: 'paper', name: '奶油色壁紙', price: 0 },
     paper_mint:  { slot: 'paper', name: '薄荷色壁紙', price: 30 },
@@ -205,7 +205,11 @@ const CONFIG = {
     plant_monstera: { slot: 'plant', name: '龜背芋', price: 70 },
     wall_poster:    { slot: 'wall', name: '幻獸海報', price: 45 },
     wall_catclock:  { slot: 'wall', name: '貓咪掛鐘', price: 55 },
-    toy_chest:      { slot: 'toy', name: '玩具箱', price: 60 }
+    toy_chest:      { slot: 'toy', name: '玩具箱', price: 60 },
+    // V1.97 節期
+    xmas_nativity:  { slot: 'xmas', name: '聖誕馬槽', price: 150 },
+    xmas_tree:      { slot: 'xtree', name: '聖誕樹', price: 100 },
+    plant_lily:     { slot: 'plant', name: '復活節百合', price: 50 }
   },
   start: { coins: 50, food: 3, seeds: 2, stat: 80, hunger: 60, mood: 55, clean: 70, energy: 80 },
   foods: {   // 食物：key＝背包欄位；left＝吃剩的東西（會發臭）；fav＝愛吃的屬性（心情 +10、經驗 +5）。V1.21 依玩家設定
@@ -520,7 +524,7 @@ function sanitize(o, now = Date.now()) {
   r.loveNote = typeof o.loveNote === 'string' ? chars(o.loveNote).slice(0, 80).join('') : '';
   r.hugAt = num(o.hugAt, 0, 0, now);
   { const F = o.faith && typeof o.faith === 'object' ? o.faith : {}, ss = v => typeof v === 'string' ? v.slice(0, 20) : '';   // V1.96 陪伴與信仰
-    r.faith = { asked: ss(F.asked), letterDay: ss(F.letterDay), moodDay: ss(F.moodDay), meal: ss(F.meal), night: ss(F.night), bdayYear: int(F.bdayYear, 0, 0, 9999), annYear: int(F.annYear, 0, 0, 9999), storyDay: ss(F.storyDay),
+    r.faith = { asked: ss(F.asked), letterDay: ss(F.letterDay), moodDay: ss(F.moodDay), meal: ss(F.meal), night: ss(F.night), bdayYear: int(F.bdayYear, 0, 0, 9999), annYear: int(F.annYear, 0, 0, 9999), storyDay: ss(F.storyDay), eggYear: int(F.eggYear, 0, 0, 9999), eggs: int(F.eggs, 0, 0, 255), xmasYear: int(F.xmasYear, 0, 0, 9999),
       verses: Array.isArray(F.verses) ? F.verses.filter(x => typeof x === 'string').map(x => x.slice(0, 30)).slice(-200) : [],
       letters: Array.isArray(F.letters) ? F.letters.filter(x => x && typeof x.text === 'string').map(x => ({ day: ss(x.day), text: x.text.slice(0, 300), v: Array.isArray(x.v) ? [String(x.v[0]).slice(0, 30), String(x.v[1]).slice(0, 200)] : null })).slice(-40) : [] }; }
   r.ownerBday = typeof o.ownerBday === 'string' && /^\d\d-\d\d$/.test(o.ownerBday) ? o.ownerBday : '';

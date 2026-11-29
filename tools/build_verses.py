@@ -1,0 +1,26 @@
+"""V1.97 從公共版權的和合本（CrossWire ChiUn，scrollmapper/bible_databases）抓經文，保證字句正確
+用法：python3 tools/build_verses.py /path/to/ChiUn.txt  → 印出 VERSES 的 JS"""
+import re, sys, json
+t = open(sys.argv[1], encoding='utf-8').read()
+parts = re.split(r'^### (.+)$', t, flags=re.M); B = {}
+for i in range(1, len(parts), 2):
+    for m in re.finditer(r'^\[(\d+):(\d+)\] (.*)$', parts[i + 1], flags=re.M):
+        B[(parts[i].strip(), int(m[1]), int(m[2]))] = re.sub(r'\s+', '', m[3]).replace('　', '')
+ZH = {'Genesis': '創世記', 'Exodus': '出埃及記', 'Numbers': '民數記', 'Deuteronomy': '申命記', 'Joshua': '約書亞記', 'Ruth': '路得記', 'I Samuel': '撒母耳記上', 'II Samuel': '撒母耳記下', 'Nehemiah': '尼希米記', 'Job': '約伯記', 'Psalms': '詩篇', 'Proverbs': '箴言', 'Ecclesiastes': '傳道書', 'Song of Solomon': '雅歌', 'Isaiah': '以賽亞書', 'Jeremiah': '耶利米書', 'Lamentations': '耶利米哀歌', 'Micah': '彌迦書', 'Habakkuk': '哈巴谷書', 'Zephaniah': '西番雅書', 'Zechariah': '撒迦利亞書', 'Matthew': '馬太福音', 'Mark': '馬可福音', 'Luke': '路加福音', 'John': '約翰福音', 'Acts': '使徒行傳', 'Romans': '羅馬書', 'I Corinthians': '哥林多前書', 'II Corinthians': '哥林多後書', 'Galatians': '加拉太書', 'Ephesians': '以弗所書', 'Philippians': '腓立比書', 'Colossians': '歌羅西書', 'I Thessalonians': '帖撒羅尼迦前書', 'II Timothy': '提摩太後書', 'Hebrews': '希伯來書', 'James': '雅各書', 'I Peter': '彼得前書', 'I John': '約翰一書', 'Revelation of John': '啟示錄', 'Jonah': '約拿書', 'Haggai': '哈該書', 'Malachi': '瑪拉基書', 'Titus': '提多書', 'II Thessalonians': '帖撒羅尼迦後書', 'I Timothy': '提摩太前書', 'Daniel': '但以理書', 'Hosea': '何西阿書', 'Joel': '約珥書', 'Nahum': '那鴻書'}
+def get(ref):
+    m = re.match(r'(.+) (\d+):(\d+)(?:-(\d+))?$', ref); bk, c, v0, v1 = m[1], int(m[2]), int(m[3]), int(m[4] or m[3])
+    if bk not in ZH: raise SystemExit('book? ' + bk)
+    txt = ''.join(B[(bk, c, v)] for v in range(v0, v1 + 1))
+    return [f"{ZH[bk]} {c}:{v0}" + (f"-{v1}" if v1 != v0 else ''), txt]
+CATS = {
+ 'comfort': ['Psalms 34:18', 'Matthew 11:28', 'Isaiah 41:10', 'I Peter 5:7', 'John 14:27', 'Psalms 46:1', 'Philippians 4:6-7', 'Psalms 23:1', 'Romans 8:28', 'Psalms 147:3', 'Isaiah 43:2', 'Psalms 55:22', 'Psalms 73:26', 'Matthew 5:4', 'John 16:33', 'II Corinthians 1:3-4', 'II Corinthians 12:9', 'Psalms 30:5', 'Psalms 42:11', 'Isaiah 66:13', 'Psalms 56:8', 'Revelation of John 21:4', 'Psalms 94:19', 'Lamentations 3:31-32', 'Psalms 27:10', 'Isaiah 49:15', 'Psalms 23:4', 'Romans 8:38-39', 'Psalms 31:24', 'Isaiah 61:3', 'Psalms 119:50', 'Nahum 1:7', 'Psalms 9:9', 'Psalms 62:8', 'Matthew 11:29-30', 'Psalms 34:4', 'Isaiah 26:3', 'Psalms 18:2', 'Hebrews 4:15-16', 'Psalms 145:18'],
+ 'joy': ['I Thessalonians 5:16-18', 'Psalms 118:24', 'Philippians 4:4', 'Psalms 16:11', 'Psalms 136:1', 'Nehemiah 8:10', 'Psalms 126:3', 'Psalms 100:1-2', 'John 15:11', 'Psalms 30:11', 'Romans 15:13', 'Psalms 5:11', 'Habakkuk 3:17-18', 'Psalms 98:4', 'Proverbs 17:22', 'Psalms 103:2', 'Isaiah 12:2', 'Psalms 28:7', 'Psalms 150:6', 'Zephaniah 3:17'],
+ 'love': ['John 3:16', 'I John 4:19', 'Jeremiah 29:11', 'I Corinthians 13:4', 'Hebrews 13:5', 'Psalms 139:14', 'Jeremiah 31:3', 'Romans 5:8', 'I John 3:1', 'Isaiah 43:1', 'Isaiah 54:10', 'John 15:13', 'Ephesians 3:17-19', 'I John 4:16', 'Psalms 103:11', 'Psalms 136:26', 'Lamentations 3:22-23', 'John 13:34', 'I Corinthians 13:13', 'Psalms 86:15', 'Isaiah 46:4', 'Psalms 139:1-2', 'Luke 12:7', 'Galatians 2:20', 'I Corinthians 16:14', 'Colossians 3:14', 'I Peter 4:8', 'Romans 12:10', 'Ephesians 4:32', 'Proverbs 17:17'],
+ 'strength': ['Philippians 4:13', 'Joshua 1:9', 'Isaiah 40:31', 'Proverbs 3:5-6', 'Psalms 121:1-2', 'Isaiah 40:29', 'Deuteronomy 31:6', 'II Timothy 1:7', 'Psalms 27:1', 'Ephesians 6:10', 'Psalms 46:10', 'Exodus 14:14', 'Psalms 37:5', 'Psalms 138:3', 'Romans 8:31', 'Galatians 6:9', 'I Corinthians 15:58', 'Psalms 18:32', 'Psalms 31:24', 'Habakkuk 3:19', 'James 1:2-4', 'Romans 5:3-4', 'Hebrews 12:1-2', 'Psalms 73:26', 'Isaiah 30:15', 'Psalms 112:7', 'Micah 7:8', 'II Corinthians 4:16', 'Zechariah 4:6', 'I Peter 5:10'],
+ 'daily': ['Psalms 119:105', 'Matthew 6:34', 'Matthew 6:26', 'Proverbs 12:10', 'Genesis 1:31', 'Psalms 90:12', 'Micah 6:8', 'Proverbs 16:3', 'Proverbs 16:9', 'Colossians 3:23', 'Matthew 6:33', 'Psalms 37:4', 'Psalms 19:14', 'Psalms 143:8', 'Psalms 5:3', 'Psalms 32:8', 'Isaiah 30:21', 'Proverbs 4:23', 'Matthew 5:16', 'Matthew 7:7', 'James 1:5', 'James 1:19', 'Philippians 4:8', 'Colossians 3:12', 'Galatians 5:22-23', 'Proverbs 15:1', 'Proverbs 16:24', 'Ecclesiastes 3:1', 'Ecclesiastes 3:11', 'Psalms 104:24', 'Job 12:7', 'Matthew 6:28-29', 'Matthew 5:9', 'Romans 12:12', 'Romans 12:21', 'I Thessalonians 5:11', 'Hebrews 10:24', 'Psalms 133:1', 'Luke 6:31', 'Matthew 22:37-39', 'Psalms 51:10', 'Psalms 139:23-24', 'I John 1:9', 'Isaiah 1:18', 'Psalms 103:12', 'Micah 7:18', 'Psalms 1:1-2', 'Psalms 119:11', 'Joshua 24:15', 'Proverbs 22:6'],
+ 'night': ['Psalms 4:8', 'Psalms 121:3-4', 'Psalms 3:5', 'Proverbs 3:24', 'Psalms 91:1', 'Psalms 91:11', 'Psalms 127:2', 'Psalms 63:6-7', 'Psalms 16:7', 'Psalms 42:8', 'Psalms 121:7-8', 'Numbers 6:24-26'],
+ 'sunday': ['Psalms 122:1', 'Psalms 95:6', 'Psalms 100:4', 'Hebrews 10:25', 'Psalms 84:10', 'Psalms 27:4', 'Matthew 18:20', 'Psalms 96:1', 'Psalms 29:2', 'Psalms 92:1-2'],
+}
+out = {k: [get(r) for r in L] for k, L in CATS.items()}
+n = sum(len(v) for v in out.values())
+print('const VERSES = ' + json.dumps(out, ensure_ascii=False) + ';   // 共 %d 節，和合本（公共版權），由 tools/build_verses.py 產生' % n)
