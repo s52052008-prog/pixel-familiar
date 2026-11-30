@@ -487,8 +487,8 @@ body.fit #msgSlot{height:34px;font-size:14px}
 body.fit #infoSlot{padding:3px 8px 4px;cursor:pointer}
 body.fit #infoSlot #stageText,body.fit #infoSlot #traitText,body.fit #infoSlot #bondRow,body.fit #infoSlot #growText,body.fit #infoSlot #pairBar,body.fit #infoSlot .nleaf{display:none!important}
 body.fit #npMore{display:inline-flex}
-body.fit .act{min-height:calc(50px + var(--ex,0px) * .4)!important;font-size:14.5px!important;padding:3px 2px 5px!important;flex-direction:column!important;flex-wrap:nowrap!important;white-space:nowrap;gap:calc(var(--ex,0px) * .03)!important;justify-content:center!important;font-size:calc(14.5px + var(--ex,0px) * .03)!important}body.fit .act canvas.picon{height:calc(24px + var(--ex,0px) * .1)!important;width:auto!important}body.fit #infoSlot #petname{white-space:nowrap}body.fit #infoSlot .nprow2{flex-wrap:nowrap}
-body.fit #app .toolbar.five .tool{min-height:0!important;padding:calc(var(--ex,0px) * .14) 1px calc(1px + var(--ex,0px) * .14)!important;font-size:12.5px!important}body.fit .toolbar.five .tool img.uic{width:calc(22px + var(--ex,0px) * .08);height:calc(22px + var(--ex,0px) * .08)}body.fit #app .toolbar.five .tool{justify-content:center!important;font-size:calc(12.5px + var(--ex,0px) * .025)!important}
+body.fit .act{min-height:calc(50px + var(--ex,0px) * .4)!important;font-size:14.5px!important;padding:3px 2px 5px!important;flex-direction:column!important;flex-wrap:nowrap!important;white-space:nowrap;gap:calc(var(--ex,0px) * .03)!important;justify-content:center!important;font-size:calc((14.5px + var(--ex,0px) * .03) * var(--fs,1))!important}body.fit .act canvas.picon{height:calc(24px + var(--ex,0px) * .1)!important;width:auto!important}body.fit #infoSlot #petname{white-space:nowrap}body.fit #infoSlot .nprow2{flex-wrap:nowrap}
+body.fit #app .toolbar.five .tool{min-height:0!important;padding:calc(var(--ex,0px) * .14) 1px calc(1px + var(--ex,0px) * .14)!important;font-size:12.5px!important}body.fit .toolbar.five .tool img.uic{width:calc(22px + var(--ex,0px) * .08);height:calc(22px + var(--ex,0px) * .08)}body.fit #app .toolbar.five .tool{justify-content:center!important;font-size:calc((12.5px + var(--ex,0px) * .025) * var(--fs,1))!important}
 body.fit .stats{gap:4px}body.fit section.panel{display:none!important}body.fit #homeTip{font-size:11.5px;padding:3px 26px 3px 8px;line-height:1.3}body.fit #stagewrap{margin:10px auto 4px!important;box-shadow:none!important;width:var(--sw,100%)!important;max-width:100%}body.fit .stagearea{min-height:0!important}
 #npMore{display:none;align-items:center;gap:2px;font:inherit;font-size:13px;font-weight:800;padding:2px 8px;border-radius:9px;border:2px solid #2a170a;background:#ffe9b8;color:#5a3412;margin:-7px 0 -7px 4px;min-height:44px;min-width:44px}
 body.fit.smallsc #stagewrap button:not(.snav){font-size:11px!important;padding:2px 6px!important}body.fit #hurtChip{top:auto;bottom:2px;max-width:calc(100% - 4px);overflow:hidden;white-space:nowrap}
@@ -496,6 +496,30 @@ body.fit.smallsc #stagewrap button:not(.snav){font-size:11px!important;padding:2
 /* V1.98 排字：不要只剩一兩個字掉到下一行 */
 body,body *{text-wrap:pretty}
 .jww{white-space:nowrap}
+/* V1.99 版面設定 */
+body.fit #app{gap:var(--lgap,5px)!important}
+.lyhide{display:none!important}
+body.lyTc #app .toolbar.five{grid-template-columns:repeat(var(--tc,5),minmax(0,1fr))!important}
+body.lyActIcon #app .act,body.fit.lyActIcon #app .act{font-size:0!important}body.lyActIcon #app .act canvas.picon{height:calc(28px + var(--ex,0px) * .12)!important}
+body.lyToolIcon #app .toolbar.five .tool,body.fit.lyToolIcon #app .toolbar.five .tool{font-size:0!important}body.lyToolIcon #app .toolbar.five .tool img.uic{width:calc(28px + var(--ex,0px) * .1)!important;height:calc(28px + var(--ex,0px) * .1)!important}
+body.fit.lyBtn #app .act{min-height:var(--bh)!important}body.fit.lyBtn #app .toolbar.five .tool{min-height:calc(var(--bh) * .8)!important;padding:0 1px!important}
+body.fit #msgSlot{font-size:calc(14px * var(--fs,1))!important}body.fit #stats .stat{font-size:calc(12px * var(--fs,1))}
+#lyPanel{position:fixed;left:6px;right:6px;z-index:80;max-width:480px;margin:0 auto;background:#fff3d8;color:#3a2210;border:3px solid #2a170a;border-radius:12px;box-shadow:0 4px 0 #0006;display:flex;flex-direction:column;max-height:46vh}
+#lyPanel.bot{bottom:calc(env(safe-area-inset-bottom) + 6px)}#lyPanel.top{top:calc(env(safe-area-inset-top) + 6px)}
+#lyPanel .lyh{display:flex;align-items:center;gap:6px;padding:6px 8px;border-bottom:2px solid #c8913a;font-weight:800}
+#lyPanel .lyh b{flex:1;font-size:16px}#lyPanel .lyb{overflow-y:auto;padding:6px 10px 10px;-webkit-overflow-scrolling:touch}
+#lyPanel.mini .lyb{display:none}
+#lyPanel button{font:inherit;font-weight:800;border:2px solid #2a170a;border-radius:8px;background:#ffe9b8;color:#3a2210;min-height:40px;min-width:40px;padding:2px 8px}
+#lyPanel button.pri{background:#ffd34a}
+#lyPanel h4{margin:10px 0 4px;font-size:14px;color:#7a4a1a}
+#lyPanel .lyr{display:flex;align-items:center;gap:8px;margin:4px 0;font-size:14px}
+#lyPanel .lyr label{flex:0 0 74px;font-weight:800}#lyPanel .lyr input[type=range]{flex:1;min-width:0;height:32px}
+#lyPanel .lyr output{flex:0 0 46px;text-align:right;font-weight:800}
+#lyPanel .lyl{display:flex;align-items:center;gap:6px;padding:3px 4px;border-bottom:1px dashed #d8b070;font-size:14px}
+#lyPanel .lyl span{flex:1}#lyPanel .lyl input{width:22px;height:22px}#lyPanel .lyl button{min-height:36px;min-width:40px;padding:0}
+#lyPanel .lyl.off span{opacity:.45;text-decoration:line-through}
+#lyPanel .seg{display:flex;gap:4px;flex:1}#lyPanel .seg button{flex:1}#lyPanel .seg button.on{background:#ffd34a;box-shadow:inset 0 0 0 2px #e8a030}
+body.lyEditing #app{outline:3px dashed #ffd34a;outline-offset:-3px}
 #sheetShade{position:fixed;inset:0;background:rgba(40,20,5,.22);z-index:58}
 body.psheet #infoSlot{position:fixed;left:0;right:0;bottom:0;z-index:59;max-height:78vh;overflow-y:auto;padding:14px 12px calc(env(safe-area-inset-bottom) + 14px)!important;border-radius:16px 16px 0 0;box-shadow:0 -6px 0 #0006;animation:sheetUp .22s ease-out;cursor:default}
 body.psheet #infoSlot #stageText,body.psheet #infoSlot #traitText,body.psheet #infoSlot #bondRow,body.psheet #infoSlot #growText,body.psheet #infoSlot .nleaf{display:flex!important}body.psheet #infoSlot #growText{display:block!important}body.psheet #infoSlot #pairBar:not(.hidden){display:flex!important}body.psheet #infoSlot .panel{display:block!important;margin-top:8px}
@@ -2792,7 +2816,7 @@ function menuDialog(){
 <div class="row" style="margin-top:0"><button class="btn" id="mHelp">❔ 遊戲說明</button><button class="btn" id="mSave">💾 存檔</button></div>
 <div class="row"><button class="btn" id="mRename">✏️ 幻獸改名</button><button class="btn" id="mOwner">👤 主人名字：${esc(ownerName())}</button>${!s.hatched&&s.eggTaps===0?'<button class="btn" id="mQuiz">🔮 性格測驗選蛋</button>':''}</div>
 <div class="row"><button class="btn" id="mSound">${snd()}</button><button class="btn" id="mMusic">${mus()}</button><button class="btn" id="mMotion">${mo()}</button></div>
-<div class="row"><button class="btn" id="mFont">🔤 字型：${FONTS[PF_FONT_KEY]?FONTS[PF_FONT_KEY][0]:"系統字型"}</button></div>
+<div class="row"><button class="btn" id="mLayout">📐 版面設定</button><button class="btn" id="mFont">🔤 字型：${FONTS[PF_FONT_KEY]?FONTS[PF_FONT_KEY][0]:"系統字型"}</button></div>
 <p style="margin-top:10px"><b>🪄 金手指</b></p><div class="row"><input id="mCheat" placeholder="輸入密碼" autocomplete="off" autocapitalize="off" style="flex:1;min-width:0;font-size:16px;padding:8px;border:3px solid var(--line)"><button class="btn" id="mCheatGo">確定</button></div>
 <div class="row"><button class="btn" id="mBasketM">🧺 蛋籃（${s.eggs.length}）</button><button class="btn" id="mHosp">🏥 醫院</button><button class="btn" id="mBlk">🚫 聊天封鎖名單</button></div>
 <div class="row"><button class="btn" id="mNotify">🔔 手機通知：${s.settings.notify.on?'開':'關'}</button></div>
@@ -2806,7 +2830,7 @@ function menuDialog(){
  $('mCheatGo').onclick=()=>{const c=$('mCheat').value.trim().toLowerCase().replace(/\s+/g,' ');$('mCheat').value='';
   if(c==='poor me'){s.coins+=500;PC.journal(s,Date.now(),'用了金手指 poor me');save();renderUI();sfx('level');buzz(20);toast('🪄 金手指生效！金幣 +500 💰',3000)}else{sfx('no');toast('❌ 密碼不對喔')}};
  $('mMotion').onclick=()=>{s.settings.reducedMotion=!s.settings.reducedMotion;save();renderUI();$('mMotion').textContent=mo()};
- $('mFont').onclick=()=>{sfx('tap');fontDialog(menuDialog)};
+ $('mFont').onclick=()=>{sfx('tap');fontDialog(menuDialog)};$('mLayout').onclick=()=>{sfx('tap');closeModal();lyEdit()};
  $('mUpdate').onclick=()=>{toast('正在下載最新版本，請稍等幾秒…',8000);swRefresh()};
  $('mReset').onclick=()=>{if(modeBusy()){toast('先完成現在的互動吧');return}if(s.hatched&&!PC.freeEls(s).length){toast('🥚 七種屬性都養齊了（每種屬性只能養一隻），不能再迎接新的蛋',4000);sfx('no');return}const ep=PC.eggPrice(s);if(s.coins<ep){toast(`❌ 新的蛋要 ${ep} 金幣（你有 ${s.coins}）`,3000);sfx('no');return}confirmBox('🥚 迎接新的蛋？',`<b>新的蛋要 🪙 ${ep}</b>（第 1 顆 300、第 2 顆 700、之後每顆 1000）。<br>${!s.hatched?'目前的蛋會被換掉':PC.petCount(s)<PC.denCap(s)?'小窩還有空位：「'+esc(s.name)+'」會搬進小窩休息，隨時可以換回來':'小窩已經滿了：「'+esc(s.name)+'」會告別（永遠留在「📖 圖鑑」裡）。升級小窩就能讓更多夥伴住下來'}。金幣、食物、步數、冒險進度、日記都會保留。<br><br>建議先到「存檔」匯出存檔碼備份。`,`花 ${ep} 迎接新蛋`,()=>{const r=PC.buyEgg(s);if(!r.ok){toast('❌ '+r.msg);return}cancelMode();newPet(null);setTimeout(()=>quizIntro(false),900)})}}
 function denDialog(){const D=CONFIG.den,L=s.den.level,cur=D[L-1],next=D[L],cap=PC.denCap(s);
@@ -4495,6 +4519,8 @@ let GREET_AT=0;function bondGreet(){if(!s||!s.hatched||s.sleeping||B||mode||s.ru
  const b=PC.bondTier(s.bond),O=ownerName();say(b>=5?`${O}！我一直在等你～💞`:b>=3?`${O}，你來了！好想你～`:`${O}～你來啦！`,{log:false})}
 setTimeout(bondGreet,1800);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(bondGreet,1200)});
 const TOURS=[
+ {id:'v199',t:'版面自己調',new:['📐 選單 → 版面設定：遊戲畫面、按鈕、字的大小都能拉','🧱 區塊上下順序、要不要顯示自己決定','🔘 功能按鈕一排幾個、只要圖示、順序和藏起來'],steps:[
+  {open:()=>closeModal(),wait:300,sel:'#bMenu',t:'📐 版面設定',d:'點「選單」→「版面設定」，邊調邊看。不喜歡就按「還原預設」。',opt:1}]},
  {id:'v198',t:'手機一頁塞滿，不用上下滑',new:['📱 畫面會依手機大小自動調整，一頁就看得到全部','🐾 寵物資料收成一行，點一下從下面滑出來','👇 往下滑或點外面就收起來'],steps:[
   {open:()=>closeModal(),wait:300,sel:'#infoSlot',t:'🐾 寵物資料',d:'牠的屬性、親密度、成長經驗都收在這一條裡。點一下就會從下面滑出完整資料，往下滑或點外面就收起來。',opt:1}]},
  {id:'v197',t:'陪伴：抱抱、牠的信、經文',new:['🤗 長按牠＝抱抱、點兩下＝擊掌、點臉頰＝戳臉、摸頭＝哄睡','💌 牠每天寫一封信給你','💭 牠會問你今天心情','🙏 一起禱告、📖 每日經文、🌙 睡前聖經故事（可以開關）','🎂 設定生日，牠會幫你慶祝','🥺 牠偶爾會主動來撒嬌，記得回應牠','📸 拍立得：選相框、貼貼紙、存相簿、分享','🎄 聖誕節有馬槽和〈平安夜〉，🥚 復活節院子找彩蛋'],steps:[
@@ -4596,17 +4622,66 @@ const JW=(()=>{if(!window.Intl||!Intl.Segmenter)return null;const seg=new Intl.S
  function flush(){raf=0;const l=[...q];q.clear();l.forEach(n=>{if(n.isConnected)scan(n)})}
  const mo=new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData'){q.add(m.target)}else m.addedNodes.forEach(n=>q.add(n))}if(!raf)raf=requestAnimationFrame(flush)});
  mo.observe(document.body,{childList:true,subtree:true,characterData:true});scan(document.body);return{scan}})();
+/* V1.99 版面設定：每個人可以自己調；LY_DEF 是大家的預設（冠宏調好後貼上來） */
+const LY_DEF={};
+const LY_BLK=[['header','標題、金幣','#app>header',1],['msg','訊息框','#msgSlot',1],['stage','遊戲畫面','#stagearea',0],['info','寵物資料','#infoSlot',1],['stats','飽食等四條','#stats',1],['acts','照顧按鈕','#app>.actions',0],['tools','功能按鈕','#app>nav.toolbar',0]];
+const LY_BASE={scene:100,btn:0,fs:100,gap:5,cols:5,actIcon:false,toolIcon:false,order:LY_BLK.map(b=>b[0]),hide:[],acts:null,tools:null,toolHide:[]};
+function lyGet(){let u=null;try{u=JSON.parse(localStorage.getItem('pf-layout')||'null')}catch(e){}return Object.assign({},LY_BASE,LY_DEF,u||{})}
+let LY=null;
+function lyKey(b){return b.dataset.act||b.id}
+function lyApply(){LY=lyGet();const L=LY,B=document.body,app=$('app');if(!app)return;
+ const ord=L.order.filter(k=>LY_BLK.some(b=>b[0]===k));LY_BLK.forEach(b=>{if(!ord.includes(b[0]))ord.push(b[0])});
+ const pos={};ord.forEach((k,i)=>pos[k]=(i+1)*10);
+ LY_BLK.forEach(([k,,q,can])=>{const e=document.querySelector(q);if(!e)return;e.style.order=pos[k];e.classList.toggle('lyhide',!!can&&L.hide.includes(k))});
+ const side={'#saveWarn':pos.msg-1,'#homeTip':pos.msg-1,'#arrPanel':pos.info-1,'#vsCard':pos.info-1,'#lgCard':pos.info-1,'#sheetPh':pos.info,'#app>section.panel':pos.info+1};
+ for(const q in side){const e=document.querySelector(q);if(e)e.style.order=side[q]}
+ B.style.setProperty('--lgap',L.gap+'px');B.style.setProperty('--fs',L.fs/100);B.style.setProperty('--tc',L.cols);B.classList.toggle('lyTc',L.cols!==5);
+ B.classList.toggle('lyActIcon',!!L.actIcon);B.classList.toggle('lyToolIcon',!!L.toolIcon);
+ B.classList.toggle('lyBtn',L.btn>0);if(L.btn>0)B.style.setProperty('--bh',L.btn+'px');
+ const ac=document.querySelector('#app>.actions'),tb=document.querySelector('#app>nav.toolbar');
+ if(ac&&L.acts){L.acts.forEach(k=>{const b=[...ac.children].find(x=>lyKey(x)===k);if(b)ac.appendChild(b)})}
+ if(tb){if(L.tools)L.tools.forEach(k=>{const b=$(k);if(b&&b.parentNode===tb)tb.appendChild(b)});[...tb.children].forEach(b=>b.classList.toggle('lyhide',b.id!=='bMenu'&&L.toolHide.includes(b.id)))}
+ if(typeof fitStage==='function')requestAnimationFrame(fitStage)}
+function lySave(L){try{localStorage.setItem('pf-layout',JSON.stringify(L))}catch(e){}lyApply()}
+function lyEdit(){const old=$('lyPanel');if(old)old.remove();const P=document.createElement('div');P.id='lyPanel';P.className='bot';document.body.appendChild(P);document.body.classList.add('lyEditing');
+ const L=lyGet();const ac=document.querySelector('#app>.actions'),tb=document.querySelector('#app>nav.toolbar');
+ if(!L.acts)L.acts=[...ac.children].map(lyKey);if(!L.tools)L.tools=[...tb.children].map(b=>b.id);
+ const nm=k=>{const b=$(k)||ac.querySelector('[data-act="'+k+'"]');return b?b.textContent.replace(/\s+/g,'').trim():k};
+ const slider=(k,lab,min,max,st,fmt)=>`<div class="lyr"><label>${lab}</label><input type="range" data-k="${k}" min="${min}" max="${max}" step="${st}" value="${L[k]}"><output id="lyo_${k}">${fmt(L[k])}</output></div>`;
+ const F={scene:v=>v+'%',btn:v=>v>0?v+'px':'自動',fs:v=>v+'%',gap:v=>v+'px'};
+ const list=(arr,name,canHide,hidden,lock)=>arr.map((k,i)=>`<div class="lyl${hidden.includes(k)?' off':''}">${canHide(k)?`<input type="checkbox" data-h="${name}" data-v="${k}" ${hidden.includes(k)?'':'checked'}>`:'<span style="flex:0 0 22px;text-align:center">🔒</span>'}<span>${lock(k)}</span><button data-m="${name}" data-v="${k}" data-d="-1" ${i===0?'disabled':''}>▲</button><button data-m="${name}" data-v="${k}" data-d="1" ${i===arr.length-1?'disabled':''}>▼</button></div>`).join('');
+ const draw=()=>{const mini=P.classList.contains('mini');P.innerHTML=`<div class="lyh"><b>📐 版面設定</b><button id="lyPos" aria-label="換位置">${P.classList.contains('bot')?'⬆️':'⬇️'}</button><button id="lyMini">${mini?'展開':'收起'}</button><button class="pri" id="lyDone">完成</button></div><div class="lyb">
+<p style="margin:2px 0 6px;font-size:13px">邊調邊看後面的畫面。設定只存在這支手機；按「複製版面碼」貼給 Claude，就能變成大家的預設。</p>
+<h4>📏 大小</h4>${slider('scene','遊戲畫面',60,100,2,F.scene)}${slider('btn','按鈕高度',0,100,2,F.btn)}${slider('fs','字的大小',85,130,5,F.fs)}${slider('gap','區塊間距',0,14,1,F.gap)}
+<h4>🧱 上下順序、要不要顯示</h4>${list(L.order,'order',k=>LY_BLK.find(b=>b[0]===k)[3],L.hide,k=>LY_BLK.find(b=>b[0]===k)[1])}
+<h4>🔘 功能按鈕</h4><div class="lyr"><label>一排幾個</label><div class="seg">${[3,4,5,6].map(n=>`<button data-cols="${n}" class="${L.cols===n?'on':''}">${n}</button>`).join('')}</div></div>
+<div class="lyr"><label>只要圖示</label><div class="seg"><button data-ic="actIcon" class="${L.actIcon?'on':''}">照顧按鈕</button><button data-ic="toolIcon" class="${L.toolIcon?'on':''}">功能按鈕</button></div></div>
+<h4>照顧按鈕順序</h4>${list(L.acts,'acts',()=>false,[],nm)}
+<h4>功能按鈕順序（取消勾選＝藏起來）</h4>${list(L.tools,'tools',k=>k!=='bMenu',L.toolHide,nm)}
+<div class="row" style="margin-top:10px;display:flex;gap:6px;flex-wrap:wrap"><button id="lyCopy">📋 複製版面碼</button><button id="lyPaste">📥 貼上版面碼</button><button id="lyReset">↺ 還原預設</button></div></div>`;
+  P.querySelectorAll('input[type=range]').forEach(r=>r.oninput=()=>{const k=r.dataset.k;L[k]=+r.value;$('lyo_'+k).textContent=F[k](L[k]);lySave(L)});
+  P.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const a=L[b.dataset.m],i=a.indexOf(b.dataset.v),j=i+ +b.dataset.d;if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];sfx('tap');lySave(L);draw()});
+  P.querySelectorAll('[data-h]').forEach(c=>c.onchange=()=>{const key=c.dataset.h==='order'?'hide':'toolHide',v=c.dataset.v;L[key]=L[key].filter(x=>x!==v);if(!c.checked)L[key].push(v);lySave(L);draw()});
+  P.querySelectorAll('[data-cols]').forEach(b=>b.onclick=()=>{L.cols=+b.dataset.cols;lySave(L);draw()});
+  P.querySelectorAll('[data-ic]').forEach(b=>b.onclick=()=>{L[b.dataset.ic]=!L[b.dataset.ic];lySave(L);draw()});
+  $('lyPos').onclick=()=>{P.classList.toggle('bot');P.classList.toggle('top');draw()};
+  $('lyMini').onclick=()=>{P.classList.toggle('mini');draw()};
+  $('lyDone').onclick=()=>{P.remove();document.body.classList.remove('lyEditing');sfx('tap');toast('📐 版面存好了')};
+  $('lyCopy').onclick=()=>{const code='PFLY:'+JSON.stringify(L);(navigator.clipboard?navigator.clipboard.writeText(code):Promise.reject()).then(()=>toast('📋 版面碼複製好了，貼給 Claude 就行')).catch(()=>{prompt('長按全選複製這段版面碼：',code)})};
+  $('lyPaste').onclick=()=>{const t=prompt('貼上版面碼：');if(!t)return;try{const o=JSON.parse(t.replace(/^\s*PFLY:/,''));Object.assign(L,LY_BASE,o);lySave(L);draw();toast('📥 套用好了')}catch(e){toast('版面碼看不懂，再複製一次試試')}};
+  $('lyReset').onclick=()=>{try{localStorage.removeItem('pf-layout')}catch(e){}lyApply();const n=lyGet();Object.keys(L).forEach(k=>delete L[k]);Object.assign(L,n,{acts:[...ac.children].map(lyKey),tools:[...tb.children].map(b=>b.id)});draw();toast('↺ 回到預設了')};
+ };draw()}
 let SCROLLM=false;
 /* V1.98 手遊版面：手機直拿就固定一個畫面；寵物資料點一下滑出來 */
 function fitMode(){const on=innerWidth<=720&&innerHeight>innerWidth;document.body.classList.toggle('fit',on);if(on&&SCROLLM){SCROLLM=false;document.body.classList.remove('scrollm');$('stagearea').style.height=''}if(!on)sheetClose()}
-function sheetOpen(){if(document.body.classList.contains('psheet')||!document.body.classList.contains('fit'))return;const sh=document.createElement('div');sh.id='sheetShade';sh.onclick=sheetClose;document.body.appendChild(sh);const ph=document.createElement('div');ph.id='sheetPh';const IS=$('infoSlot'),cs=getComputedStyle(IS);ph.style.cssText='flex:0 0 auto;pointer-events:none;box-sizing:border-box;overflow:hidden;display:flex;align-items:center;height:'+IS.offsetHeight+'px;padding:'+cs.padding+';border:'+cs.border+';border-image:'+cs.borderImage+';background:'+cs.background+';box-shadow:'+cs.boxShadow;const row=IS.querySelector('.nprow2'),rc=row.cloneNode(true);const src=[...row.querySelectorAll('*')],dst=[...rc.querySelectorAll('*')];src.forEach((e,i)=>{const c=getComputedStyle(e),d=dst[i];if(!d)return;if(c.display==='none'){d.style.display='none'}else{d.style.font=c.font;d.style.color=c.color}d.removeAttribute('id')});rc.style.cssText='display:flex;align-items:center;gap:'+getComputedStyle(row).gap+';width:100%;justify-content:'+getComputedStyle(row).justifyContent;ph.appendChild(rc);$('infoSlot').before(ph);document.body.classList.add('psheet');const pn=document.querySelector('section.panel');if(pn)$('infoSlot').appendChild(pn);sfx('tap')}
+function sheetOpen(){if(document.body.classList.contains('psheet')||!document.body.classList.contains('fit'))return;const sh=document.createElement('div');sh.id='sheetShade';sh.onclick=sheetClose;document.body.appendChild(sh);const ph=document.createElement('div');ph.id='sheetPh';const IS=$('infoSlot'),cs=getComputedStyle(IS);ph.style.cssText='flex:0 0 auto;pointer-events:none;box-sizing:border-box;overflow:hidden;display:flex;align-items:center;height:'+IS.offsetHeight+'px;padding:'+cs.padding+';border:'+cs.border+';border-image:'+cs.borderImage+';background:'+cs.background+';box-shadow:'+cs.boxShadow;const row=IS.querySelector('.nprow2'),rc=row.cloneNode(true);const src=[...row.querySelectorAll('*')],dst=[...rc.querySelectorAll('*')];src.forEach((e,i)=>{const c=getComputedStyle(e),d=dst[i];if(!d)return;if(c.display==='none'){d.style.display='none'}else{d.style.font=c.font;d.style.color=c.color}d.removeAttribute('id')});rc.style.cssText='display:flex;align-items:center;gap:'+getComputedStyle(row).gap+';width:100%;justify-content:'+getComputedStyle(row).justifyContent;ph.appendChild(rc);ph.style.order=$('infoSlot').style.order;$('infoSlot').before(ph);document.body.classList.add('psheet');const pn=document.querySelector('section.panel');if(pn)$('infoSlot').appendChild(pn);sfx('tap')}
 function sheetClose(){if(!document.body.classList.contains('psheet'))return;document.body.classList.remove('psheet');const sh=$('sheetShade');if(sh)sh.remove();const ph=$('sheetPh');if(ph)ph.remove();const pn=document.querySelector('#infoSlot section.panel');if(pn)$('infoSlot').after(pn)}
 $('infoSlot').addEventListener('click',e=>{if(!document.body.classList.contains('fit')||document.body.classList.contains('psheet'))return;if(e.target.closest('#npEdit,#npEq,button:not(#npMore)'))return;sheetOpen()});
 {let y0=null;$('infoSlot').addEventListener('touchstart',e=>{y0=e.touches[0].clientY},{passive:true});$('infoSlot').addEventListener('touchend',e=>{if(y0!==null&&document.body.classList.contains('psheet')&&e.changedTouches[0].clientY-y0>60&&$('infoSlot').scrollTop<=0)sheetClose();y0=null},{passive:true})}
-fitMode();addEventListener('resize',()=>{fitMode();fitStage()});
+lyApply();fitMode();addEventListener('resize',()=>{fitMode();fitStage()});
 function fitStage(){const a=$('stagearea'),w=$('stagewrap'),c=$('scrop'),cv0=$('scene');if(!a||!w||!c)return;
  if(document.body.classList.contains('psheet'))return;
- if(document.body.classList.contains('fit')){a.style.height='';const r=a.getBoundingClientRect();if(!r.height)return;const fr=w.offsetWidth-w.clientWidth||14,vis=r.height-fr-14,iw=Math.min(r.width-4-fr,vis*1.15*128/112),ch=iw*112/128,cut=Math.max(0,ch-vis);{const left=r.height-(ch+fr+14),E0=+(document.body.style.getPropertyValue('--ex')||'0').replace('px','')||0,E=Math.max(0,Math.min(170,Math.floor(E0+left-2)));if(Math.abs(E-E0)>2){document.body.style.setProperty('--ex',E+'px')}}const sw=Math.floor(Math.max(120,iw)+fr)+'px';w.style.width=sw;w.style.setProperty('--sw',sw);document.body.classList.toggle('smallsc',parseInt(sw)<300);c.style.height=cut>1?Math.floor(vis)+'px':'';cv0.style.marginTop=cut>1?-Math.round(cut*.6)+'px':'';return}
+ if(document.body.classList.contains('fit')){a.style.height='';const r=a.getBoundingClientRect();if(!r.height)return;const fr=w.offsetWidth-w.clientWidth||14,vis=r.height-fr-14,lyS=(LY&&LY.scene||100)/100,iw=Math.min(r.width-4-fr,vis*1.15*128/112)*lyS,ch=iw*112/128,cut=Math.max(0,ch-vis);{const left=r.height-(ch+fr+14),E0=+(document.body.style.getPropertyValue('--ex')||'0').replace('px','')||0,E=(LY&&LY.btn>0)?0:Math.max(0,Math.min(170,Math.floor(E0+left-2)));if(Math.abs(E-E0)>2){document.body.style.setProperty('--ex',E+'px')}}const sw=Math.floor(Math.max(120,iw)+fr)+'px';w.style.width=sw;w.style.setProperty('--sw',sw);document.body.classList.toggle('smallsc',parseInt(sw)<300);c.style.height=cut>1?Math.floor(vis)+'px':'';cv0.style.marginTop=cut>1?-Math.round(cut*.6)+'px':'';return}
  {const W=a.getBoundingClientRect().width,fr0=w.offsetWidth-w.clientWidth||14,need=Math.ceil((W-12-fr0)*112/128+fr0+14);   /* V1.86.5 主畫面固定完整大小，不切；放不下就往下捲 */
   if(SCROLLM){const app=$('app'),other=app.scrollHeight-a.getBoundingClientRect().height;if(innerHeight-other>=need+4){SCROLLM=false;document.body.classList.remove('scrollm');a.style.height=''}else if(a.style.height!==need+'px')a.style.height=need+'px'}
   else{const h0=a.getBoundingClientRect().height;if(h0&&h0<need-2&&!document.body.classList.contains('arrMode')&&!document.body.classList.contains('fit')){SCROLLM=true;document.body.classList.add('scrollm');a.style.height=need+'px'}}}
