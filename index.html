@@ -481,7 +481,7 @@ body.arrMode #infoSlot,body.arrMode #app>.panel,body.arrMode #stats,body.arrMode
 @media (max-height:620px){.toolbar.five .tool{font-size:12.5px!important}.act{font-size:14px!important}}
 
 /* V1.98 手遊版面：整個畫面剛好塞滿手機，不用上下捲；寵物資料收成一行，點一下從下面滑出 */
-body.fit #app{gap:5px}
+body.fit #app{gap:5px;padding-left:calc(env(safe-area-inset-left) + 6px)!important;padding-right:calc(env(safe-area-inset-right) + 6px)!important}
 body.fit header{padding-top:0}body.fit header h1{font-size:22px}body.fit .ver{display:none}
 body.fit #msgSlot{height:34px;font-size:14px}
 body.fit #infoSlot{padding:3px 8px 4px;cursor:pointer}
@@ -489,7 +489,7 @@ body.fit #infoSlot #stageText,body.fit #infoSlot #traitText,body.fit #infoSlot #
 body.fit #npMore{display:inline-flex}
 body.fit .act{min-height:calc(50px + var(--ex,0px) * .4)!important;font-size:14.5px!important;padding:3px 2px 5px!important;flex-direction:column!important;flex-wrap:nowrap!important;white-space:nowrap;gap:calc(var(--ex,0px) * .03)!important;justify-content:center!important;font-size:calc(14.5px + var(--ex,0px) * .03)!important}body.fit .act canvas.picon{height:calc(24px + var(--ex,0px) * .1)!important;width:auto!important}body.fit #infoSlot #petname{white-space:nowrap}body.fit #infoSlot .nprow2{flex-wrap:nowrap}
 body.fit #app .toolbar.five .tool{min-height:0!important;padding:calc(var(--ex,0px) * .14) 1px calc(1px + var(--ex,0px) * .14)!important;font-size:12.5px!important}body.fit .toolbar.five .tool img.uic{width:calc(22px + var(--ex,0px) * .08);height:calc(22px + var(--ex,0px) * .08)}body.fit #app .toolbar.five .tool{justify-content:center!important;font-size:calc(12.5px + var(--ex,0px) * .025)!important}
-body.fit .stats{gap:4px}body.fit section.panel{display:none!important}body.fit #homeTip{font-size:11.5px;padding:3px 26px 3px 8px;line-height:1.3}body.fit #stagewrap{margin:12px auto 4px!important;width:var(--sw,100%)!important;max-width:100%}body.fit .stagearea{min-height:0!important}
+body.fit .stats{gap:4px}body.fit section.panel{display:none!important}body.fit #homeTip{font-size:11.5px;padding:3px 26px 3px 8px;line-height:1.3}body.fit #stagewrap{margin:10px auto 4px!important;box-shadow:none!important;width:var(--sw,100%)!important;max-width:100%}body.fit .stagearea{min-height:0!important}
 #npMore{display:none;align-items:center;gap:2px;font:inherit;font-size:13px;font-weight:800;padding:2px 8px;border-radius:9px;border:2px solid #2a170a;background:#ffe9b8;color:#5a3412;margin:-7px 0 -7px 4px;min-height:44px;min-width:44px}
 body.fit.smallsc #stagewrap button:not(.snav){font-size:11px!important;padding:2px 6px!important}body.fit #hurtChip{top:auto;bottom:2px;max-width:calc(100% - 4px);overflow:hidden;white-space:nowrap}
 @media (max-width:380px){body.fit #infoSlot #npEq{font-size:0!important;padding:2px 5px!important}body.fit #infoSlot #npEq img{margin:0!important}body.fit #infoSlot #npMore{font-size:12px;padding:2px 6px}}
@@ -4596,7 +4596,7 @@ $('infoSlot').addEventListener('click',e=>{if(!document.body.classList.contains(
 fitMode();addEventListener('resize',()=>{fitMode();fitStage()});
 function fitStage(){const a=$('stagearea'),w=$('stagewrap'),c=$('scrop'),cv0=$('scene');if(!a||!w||!c)return;
  if(document.body.classList.contains('psheet'))return;
- if(document.body.classList.contains('fit')){a.style.height='';const r=a.getBoundingClientRect();if(!r.height)return;const fr=w.offsetWidth-w.clientWidth||14,iw=Math.min(r.width-12-fr,(r.height-fr-16)*128/112);{const left=r.height-(iw*112/128+fr+16),E0=+(document.body.style.getPropertyValue('--ex')||'0').replace('px','')||0,E=Math.max(0,Math.min(170,Math.floor(E0+left-2)));if(Math.abs(E-E0)>2){document.body.style.setProperty('--ex',E+'px')}}const sw=Math.floor(Math.max(120,iw)+fr)+'px';w.style.width=sw;w.style.setProperty('--sw',sw);document.body.classList.toggle('smallsc',parseInt(sw)<300);c.style.height='';cv0.style.marginTop='';return}
+ if(document.body.classList.contains('fit')){a.style.height='';const r=a.getBoundingClientRect();if(!r.height)return;const fr=w.offsetWidth-w.clientWidth||14,vis=r.height-fr-14,iw=Math.min(r.width-4-fr,vis*1.15*128/112),ch=iw*112/128,cut=Math.max(0,ch-vis);{const left=r.height-(ch+fr+14),E0=+(document.body.style.getPropertyValue('--ex')||'0').replace('px','')||0,E=Math.max(0,Math.min(170,Math.floor(E0+left-2)));if(Math.abs(E-E0)>2){document.body.style.setProperty('--ex',E+'px')}}const sw=Math.floor(Math.max(120,iw)+fr)+'px';w.style.width=sw;w.style.setProperty('--sw',sw);document.body.classList.toggle('smallsc',parseInt(sw)<300);c.style.height=cut>1?Math.floor(vis)+'px':'';cv0.style.marginTop=cut>1?-Math.round(cut*.6)+'px':'';return}
  {const W=a.getBoundingClientRect().width,fr0=w.offsetWidth-w.clientWidth||14,need=Math.ceil((W-12-fr0)*112/128+fr0+14);   /* V1.86.5 主畫面固定完整大小，不切；放不下就往下捲 */
   if(SCROLLM){const app=$('app'),other=app.scrollHeight-a.getBoundingClientRect().height;if(innerHeight-other>=need+4){SCROLLM=false;document.body.classList.remove('scrollm');a.style.height=''}else if(a.style.height!==need+'px')a.style.height=need+'px'}
   else{const h0=a.getBoundingClientRect().height;if(h0&&h0<need-2&&!document.body.classList.contains('arrMode')&&!document.body.classList.contains('fit')){SCROLLM=true;document.body.classList.add('scrollm');a.style.height=need+'px'}}}
