@@ -507,7 +507,7 @@ body.fit #msgSlot{font-size:calc(14px * var(--fs,1))!important}body.fit #stats .
 #lyPanel{position:fixed;left:6px;right:6px;z-index:80;max-width:480px;margin:0 auto;background:#fff3d8;color:#3a2210;border:3px solid #2a170a;border-radius:12px;box-shadow:0 4px 0 #0006;display:flex;flex-direction:column;max-height:46vh}
 #lyPanel.bot{bottom:calc(env(safe-area-inset-bottom) + 6px)}#lyPanel.top{top:calc(env(safe-area-inset-top) + 6px)}
 #lyPanel .lyh{display:flex;align-items:center;gap:6px;padding:6px 8px;border-bottom:2px solid #c8913a;font-weight:800}
-#lyPanel .lyh b{flex:1;font-size:16px}#lyPanel .lyb{overflow-y:auto;padding:6px 10px 10px;-webkit-overflow-scrolling:touch}
+#lyPanel .lyh b{flex:1;font-size:15px;white-space:nowrap}#lyPanel .lyh{gap:4px!important}#lyPanel .lyh button{padding:2px 6px;font-size:13.5px}#lyPanel button:disabled{opacity:.4}#lyPanel .lyb{overflow-y:auto;padding:6px 10px 10px;-webkit-overflow-scrolling:touch}
 #lyPanel.mini .lyb{display:none}
 #lyPanel button{font:inherit;font-weight:800;border:2px solid #2a170a;border-radius:8px;background:#ffe9b8;color:#3a2210;min-height:40px;min-width:40px;padding:2px 8px}
 #lyPanel button.pri{background:#ffd34a}
@@ -651,7 +651,7 @@ body.psheet #npMore{display:none}
    幻獸日記 Pixel Familiar — V1.3
    單一檔案：遊戲邏輯 + 程式化 16-bit 像素 sprite sheet 產生器
    ========================================================= */
-const VERSION='1.99.2';
+const VERSION='1.99.3';
 const SAVE_KEY='pixel-familiar-save',BACKUP_KEY='pixel-familiar-save-backup',LEGACY_KEY='pixel-familiar-v1',TIP_KEY='pixel-familiar-tip-closed';
 const W=128,H=112,CELL=48,PET_X=40,PET_Y=56;           // 場景邏輯解析度與角色格位置
 const $=id=>document.getElementById(id);
@@ -4646,13 +4646,13 @@ function lyApply(){LY=lyGet();const L=LY,B=document.body,app=$('app');if(!app)re
  if(typeof fitStage==='function')requestAnimationFrame(fitStage)}
 function lySave(L){try{localStorage.setItem('pf-layout',JSON.stringify(L))}catch(e){}lyApply()}
 function lyEdit(){const old=$('lyPanel');if(old)old.remove();const P=document.createElement('div');P.id='lyPanel';P.className='bot';document.body.appendChild(P);document.body.classList.add('lyEditing');
- const L=lyGet();const ac=document.querySelector('#app>.actions'),tb=document.querySelector('#app>nav.toolbar');
+ const L=lyGet();let had=null;try{had=localStorage.getItem('pf-layout')}catch(e){}const hist=[];let drag=false;const snap=()=>{const j=JSON.stringify(L);if(hist[hist.length-1]!==j)hist.push(j);if(hist.length>60)hist.shift()};const ac=document.querySelector('#app>.actions'),tb=document.querySelector('#app>nav.toolbar');
  if(!L.acts)L.acts=[...ac.children].map(lyKey);if(!L.tools)L.tools=[...tb.children].map(b=>b.id);
  const nm=k=>{const b=$(k)||ac.querySelector('[data-act="'+k+'"]');return b?b.textContent.replace(/\s+/g,'').trim():k};
  const slider=(k,lab,min,max,st,fmt)=>`<div class="lyr"><label>${lab}</label><input type="range" data-k="${k}" min="${min}" max="${max}" step="${st}" value="${L[k]}"><output id="lyo_${k}">${fmt(L[k])}</output></div>`;
  const F={scene:v=>v+'%',btn:v=>v>0?v+'px':'自動',fs:v=>v+'%',gap:v=>v+'px'};
  const list=(arr,name,canHide,hidden,lock)=>arr.map((k,i)=>`<div class="lyl${hidden.includes(k)?' off':''}">${canHide(k)?`<input type="checkbox" data-h="${name}" data-v="${k}" ${hidden.includes(k)?'':'checked'}>`:'<span style="flex:0 0 22px;text-align:center">🔒</span>'}<span>${lock(k)}</span><button data-m="${name}" data-v="${k}" data-d="-1" ${i===0?'disabled':''}>▲</button><button data-m="${name}" data-v="${k}" data-d="1" ${i===arr.length-1?'disabled':''}>▼</button></div>`).join('');
- const draw=()=>{const mini=P.classList.contains('mini');P.innerHTML=`<div class="lyh"><b>📐 版面設定</b><button id="lyMini">${mini?'展開':'收起'}</button><button class="pri" id="lyDone">完成</button></div><div class="lyb">
+ const draw=()=>{const mini=P.classList.contains('mini'),ob=P.querySelector('.lyb'),st=ob?ob.scrollTop:0;P.innerHTML=`<div class="lyh"><b>📐 版面</b><button id="lyUndo" ${hist.length?'':'disabled'}>↶ 上一步</button><button id="lyCancel">取消</button><button id="lyMini">${mini?'展開':'收起'}</button><button class="pri" id="lyDone">完成</button></div><div class="lyb">
 <p style="margin:2px 0 6px;font-size:13px">上面是整個畫面縮小的樣子，邊調邊看。設定只存在這支手機；按「複製版面碼」貼給 Claude，就能變成大家的預設。</p>
 <h4>📏 大小</h4>${slider('scene','遊戲畫面',60,100,2,F.scene)}${slider('btn','按鈕高度',0,100,2,F.btn)}${slider('fs','字的大小',85,130,5,F.fs)}${slider('gap','區塊間距',0,14,1,F.gap)}
 <h4>🧱 上下順序、要不要顯示</h4>${list(L.order,'order',k=>LY_BLK.find(b=>b[0]===k)[3],L.hide,k=>LY_BLK.find(b=>b[0]===k)[1])}
@@ -4661,16 +4661,19 @@ function lyEdit(){const old=$('lyPanel');if(old)old.remove();const P=document.cr
 <h4>照顧按鈕順序</h4>${list(L.acts,'acts',()=>false,[],nm)}
 <h4>功能按鈕順序（取消勾選＝藏起來）</h4>${list(L.tools,'tools',k=>k!=='bMenu',L.toolHide,nm)}
 <div class="row" style="margin-top:10px;display:flex;gap:6px;flex-wrap:wrap"><button id="lyCopy">📋 複製版面碼</button><button id="lyPaste">📥 貼上版面碼</button><button id="lyReset">↺ 還原預設</button></div></div>`;
-  P.querySelectorAll('input[type=range]').forEach(r=>r.oninput=()=>{const k=r.dataset.k;L[k]=+r.value;$('lyo_'+k).textContent=F[k](L[k]);lySave(L)});
-  P.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const a=L[b.dataset.m],i=a.indexOf(b.dataset.v),j=i+ +b.dataset.d;if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];sfx('tap');lySave(L);draw()});
-  P.querySelectorAll('[data-h]').forEach(c=>c.onchange=()=>{const key=c.dataset.h==='order'?'hide':'toolHide',v=c.dataset.v;L[key]=L[key].filter(x=>x!==v);if(!c.checked)L[key].push(v);lySave(L);draw()});
-  P.querySelectorAll('[data-cols]').forEach(b=>b.onclick=()=>{L.cols=+b.dataset.cols;lySave(L);draw()});
-  P.querySelectorAll('[data-ic]').forEach(b=>b.onclick=()=>{L[b.dataset.ic]=!L[b.dataset.ic];lySave(L);draw()});
+  {const nb=P.querySelector('.lyb');if(nb)nb.scrollTop=st}
+  P.querySelectorAll('input[type=range]').forEach(r=>{r.onchange=()=>{drag=false;const u=$('lyUndo');if(u)u.disabled=!hist.length}});P.querySelectorAll('input[type=range]').forEach(r=>r.oninput=()=>{if(!drag){snap();drag=true}const k=r.dataset.k;L[k]=+r.value;$('lyo_'+k).textContent=F[k](L[k]);lySave(L)});
+  P.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const a=L[b.dataset.m],i=a.indexOf(b.dataset.v),j=i+ +b.dataset.d;if(j<0||j>=a.length)return;snap();[a[i],a[j]]=[a[j],a[i]];sfx('tap');lySave(L);draw()});
+  P.querySelectorAll('[data-h]').forEach(c=>c.onchange=()=>{snap();const key=c.dataset.h==='order'?'hide':'toolHide',v=c.dataset.v;L[key]=L[key].filter(x=>x!==v);if(!c.checked)L[key].push(v);lySave(L);draw()});
+  P.querySelectorAll('[data-cols]').forEach(b=>b.onclick=()=>{snap();L.cols=+b.dataset.cols;lySave(L);draw()});
+  P.querySelectorAll('[data-ic]').forEach(b=>b.onclick=()=>{snap();L[b.dataset.ic]=!L[b.dataset.ic];lySave(L);draw()});
+  $('lyUndo').onclick=()=>{if(!hist.length)return;const o=JSON.parse(hist.pop());Object.keys(L).forEach(k=>delete L[k]);Object.assign(L,o);lySave(L);sfx('tap');draw()};
+  $('lyCancel').onclick=()=>{try{if(had===null)localStorage.removeItem('pf-layout');else localStorage.setItem('pf-layout',had)}catch(e){}lyApply();P.remove();document.body.classList.remove('lyEditing');document.body.style.removeProperty('--lys');sfx('tap');toast('↩️ 這次的調整取消了')};
   $('lyMini').onclick=()=>{P.classList.toggle('mini');draw()};
   $('lyDone').onclick=()=>{P.remove();document.body.classList.remove('lyEditing');document.body.style.removeProperty('--lys');sfx('tap');toast('📐 版面存好了')};
   $('lyCopy').onclick=()=>{const code='PFLY:'+JSON.stringify(L);(navigator.clipboard?navigator.clipboard.writeText(code):Promise.reject()).then(()=>toast('📋 版面碼複製好了，貼給 Claude 就行')).catch(()=>{prompt('長按全選複製這段版面碼：',code)})};
-  $('lyPaste').onclick=()=>{const t=prompt('貼上版面碼：');if(!t)return;try{const o=JSON.parse(t.replace(/^\s*PFLY:/,''));Object.assign(L,LY_BASE,o);lySave(L);draw();toast('📥 套用好了')}catch(e){toast('版面碼看不懂，再複製一次試試')}};
-  $('lyReset').onclick=()=>{try{localStorage.removeItem('pf-layout')}catch(e){}lyApply();const n=lyGet();Object.keys(L).forEach(k=>delete L[k]);Object.assign(L,n,{acts:[...ac.children].map(lyKey),tools:[...tb.children].map(b=>b.id)});draw();toast('↺ 回到預設了')};
+  $('lyPaste').onclick=()=>{const t=prompt('貼上版面碼：');if(!t)return;try{snap();const o=JSON.parse(t.replace(/^\s*PFLY:/,''));Object.assign(L,LY_BASE,o);lySave(L);draw();toast('📥 套用好了')}catch(e){toast('版面碼看不懂，再複製一次試試')}};
+  $('lyReset').onclick=()=>{snap();try{localStorage.removeItem('pf-layout')}catch(e){}lyApply();const n=lyGet();Object.keys(L).forEach(k=>delete L[k]);Object.assign(L,n,{acts:[...ac.children].map(lyKey),tools:[...tb.children].map(b=>b.id)});draw();toast('↺ 回到預設了')};
  ;requestAnimationFrame(lyScale)};draw()}
 function lyScale(){const P=$('lyPanel');if(!P)return;const top=P.getBoundingClientRect().top,k=Math.max(.3,Math.min(1,(top-8)/innerHeight));document.body.style.setProperty('--lys',k.toFixed(3))}
 addEventListener('resize',()=>requestAnimationFrame(lyScale));
