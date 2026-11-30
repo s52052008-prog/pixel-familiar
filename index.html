@@ -519,7 +519,8 @@ body.fit #msgSlot{font-size:calc(14px * var(--fs,1))!important}body.fit #stats .
 #lyPanel .lyl span{flex:1}#lyPanel .lyl input{width:22px;height:22px}#lyPanel .lyl button{min-height:36px;min-width:40px;padding:0}
 #lyPanel .lyl.off span{opacity:.45;text-decoration:line-through}
 #lyPanel .seg{display:flex;gap:4px;flex:1}#lyPanel .seg button{flex:1}#lyPanel .seg button.on{background:#ffd34a;box-shadow:inset 0 0 0 2px #e8a030}
-body.lyEditing #app{outline:3px dashed #ffd34a;outline-offset:-3px}
+body.lyEditing #app{outline:4px dashed #ffd34a;outline-offset:-4px;transform:scale(var(--lys,1));transform-origin:top center;transition:transform .2s}body.lyEditing{overflow:hidden}
+#lyPanel{max-height:none!important;height:44vh}#lyPanel.mini{height:auto}
 #sheetShade{position:fixed;inset:0;background:rgba(40,20,5,.22);z-index:58}
 body.psheet #infoSlot{position:fixed;left:0;right:0;bottom:0;z-index:59;max-height:78vh;overflow-y:auto;padding:14px 12px calc(env(safe-area-inset-bottom) + 14px)!important;border-radius:16px 16px 0 0;box-shadow:0 -6px 0 #0006;animation:sheetUp .22s ease-out;cursor:default}
 body.psheet #infoSlot #stageText,body.psheet #infoSlot #traitText,body.psheet #infoSlot #bondRow,body.psheet #infoSlot #growText,body.psheet #infoSlot .nleaf{display:flex!important}body.psheet #infoSlot #growText{display:block!important}body.psheet #infoSlot #pairBar:not(.hidden){display:flex!important}body.psheet #infoSlot .panel{display:block!important;margin-top:8px}
@@ -4650,8 +4651,8 @@ function lyEdit(){const old=$('lyPanel');if(old)old.remove();const P=document.cr
  const slider=(k,lab,min,max,st,fmt)=>`<div class="lyr"><label>${lab}</label><input type="range" data-k="${k}" min="${min}" max="${max}" step="${st}" value="${L[k]}"><output id="lyo_${k}">${fmt(L[k])}</output></div>`;
  const F={scene:v=>v+'%',btn:v=>v>0?v+'px':'自動',fs:v=>v+'%',gap:v=>v+'px'};
  const list=(arr,name,canHide,hidden,lock)=>arr.map((k,i)=>`<div class="lyl${hidden.includes(k)?' off':''}">${canHide(k)?`<input type="checkbox" data-h="${name}" data-v="${k}" ${hidden.includes(k)?'':'checked'}>`:'<span style="flex:0 0 22px;text-align:center">🔒</span>'}<span>${lock(k)}</span><button data-m="${name}" data-v="${k}" data-d="-1" ${i===0?'disabled':''}>▲</button><button data-m="${name}" data-v="${k}" data-d="1" ${i===arr.length-1?'disabled':''}>▼</button></div>`).join('');
- const draw=()=>{const mini=P.classList.contains('mini');P.innerHTML=`<div class="lyh"><b>📐 版面設定</b><button id="lyPos" aria-label="換位置">${P.classList.contains('bot')?'⬆️':'⬇️'}</button><button id="lyMini">${mini?'展開':'收起'}</button><button class="pri" id="lyDone">完成</button></div><div class="lyb">
-<p style="margin:2px 0 6px;font-size:13px">邊調邊看後面的畫面。設定只存在這支手機；按「複製版面碼」貼給 Claude，就能變成大家的預設。</p>
+ const draw=()=>{const mini=P.classList.contains('mini');P.innerHTML=`<div class="lyh"><b>📐 版面設定</b><button id="lyMini">${mini?'展開':'收起'}</button><button class="pri" id="lyDone">完成</button></div><div class="lyb">
+<p style="margin:2px 0 6px;font-size:13px">上面是整個畫面縮小的樣子，邊調邊看。設定只存在這支手機；按「複製版面碼」貼給 Claude，就能變成大家的預設。</p>
 <h4>📏 大小</h4>${slider('scene','遊戲畫面',60,100,2,F.scene)}${slider('btn','按鈕高度',0,100,2,F.btn)}${slider('fs','字的大小',85,130,5,F.fs)}${slider('gap','區塊間距',0,14,1,F.gap)}
 <h4>🧱 上下順序、要不要顯示</h4>${list(L.order,'order',k=>LY_BLK.find(b=>b[0]===k)[3],L.hide,k=>LY_BLK.find(b=>b[0]===k)[1])}
 <h4>🔘 功能按鈕</h4><div class="lyr"><label>一排幾個</label><div class="seg">${[3,4,5,6].map(n=>`<button data-cols="${n}" class="${L.cols===n?'on':''}">${n}</button>`).join('')}</div></div>
@@ -4664,13 +4665,14 @@ function lyEdit(){const old=$('lyPanel');if(old)old.remove();const P=document.cr
   P.querySelectorAll('[data-h]').forEach(c=>c.onchange=()=>{const key=c.dataset.h==='order'?'hide':'toolHide',v=c.dataset.v;L[key]=L[key].filter(x=>x!==v);if(!c.checked)L[key].push(v);lySave(L);draw()});
   P.querySelectorAll('[data-cols]').forEach(b=>b.onclick=()=>{L.cols=+b.dataset.cols;lySave(L);draw()});
   P.querySelectorAll('[data-ic]').forEach(b=>b.onclick=()=>{L[b.dataset.ic]=!L[b.dataset.ic];lySave(L);draw()});
-  $('lyPos').onclick=()=>{P.classList.toggle('bot');P.classList.toggle('top');draw()};
   $('lyMini').onclick=()=>{P.classList.toggle('mini');draw()};
-  $('lyDone').onclick=()=>{P.remove();document.body.classList.remove('lyEditing');sfx('tap');toast('📐 版面存好了')};
+  $('lyDone').onclick=()=>{P.remove();document.body.classList.remove('lyEditing');document.body.style.removeProperty('--lys');sfx('tap');toast('📐 版面存好了')};
   $('lyCopy').onclick=()=>{const code='PFLY:'+JSON.stringify(L);(navigator.clipboard?navigator.clipboard.writeText(code):Promise.reject()).then(()=>toast('📋 版面碼複製好了，貼給 Claude 就行')).catch(()=>{prompt('長按全選複製這段版面碼：',code)})};
   $('lyPaste').onclick=()=>{const t=prompt('貼上版面碼：');if(!t)return;try{const o=JSON.parse(t.replace(/^\s*PFLY:/,''));Object.assign(L,LY_BASE,o);lySave(L);draw();toast('📥 套用好了')}catch(e){toast('版面碼看不懂，再複製一次試試')}};
   $('lyReset').onclick=()=>{try{localStorage.removeItem('pf-layout')}catch(e){}lyApply();const n=lyGet();Object.keys(L).forEach(k=>delete L[k]);Object.assign(L,n,{acts:[...ac.children].map(lyKey),tools:[...tb.children].map(b=>b.id)});draw();toast('↺ 回到預設了')};
- };draw()}
+ ;requestAnimationFrame(lyScale)};draw()}
+function lyScale(){const P=$('lyPanel');if(!P)return;const top=P.getBoundingClientRect().top,k=Math.max(.3,Math.min(1,(top-8)/innerHeight));document.body.style.setProperty('--lys',k.toFixed(3))}
+addEventListener('resize',()=>requestAnimationFrame(lyScale));
 let SCROLLM=false;
 /* V1.98 手遊版面：手機直拿就固定一個畫面；寵物資料點一下滑出來 */
 function fitMode(){const on=innerWidth<=720&&innerHeight>innerWidth;document.body.classList.toggle('fit',on);if(on&&SCROLLM){SCROLLM=false;document.body.classList.remove('scrollm');$('stagearea').style.height=''}if(!on)sheetClose()}
@@ -4681,7 +4683,7 @@ $('infoSlot').addEventListener('click',e=>{if(!document.body.classList.contains(
 lyApply();fitMode();addEventListener('resize',()=>{fitMode();fitStage()});
 function fitStage(){const a=$('stagearea'),w=$('stagewrap'),c=$('scrop'),cv0=$('scene');if(!a||!w||!c)return;
  if(document.body.classList.contains('psheet'))return;
- if(document.body.classList.contains('fit')){a.style.height='';const r=a.getBoundingClientRect();if(!r.height)return;const fr=w.offsetWidth-w.clientWidth||14,vis=r.height-fr-14,lyS=(LY&&LY.scene||100)/100,iw=Math.min(r.width-4-fr,vis*1.15*128/112)*lyS,ch=iw*112/128,cut=Math.max(0,ch-vis);{const left=r.height-(ch+fr+14),E0=+(document.body.style.getPropertyValue('--ex')||'0').replace('px','')||0,E=(LY&&LY.btn>0)?0:Math.max(0,Math.min(170,Math.floor(E0+left-2)));if(Math.abs(E-E0)>2){document.body.style.setProperty('--ex',E+'px')}}const sw=Math.floor(Math.max(120,iw)+fr)+'px';w.style.width=sw;w.style.setProperty('--sw',sw);document.body.classList.toggle('smallsc',parseInt(sw)<300);c.style.height=cut>1?Math.floor(vis)+'px':'';cv0.style.marginTop=cut>1?-Math.round(cut*.6)+'px':'';return}
+ if(document.body.classList.contains('fit')){a.style.height='';const r={width:a.clientWidth,height:a.clientHeight};if(!r.height)return;const fr=w.offsetWidth-w.clientWidth||14,vis=r.height-fr-14,lyS=(LY&&LY.scene||100)/100,iw0=Math.min(r.width-4-fr,vis*1.15*128/112),iw=iw0*lyS,ch=iw*112/128,cut=Math.max(0,ch-vis);{const left=r.height-(iw0*112/128+fr+14),E0=+(document.body.style.getPropertyValue('--ex')||'0').replace('px','')||0,E=(LY&&LY.btn>0)?0:Math.max(0,Math.min(170,Math.floor(E0+left-2)));if(Math.abs(E-E0)>2){document.body.style.setProperty('--ex',E+'px')}}const sw=Math.floor(Math.max(120,iw)+fr)+'px';w.style.width=sw;w.style.setProperty('--sw',sw);document.body.classList.toggle('smallsc',parseInt(sw)<300);c.style.height=cut>1?Math.floor(vis)+'px':'';cv0.style.marginTop=cut>1?-Math.round(cut*.6)+'px':'';return}
  {const W=a.getBoundingClientRect().width,fr0=w.offsetWidth-w.clientWidth||14,need=Math.ceil((W-12-fr0)*112/128+fr0+14);   /* V1.86.5 主畫面固定完整大小，不切；放不下就往下捲 */
   if(SCROLLM){const app=$('app'),other=app.scrollHeight-a.getBoundingClientRect().height;if(innerHeight-other>=need+4){SCROLLM=false;document.body.classList.remove('scrollm');a.style.height=''}else if(a.style.height!==need+'px')a.style.height=need+'px'}
   else{const h0=a.getBoundingClientRect().height;if(h0&&h0<need-2&&!document.body.classList.contains('arrMode')&&!document.body.classList.contains('fit')){SCROLLM=true;document.body.classList.add('scrollm');a.style.height=need+'px'}}}
