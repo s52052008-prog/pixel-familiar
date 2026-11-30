@@ -522,6 +522,27 @@ body.fit #msgSlot{font-size:calc(14px * var(--fs,1))!important}body.fit #stats .
 body.lyEditing #app{outline:4px dashed #ffd34a;outline-offset:-4px;transform:scale(var(--lys,1));transform-origin:top center;transition:transform .2s}body.lyEditing{overflow:hidden}
 #lyPanel{max-height:none!important;height:44vh}#lyPanel.mini{height:auto}
 body.fit #foodBar{top:auto!important;bottom:0!important;min-height:100%;align-items:stretch!important;padding:6px!important;border:3px solid #2a170a!important;border-radius:10px;box-shadow:0 -4px 0 #0006!important}body.fit #foodBar .food{flex:0 0 74px;min-height:72px;justify-content:center}
+/* V1.100 選單分頁 */
+.mtabs{display:flex;gap:4px;margin:-2px 0 10px}.mtab{flex:1;font:inherit;font-weight:800;font-size:15px;min-height:44px;border:3px solid #2a170a;border-radius:10px 10px 4px 4px;background:#8a5a30;color:#ffe9c0;box-shadow:inset 0 -3px 0 #0004}
+.mtab.on{background:#fff3d8;color:#3a2210;box-shadow:inset 0 3px 0 #fff8,0 3px 0 #ffd34a}
+.mpane{display:flex;flex-direction:column;gap:10px}
+.mgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mtile{display:flex;align-items:center;gap:8px;font:inherit;font-weight:800;font-size:15px;min-height:52px;padding:6px 10px;text-align:left;background:#fff3d8;color:#3a2210;border:3px solid #2a170a;border-radius:10px;box-shadow:inset 0 0 0 2px #ffe0a0,0 3px 0 #0005}
+.mtile:active,.mrow:active{transform:translateY(2px)}
+.mi{flex:0 0 auto;width:26px;text-align:center;font-size:19px}
+.mcard{background:#fff3d8;border:3px solid #2a170a;border-radius:12px;box-shadow:inset 0 0 0 2px #ffe0a0,0 3px 0 #0005;overflow:hidden}
+.mrow{display:flex;align-items:center;gap:8px;width:100%;font:inherit;font-weight:800;font-size:15px;min-height:48px;padding:4px 10px;background:none;border:0;border-bottom:2px dashed #e2b878;color:#3a2210;text-align:left}
+.mcard>.mrow:last-of-type{border-bottom:0}.mcard>#mCheatT{border-bottom:0}
+.ml{flex:1;min-width:0}.mv{color:#8a5a2a;font-size:14px;max-width:45%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mch{color:#b07a40;font-size:20px;line-height:1}
+.sw{flex:0 0 auto;width:50px;height:26px;border:3px solid #2a170a;border-radius:4px;background:#b89878;position:relative;box-shadow:inset 0 2px 0 #0003}
+.sw i{position:absolute;top:1px;left:1px;width:18px;height:18px;background:#fff3d8;border:2px solid #2a170a;transition:left .15s}
+.sw.on{background:#6ac24a}.sw.on i{left:25px}
+#mCheatBox:not(.hidden){display:flex;gap:6px;padding:6px 8px 8px}#mCheatBox .btn{flex:0 0 auto!important;width:auto!important;min-width:64px;padding:0 12px!important}#mCheatBox input{flex:1;min-width:0;font-size:16px;padding:8px;background:#fff8e8;color:#3a2210;border:3px solid #8a5a2a;border-radius:8px}
+.mgold{display:flex;flex-direction:column;align-items:center;justify-content:center;font:inherit;font-weight:900;font-size:18px;min-height:64px;color:#5a3000;background:linear-gradient(#ffe680,#ffc23a);border:3px solid #2a170a;border-radius:12px;box-shadow:inset 0 0 0 2px #fff4b0,0 4px 0 #0006}
+.mgold small{font-size:13px;font-weight:800}
+.mwipe{font:inherit;font-weight:800;font-size:14px;min-height:44px;margin-top:8px;background:none;color:#ffb0a0;border:2px dashed #a03a2a;border-radius:10px}
+.mver{margin:12px 0 0;font-size:11.5px;opacity:.75;text-align:center}
+.advhosp{margin-left:auto;padding:2px 10px!important;min-height:36px!important;width:auto!important;flex:none!important}.advhosp.hurt{background:#ffd34a!important;color:#3a2210!important;animation:shine 1s ease-in-out infinite alternate}
 #sheetShade{position:fixed;inset:0;background:rgba(40,20,5,.22);z-index:58}
 body.psheet #infoSlot{position:fixed;left:0;right:0;bottom:0;z-index:59;max-height:78vh;overflow-y:auto;padding:14px 12px calc(env(safe-area-inset-bottom) + 14px)!important;border-radius:16px 16px 0 0;box-shadow:0 -6px 0 #0006;animation:sheetUp .22s ease-out;cursor:default}
 body.psheet #infoSlot #stageText,body.psheet #infoSlot #traitText,body.psheet #infoSlot #bondRow,body.psheet #infoSlot #growText,body.psheet #infoSlot .nleaf{display:flex!important}body.psheet #infoSlot #growText{display:block!important}body.psheet #infoSlot #pairBar:not(.hidden){display:flex!important}body.psheet #infoSlot .panel{display:block!important;margin-top:8px}
@@ -651,7 +672,7 @@ body.psheet #npMore{display:none}
    幻獸日記 Pixel Familiar — V1.3
    單一檔案：遊戲邏輯 + 程式化 16-bit 像素 sprite sheet 產生器
    ========================================================= */
-const VERSION='1.99.3';
+const VERSION='2.0.0';
 const SAVE_KEY='pixel-familiar-save',BACKUP_KEY='pixel-familiar-save-backup',LEGACY_KEY='pixel-familiar-v1',TIP_KEY='pixel-familiar-tip-closed';
 const W=128,H=112,CELL=48,PET_X=40,PET_Y=56;           // 場景邏輯解析度與角色格位置
 const $=id=>document.getElementById(id);
@@ -2812,26 +2833,30 @@ function fontDialog(back){openModal('🔤 字型',`<p class="small">選一個喜
  <p class="small" style="opacity:.75">俐方體 11 號 © ACh-K、jf open 粉圓 © justfont，皆為 SIL Open Font License 1.1 開源字型。</p>`,[{t:'返回',fn:()=>setTimeout(back||menuDialog,50)}]);
  for(const k of['cubic','huninn'])if(!(window.PF_FONTS||{})[k]){const x=document.createElement('script');x.src=`font_${k}.js`;x.onload=()=>{const d=PF_FONTS[k];if(d&&![...document.fonts].some(f=>f.family==='PF_'+k))new FontFace('PF_'+k,`url(${d})`).load().then(f=>document.fonts.add(f)).catch(()=>{})};document.head.appendChild(x)}
  document.querySelectorAll('[data-font]').forEach(b=>b.onclick=async()=>{sfx('tap');b.disabled=true;const ok=await pfFontApply(b.dataset.font);if(!ok)toast('字型載入失敗，請稍後再試');fontDialog(back)})}
+let MENU_TAB='gen';
 function menuDialog(){
  const snd=()=>s.settings.sound?'🔊 音效：開':'🔇 音效：關',mus=()=>musicOn()?'🎵 音樂：開':'🔇 音樂：關',mo=()=>s.settings.reducedMotion?'🐢 減少動畫：開':'✨ 減少動畫：關';
- openModal('⚙️ 選單',`
-<div class="row" style="margin-top:0"><button class="btn" id="mHelp">❔ 遊戲說明</button><button class="btn" id="mSave">💾 存檔</button></div>
-<div class="row"><button class="btn" id="mRename">✏️ 幻獸改名</button><button class="btn" id="mOwner">👤 主人名字：${esc(ownerName())}</button>${!s.hatched&&s.eggTaps===0?'<button class="btn" id="mQuiz">🔮 性格測驗選蛋</button>':''}</div>
-<div class="row"><button class="btn" id="mSound">${snd()}</button><button class="btn" id="mMusic">${mus()}</button><button class="btn" id="mMotion">${mo()}</button></div>
-<div class="row"><button class="btn" id="mLayout">📐 版面設定</button><button class="btn" id="mFont">🔤 字型：${FONTS[PF_FONT_KEY]?FONTS[PF_FONT_KEY][0]:"系統字型"}</button></div>
-<p style="margin-top:10px"><b>🪄 金手指</b></p><div class="row"><input id="mCheat" placeholder="輸入密碼" autocomplete="off" autocapitalize="off" style="flex:1;min-width:0;font-size:16px;padding:8px;border:3px solid var(--line)"><button class="btn" id="mCheatGo">確定</button></div>
-<div class="row"><button class="btn" id="mBasketM">🧺 蛋籃（${s.eggs.length}）</button><button class="btn" id="mHosp">🏥 醫院</button><button class="btn" id="mBlk">🚫 聊天封鎖名單</button></div>
-<div class="row"><button class="btn" id="mNotify">🔔 手機通知：${s.settings.notify.on?'開':'關'}</button></div>
-<div class="row"><button class="btn" id="mGuide">📖 新手手冊</button><button class="btn" id="mTour">🆕 新功能導覽</button><button class="btn" id="mUpdate">🔄 檢查更新</button></div>
-<div class="row"><button class="btn pri" id="mReset">🥚 迎接新的蛋（🪙 ${PC.eggPrice(s)}）</button></div>
-<div class="row" style="margin-top:14px"><button class="btn" id="mWipe" style="border-color:#a03a2a;color:#ffb0a0">🔄 全部重新開始</button></div>
-<p class="small" style="margin-top:12px">版本 V${VERSION}｜存檔位置：${standalone()?'主畫面 App':'瀏覽器'}（${location.host||'本機'}）${store.ok?'':'｜⚠️ 無法寫入'}</p>`);
- $('mWipe').onclick=wipeDialog;$('mNotify').onclick=notifyDialog;$('mGuide').onclick=guideListDialog;$('mTour').onclick=tourListDialog;$('mOwner').onclick=()=>ownerDialog(false);$('mRename').onclick=()=>renameDialog(false);if($('mQuiz'))$('mQuiz').onclick=()=>quizIntro(false);$('mHelp').onclick=helpDialog;$('mSave').onclick=saveDialog;$('mBasketM').onclick=basketDialog;$('mHosp').onclick=hospitalDialog;$('mBlk').onclick=chatBlockDialog;
- $('mSound').onclick=()=>{s.settings.sound=!s.settings.sound;save();unlockAudio();sfx('tap');$('mSound').textContent=snd()};
- $('mMusic').onclick=()=>{s.settings.music=!musicOn();if(!musicOn())bgmStop(.4);save();unlockAudio();sfx('tap');$('mMusic').textContent=mus()};
+ const tg=(id,ic,lab,on)=>`<button class="mrow mtg" id="${id}" aria-pressed="${on}"><span class="mi">${ic}</span><span class="ml">${lab}</span><span class="sw${on?' on':''}"><i></i></span></button>`;
+ const rw=(id,ic,lab,val='')=>`<button class="mrow" id="${id}"><span class="mi">${ic}</span><span class="ml">${lab}</span>${val?`<span class="mv">${val}</span>`:''}<span class="mch">›</span></button>`;
+ const tl=(id,ic,lab)=>`<button class="mtile" id="${id}"><span class="mi">${ic}</span><span>${lab}</span></button>`;
+ const T=MENU_TAB||'gen';
+ openModal('⚙️ 選單',`<div class="mtabs" role="tablist">${[['gen','📋','一般'],['pet','🐾','幻獸'],['sys','⚙️','系統']].map(([k,ic,n])=>`<button class="mtab${T===k?' on':''}" data-tab="${k}" role="tab">${ic} ${n}</button>`).join('')}</div>
+<div class="mpane${T==='gen'?'':' hidden'}" data-pane="gen"><div class="mgrid">${tl('mHelp','❔','遊戲說明')}${tl('mGuide','📖','新手手冊')}${tl('mTour','🆕','新功能導覽')}${tl('mSave','💾','存檔')}${tl('mBasketM','🧺','蛋籃（'+s.eggs.length+'）')}</div></div>
+<div class="mpane${T==='pet'?'':' hidden'}" data-pane="pet"><div class="mcard">${rw('mRename','🐾','幻獸名字',esc(s.name||''))}${rw('mOwner','👤','主人名字',esc(ownerName()))}${!s.hatched&&s.eggTaps===0?rw('mQuiz','🔮','性格測驗選蛋'):''}</div>
+<button class="mgold" id="mReset"><span>🥚 迎接新的蛋</span><small>🪙 ${PC.eggPrice(s)}</small></button></div>
+<div class="mpane${T==='sys'?'':' hidden'}" data-pane="sys"><div class="mcard">${tg('mSound','🔊','音效',!!s.settings.sound)}${tg('mMusic','🎵','音樂',musicOn())}${tg('mMotion','🐢','減少動畫',!!s.settings.reducedMotion)}${rw('mNotify','🔔','手機通知',s.settings.notify.on?'開':'關')}</div>
+<div class="mcard">${rw('mLayout','📐','版面設定')}${rw('mFont','🔤','字型',FONTS[PF_FONT_KEY]?FONTS[PF_FONT_KEY][0]:'系統字型')}${rw('mBlk','🚫','聊天封鎖名單')}${rw('mUpdate','🔄','檢查更新')}${rw('mCheatT','🪄','金手指')}<div id="mCheatBox" class="hidden"><input id="mCheat" placeholder="輸入密碼" autocomplete="off" autocapitalize="off"><button class="btn" id="mCheatGo">確定</button></div></div>
+<button class="mwipe" id="mWipe">🔄 全部重新開始</button></div>
+<p class="mver">版本 V${VERSION}｜${standalone()?'主畫面 App':'瀏覽器'}（${location.host||'本機'}）${store.ok?'':'｜⚠️ 無法寫入'}</p>`);
+ document.querySelectorAll('.mtab').forEach(b=>b.onclick=()=>{MENU_TAB=b.dataset.tab;sfx('tap');document.querySelectorAll('.mtab').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.mpane').forEach(p=>p.classList.toggle('hidden',p.dataset.pane!==MENU_TAB))});
+ const setTg=(id,on)=>{const b=$(id);if(!b)return;b.setAttribute('aria-pressed',on);b.querySelector('.sw').classList.toggle('on',on)};
+ $('mCheatT').onclick=()=>{$('mCheatBox').classList.toggle('hidden');sfx('tap');if(!$('mCheatBox').classList.contains('hidden'))$('mCheat').focus()};
+ $('mWipe').onclick=wipeDialog;$('mNotify').onclick=notifyDialog;$('mGuide').onclick=guideListDialog;$('mTour').onclick=tourListDialog;$('mOwner').onclick=()=>ownerDialog(false);$('mRename').onclick=()=>renameDialog(false);if($('mQuiz'))$('mQuiz').onclick=()=>quizIntro(false);$('mHelp').onclick=helpDialog;$('mSave').onclick=saveDialog;$('mBasketM').onclick=basketDialog;$('mBlk').onclick=chatBlockDialog;
+ $('mSound').onclick=()=>{s.settings.sound=!s.settings.sound;save();unlockAudio();sfx('tap');setTg('mSound',!!s.settings.sound)};
+ $('mMusic').onclick=()=>{s.settings.music=!musicOn();if(!musicOn())bgmStop(.4);save();unlockAudio();sfx('tap');setTg('mMusic',musicOn())};
  $('mCheatGo').onclick=()=>{const c=$('mCheat').value.trim().toLowerCase().replace(/\s+/g,' ');$('mCheat').value='';
   if(c==='poor me'){s.coins+=500;PC.journal(s,Date.now(),'用了金手指 poor me');save();renderUI();sfx('level');buzz(20);toast('🪄 金手指生效！金幣 +500 💰',3000)}else{sfx('no');toast('❌ 密碼不對喔')}};
- $('mMotion').onclick=()=>{s.settings.reducedMotion=!s.settings.reducedMotion;save();renderUI();$('mMotion').textContent=mo()};
+ $('mMotion').onclick=()=>{s.settings.reducedMotion=!s.settings.reducedMotion;save();renderUI();setTg('mMotion',!!s.settings.reducedMotion)};
  $('mFont').onclick=()=>{sfx('tap');fontDialog(menuDialog)};$('mLayout').onclick=()=>{sfx('tap');closeModal();lyEdit()};
  $('mUpdate').onclick=()=>{toast('正在下載最新版本，請稍等幾秒…',8000);swRefresh()};
  $('mReset').onclick=()=>{if(modeBusy()){toast('先完成現在的互動吧');return}if(s.hatched&&!PC.freeEls(s).length){toast('🥚 七種屬性都養齊了（每種屬性只能養一隻），不能再迎接新的蛋',4000);sfx('no');return}const ep=PC.eggPrice(s);if(s.coins<ep){toast(`❌ 新的蛋要 ${ep} 金幣（你有 ${s.coins}）`,3000);sfx('no');return}confirmBox('🥚 迎接新的蛋？',`<b>新的蛋要 🪙 ${ep}</b>（第 1 顆 300、第 2 顆 700、之後每顆 1000）。<br>${!s.hatched?'目前的蛋會被換掉':PC.petCount(s)<PC.denCap(s)?'小窩還有空位：「'+esc(s.name)+'」會搬進小窩休息，隨時可以換回來':'小窩已經滿了：「'+esc(s.name)+'」會告別（永遠留在「📖 圖鑑」裡）。升級小窩就能讓更多夥伴住下來'}。金幣、食物、步數、冒險進度、日記都會保留。<br><br>建議先到「存檔」匯出存檔碼備份。`,`花 ${ep} 迎接新蛋`,()=>{const r=PC.buyEgg(s);if(!r.ok){toast('❌ '+r.msg);return}cancelMode();newPet(null);setTimeout(()=>quizIntro(false),900)})}}
@@ -3201,7 +3226,7 @@ function advDialog(pg){if(firstTip('adv',()=>advDialog(pg)))return;PC.claimDaily
   const st=n>40?`星之塔 ${n-40} 層`:big?'👑 大王':mini?'⭐ 小王':`第 ${((n-1)%5)+1} 站`;
   return`<div class="advc ${BS?'boss':''} ${big?'big':''} ${n===top?'cur':''} ${lock?'lock':''}"><div class="acl"><b>${st}${ev&&!s.events[ev]?' ✨':''}</b><span class="anm">${esc(nm)}</span><span>Lv.${f.level}　${EL_NAME[f.el]}${f.el2?'＋'+EL_NAME[f.el2]:''}</span>${elemHint(f)}<i>第 ${n} 關${n===top?'・最新':''}</i></div>
    <div class="acr"><canvas class="afoe" data-k="${f.key||''}" width="48" height="48"></canvas><button class="btn pri" data-st="${n}" ${lock?'disabled':''}>挑戰</button></div></div>`}).join('');
- openModal('⚔️ 冒險',`<div class="advst"><span>⚡ 體力 <b>${Math.round(s.energy)}</b> / ${A.minEnergy}</span><span>🏆 ${s.adv.wins} 勝 ${s.adv.losses} 敗</span></div>
+ openModal('⚔️ 冒險',`<div class="advst"><span>⚡ 體力 <b>${Math.round(s.energy)}</b> / ${A.minEnergy}</span><span>🏆 ${s.adv.wins} 勝 ${s.adv.losses} 敗</span><button class="btn advhosp${PC.hpNow(s,Date.now())<1||(s.pair&&PC.hpNow(s.pair,Date.now())<1)?' hurt':''}" id="advHosp">🏥 醫院</button></div>
 ${advHpRow()}
 ${why&&why!=='這一關還沒解鎖'&&!why.includes('受傷')?'<p class="err">'+why+'</p>':''}
 <div class="advban"><canvas id="advBg" width="120" height="40"></canvas><button class="advnav l" id="advL" ${pg<=0?'disabled':''}>◀</button><button class="advnav r" id="advR" ${pg>=last?'disabled':''}>▶</button><span class="advpgn">${pg+1} / ${last+1}</span></div>
@@ -3210,7 +3235,7 @@ ${why&&why!=='這一關還沒解鎖'&&!why.includes('受傷')?'<p class="err">'+
 <div class="advfoot"><div>💪 ${buffText(s)}</div><div><b class="ehint up">▲ 你剋牠（打牠比較痛）</b>　<b class="ehint dn">▼ 牠剋你（要小心）</b>　◀▶ 或左右滑動換地點</div></div>`);
  {const im=new Image();im.onload=()=>{const c=$('advBg');if(!c)return;const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(im,4,34,120,40,0,0,120,40)};im.src=`sprites/arena/${AREA_BG[pg]}.png`}
  document.querySelectorAll('canvas.afoe').forEach(c=>{if(!c.dataset.k)return;try{const S=sheet(c.dataset.k),x=c.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(S.cv,(S.idx.idle0??0)*CELL,0,CELL,CELL,0,0,48,48)}catch(_){}});
- document.querySelectorAll('[data-doc]').forEach(b=>b.onclick=()=>{const r=PC.clinic(s,b.dataset.doc);if(!r.ok){toast(r.msg);sfx('no');return}sfx('level');toast(r.msg,3000);save();renderUI();advDialog(pg)});   // V1.95 看醫生
+ {const h=$('advHosp');if(h)h.onclick=()=>{sfx('tap');hospitalDialog()}}document.querySelectorAll('[data-doc]').forEach(b=>b.onclick=()=>{const r=PC.clinic(s,b.dataset.doc);if(!r.ok){toast(r.msg);sfx('no');return}sfx('level');toast(r.msg,3000);save();renderUI();advDialog(pg)});   // V1.95 看醫生
  $('advL').onclick=()=>{sfx('tap');advDialog(pg-1)};$('advR').onclick=()=>{sfx('tap');advDialog(pg+1)};
  {const g=$('advGrid');let x0=null;g.addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});g.addEventListener('touchend',e=>{if(x0==null)return;const d=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(d)>60){if(d<0&&pg<last)advDialog(pg+1);else if(d>0&&pg>0)advDialog(pg-1)}})}
  document.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{const n=+b.dataset.st;sfx('tap');teamPick(n)})}
@@ -4521,6 +4546,9 @@ let GREET_AT=0;function bondGreet(){if(!s||!s.hatched||s.sleeping||B||mode||s.ru
  const b=PC.bondTier(s.bond),O=ownerName();say(b>=5?`${O}！我一直在等你～💞`:b>=3?`${O}，你來了！好想你～`:`${O}～你來啦！`,{log:false})}
 setTimeout(bondGreet,1800);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(bondGreet,1200)});
 const TOURS=[
+ {id:'v200',t:'選單分三頁',new:['📋 一般／🐾 幻獸／⚙️ 系統 三個分頁','🔊 音效、音樂、減少動畫改成開關','🏥 醫院搬到「冒險」裡，受傷時會亮'],steps:[
+  {open:()=>closeModal(),wait:300,sel:'#bMenu',t:'⚙️ 新的選單',d:'選單分成「一般、幻獸、系統」三頁。音效、音樂改成開關；迎接新的蛋在「幻獸」頁。',opt:1},
+  {open:()=>closeModal(),wait:300,sel:'#bAdv',t:'🏥 醫院',d:'醫院搬到「冒險」裡了，受傷時那顆按鈕會亮。',opt:1}]},
  {id:'v199',t:'版面自己調',new:['📐 選單 → 版面設定：遊戲畫面、按鈕、字的大小都能拉','🧱 區塊上下順序、要不要顯示自己決定','🔘 功能按鈕一排幾個、只要圖示、順序和藏起來'],steps:[
   {open:()=>closeModal(),wait:300,sel:'#bMenu',t:'📐 版面設定',d:'點「選單」→「版面設定」，邊調邊看。不喜歡就按「還原預設」。',opt:1}]},
  {id:'v198',t:'手機一頁塞滿，不用上下滑',new:['📱 畫面會依手機大小自動調整，一頁就看得到全部','🐾 寵物資料收成一行，點一下從下面滑出來','👇 往下滑或點外面就收起來'],steps:[
