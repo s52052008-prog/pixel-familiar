@@ -549,6 +549,12 @@ body.fit #foodBar{top:auto!important;bottom:0!important;min-height:100%;align-it
 .slrow canvas.picon{width:28px;height:28px;flex:0 0 auto}.slrow .sln{flex:1;min-width:0;line-height:1.25}
 .slrow .btn{margin:0!important;flex:0 0 auto!important;width:auto!important;min-width:48px;padding:4px 8px!important;display:flex;flex-direction:column;align-items:center;line-height:1.1}
 .slrow .btn small{font-size:11px;opacity:.9}.mkdn{color:#ff9a6a;font-style:normal;font-weight:800}
+/* V2.2 小窩名單：按鈕排成一列放下面，不再擠成一直條 */
+.eggrow.den{flex-wrap:wrap;row-gap:6px}.eggrow.den>canvas{flex:0 0 auto}.eggrow.den>div:not(.dbtns){flex:1 1 0!important;min-width:0}
+.eggrow.den .dbtns{flex:1 0 100%;display:flex;gap:5px}#sheet .eggrow.den .dbtns .btn{flex:1 1 0!important;min-width:0!important;white-space:nowrap;flex-wrap:nowrap!important;font-size:13px!important}#sheet .eggrow.den .dbtns .btn[data-rel]{flex:0 0 42px!important}#sheet .eggrow.den .dbtns .btn img{max-width:16px}.eggrow.den .dbtns .btn[data-rel]{grid-column:auto}#sheet .eggrow.den .dbtns .btn{padding:4px 2px!important;flex-direction:row!important;gap:2px!important;line-height:1.15}
+.eggrow.den .dbtns .btn small{font-size:11px;margin-left:2px}.eggrow.den .dbtns .btn{flex:1 1 0;min-width:0!important;width:auto!important;margin:0!important;min-height:40px;padding:4px 6px!important;font-size:13.5px;white-space:nowrap}
+
+body.lyMsg #msgSlot{height:var(--mh)!important;min-height:0!important}body.lyMsg #msgSlot #msgTxt{-webkit-line-clamp:4}
 #sheetShade{position:fixed;inset:0;background:rgba(40,20,5,.22);z-index:58}
 body.psheet #infoSlot{position:fixed;left:0;right:0;bottom:0;z-index:59;max-height:78vh;overflow-y:auto;padding:14px 12px calc(env(safe-area-inset-bottom) + 14px)!important;border-radius:16px 16px 0 0;box-shadow:0 -6px 0 #0006;animation:sheetUp .22s ease-out;cursor:default}
 body.psheet #infoSlot #stageText,body.psheet #infoSlot #traitText,body.psheet #infoSlot #bondRow,body.psheet #infoSlot #growText,body.psheet #infoSlot .nleaf{display:flex!important}body.psheet #infoSlot #growText{display:block!important}body.psheet #infoSlot #pairBar:not(.hidden){display:flex!important}body.psheet #infoSlot .panel{display:block!important;margin-top:8px}
@@ -2867,15 +2873,15 @@ function menuDialog(){
  $('mUpdate').onclick=()=>{toast('正在下載最新版本，請稍等幾秒…',8000);swRefresh()};
  $('mReset').onclick=()=>{if(modeBusy()){toast('先完成現在的互動吧');return}if(s.hatched&&!PC.freeEls(s).length){toast('🥚 七種屬性都養齊了（每種屬性只能養一隻），不能再迎接新的蛋',4000);sfx('no');return}const ep=PC.eggPrice(s);if(s.coins<ep){toast(`❌ 新的蛋要 ${ep} 金幣（你有 ${s.coins}）`,3000);sfx('no');return}confirmBox('🥚 迎接新的蛋？',`<b>新的蛋要 🪙 ${ep}</b>（第 1 顆 300、第 2 顆 700、之後每顆 1000）。<br>${!s.hatched?'目前的蛋會被換掉':PC.petCount(s)<PC.denCap(s)?'小窩還有空位：「'+esc(s.name)+'」會搬進小窩休息，隨時可以換回來':'小窩已經滿了：「'+esc(s.name)+'」會告別（永遠留在「📖 圖鑑」裡）。升級小窩就能讓更多夥伴住下來'}。金幣、食物、步數、冒險進度、日記都會保留。<br><br>建議先到「存檔」匯出存檔碼備份。`,`花 ${ep} 迎接新蛋`,()=>{const r=PC.buyEgg(s);if(!r.ok){toast('❌ '+r.msg);return}cancelMode();newPet(null);setTimeout(()=>quizIntro(false),900)})}}
 function denDialog(){const D=CONFIG.den,L=s.den.level,cur=D[L-1],next=D[L],cap=PC.denCap(s);
- const rows=s.roster.map((p,i)=>`<div class="eggrow"><canvas data-r="${i}" width="48" height="48"></canvas><div style="flex:1"><b>${esc(p.name)}${sexMark(p)}</b><div class="small">${STAGE_NAME[p.stage]}・XP ${p.xp}・在小窩休息中</div></div><div style="display:flex;flex-direction:column;gap:4px;flex:0 0 auto">${s.pair?'':`<button class="btn pri" data-out="${i}" style="min-width:84px">一起出來玩</button>`}<button class="btn" data-sw="${i}" style="min-width:84px">換牠出來</button><button class="btn" data-fo="${i}" style="min-width:84px">🏡 寄養${p.fosterPaid?'':`（${CONFIG.foster.price}）`}</button><button class="btn" data-rel="r:${i}" style="min-width:84px;border-color:#7a9a5a">🍃 放生</button></div></div>`).join('');
- const prow=s.pair?`<div class="eggrow"><canvas id="dPair" width="48" height="48"></canvas><div style="flex:1"><b>🐾 ${esc(s.pair.name)}${sexMark(s.pair)}</b><div class="small">${STAGE_NAME[s.pair.stage]}・XP ${s.pair.xp}・正在外面陪你（狀態變化速度減半）</div></div><button class="btn" id="dIn2" style="min-width:84px;flex:0 0 auto">回小窩休息</button></div>`:'';
+ const rows=s.roster.map((p,i)=>`<div class="eggrow den"><canvas data-r="${i}" width="48" height="48"></canvas><div style="flex:1"><b>${esc(p.name)}${sexMark(p)}</b><div class="small">${STAGE_NAME[p.stage]}・XP ${p.xp}・在小窩休息中</div></div><div class="dbtns">${s.pair?'':`<button class="btn pri" data-out="${i}">🐾 一起玩</button>`}<button class="btn" data-sw="${i}">🔁 換牠</button><button class="btn" data-fo="${i}">🏡 寄養${p.fosterPaid?'':`<small>🪙${CONFIG.foster.price}</small>`}</button><button class="btn" data-rel="r:${i}" style="border-color:#7a9a5a" aria-label="放生" title="放生">🍃</button></div></div>`).join('');
+ const prow=s.pair?`<div class="eggrow den"><canvas id="dPair" width="48" height="48"></canvas><div style="flex:1"><b>🐾 ${esc(s.pair.name)}${sexMark(s.pair)}</b><div class="small">${STAGE_NAME[s.pair.stage]}・XP ${s.pair.xp}・正在外面陪你（狀態變化速度減半）</div></div><button class="btn" id="dIn2">回小窩休息</button></div>`:'';
  openModal(`🪺 ${cur.name}`,`<p>小窩等級 <b>${L}</b> / ${D.length}　可以住 <b>${cap}</b> 隻（現在 ${PC.petCount(s)} 隻）</p>
 <p class="small">「迎接新的蛋」時，如果小窩還有空位，現在的夥伴會搬進小窩休息，不用告別。休息中的夥伴數值不會下降。</p>
 <p class="small">🐾 <b>一起出來玩</b>：最多兩隻同時在外面。第二隻的狀態變化速度只有一半；點畫面上的牠就能換照顧，冒險時也會一起上場。</p>
 ${prow}${rows||(s.pair?'':'<p class="small">小窩裡還沒有其他夥伴。</p>')}
 <p style="margin-top:12px"><b>🏡 神秘老爺爺的家</b>（寄養 ${(s.foster||[]).length} 隻）</p>
 <p class="small">暫時不想養的幻獸可以寄養在這裡：不佔小窩的位置、數值不會變。每隻第一次寄養付 ${CONFIG.foster.price} 金幣，之後隨時接回、再寄都免費。</p>
-${(s.foster||[]).map((p,j)=>`<div class="eggrow"><canvas data-fr="${j}" width="48" height="48"></canvas><div style="flex:1"><b>${esc(p.name)}${sexMark(p)}</b><div class="small">${STAGE_NAME[p.stage]}・Lv.${PC.level(p.xp)}・在老爺爺家</div></div><div style="display:flex;flex-direction:column;gap:4px;flex:0 0 auto"><button class="btn pri" data-fsw="${j}" style="min-width:84px">換牠出來陪你</button><button class="btn" data-fb="${j}" style="min-width:84px">接回小窩</button><button class="btn" data-rel="f:${j}" style="min-width:84px;border-color:#7a9a5a">🍃 放生</button></div></div>`).join('')||'<p class="small">老爺爺家現在沒有寄養的幻獸。</p>'}
+${(s.foster||[]).map((p,j)=>`<div class="eggrow den"><canvas data-fr="${j}" width="48" height="48"></canvas><div style="flex:1"><b>${esc(p.name)}${sexMark(p)}</b><div class="small">${STAGE_NAME[p.stage]}・Lv.${PC.level(p.xp)}・在老爺爺家</div></div><div class="dbtns"><button class="btn pri" data-fsw="${j}">換牠出來陪你</button><button class="btn" data-fb="${j}">接回小窩</button><button class="btn" data-rel="f:${j}" style="border-color:#7a9a5a" aria-label="放生" title="放生">🍃</button></div></div>`).join('')||'<p class="small">老爺爺家現在沒有寄養的幻獸。</p>'}
 <div class="row"><button class="btn pri" id="dIn">🏠 進入小窩</button><button class="btn" id="dArr">🪑 佈置房間</button><button class="btn" id="dYard">🌳 佈置院子</button>${next?`<button class="btn" id="dUp">⬆️ 升級成「${next.name}」（${next.cost} 金幣）</button>`:''}</div>
 <div class="err" id="dErr"></div>`);
  document.querySelectorAll('[data-r]').forEach(c=>{const p=s.roster[+c.dataset.r];thumb(c,petKey(gidOf(p),formCode(p.stage,p.route)),'sleep0')});
@@ -4663,7 +4669,7 @@ const JW=(()=>{if(!window.Intl||!Intl.Segmenter)return null;const seg=new Intl.S
 /* V1.99 版面設定：每個人可以自己調；LY_DEF 是大家的預設（冠宏調好後貼上來） */
 const LY_DEF={};
 const LY_BLK=[['header','標題、金幣','#app>header',1],['msg','訊息框','#msgSlot',1],['stage','遊戲畫面','#stagearea',0],['info','寵物資料','#infoSlot',1],['stats','飽食等四條','#stats',1],['acts','照顧按鈕','#app>.actions',0],['tools','功能按鈕','#app>nav.toolbar',0]];
-const LY_BASE={scene:100,btn:0,fs:100,gap:5,cols:5,actIcon:false,toolIcon:false,order:LY_BLK.map(b=>b[0]),hide:[],acts:null,tools:null,toolHide:[]};
+const LY_BASE={scene:100,btn:0,msg:0,fs:100,gap:5,cols:5,actIcon:false,toolIcon:false,order:LY_BLK.map(b=>b[0]),hide:[],acts:null,tools:null,toolHide:[]};
 function lyGet(){let u=null;try{u=JSON.parse(localStorage.getItem('pf-layout')||'null')}catch(e){}return Object.assign({},LY_BASE,LY_DEF,u||{})}
 let LY=null;
 function lyKey(b){return b.dataset.act||b.id}
@@ -4675,7 +4681,7 @@ function lyApply(){LY=lyGet();const L=LY,B=document.body,app=$('app');if(!app)re
  for(const q in side){const e=document.querySelector(q);if(e)e.style.order=side[q]}
  B.style.setProperty('--lgap',L.gap+'px');B.style.setProperty('--fs',L.fs/100);B.style.setProperty('--tc',L.cols);B.classList.toggle('lyTc',L.cols!==5);
  B.classList.toggle('lyActIcon',!!L.actIcon);B.classList.toggle('lyToolIcon',!!L.toolIcon);
- B.classList.toggle('lyBtn',L.btn>0);if(L.btn>0)B.style.setProperty('--bh',L.btn+'px');
+ B.classList.toggle('lyBtn',L.btn>0);B.classList.toggle('lyMsg',L.msg>=28);if(L.msg>=28)B.style.setProperty('--mh',L.msg+'px');if(L.btn>0)B.style.setProperty('--bh',L.btn+'px');
  const ac=document.querySelector('#app>.actions'),tb=document.querySelector('#app>nav.toolbar');
  if(ac&&L.acts){L.acts.forEach(k=>{const b=[...ac.children].find(x=>lyKey(x)===k);if(b)ac.appendChild(b)})}
  if(tb){if(L.tools)L.tools.forEach(k=>{const b=$(k);if(b&&b.parentNode===tb)tb.appendChild(b)});[...tb.children].forEach(b=>b.classList.toggle('lyhide',b.id!=='bMenu'&&L.toolHide.includes(b.id)))}
@@ -4686,11 +4692,11 @@ function lyEdit(){const old=$('lyPanel');if(old)old.remove();const P=document.cr
  if(!L.acts)L.acts=[...ac.children].map(lyKey);if(!L.tools)L.tools=[...tb.children].map(b=>b.id);
  const nm=k=>{const b=$(k)||ac.querySelector('[data-act="'+k+'"]');return b?b.textContent.replace(/\s+/g,'').trim():k};
  const slider=(k,lab,min,max,st,fmt)=>`<div class="lyr"><label>${lab}</label><input type="range" data-k="${k}" min="${min}" max="${max}" step="${st}" value="${L[k]}"><output id="lyo_${k}">${fmt(L[k])}</output></div>`;
- const F={scene:v=>v+'%',btn:v=>v>0?v+'px':'自動',fs:v=>v+'%',gap:v=>v+'px'};
+ const F={scene:v=>v+'%',btn:v=>v>0?v+'px':'自動',msg:v=>v>=28?v+'px':'自動',fs:v=>v+'%',gap:v=>v+'px'};
  const list=(arr,name,canHide,hidden,lock)=>arr.map((k,i)=>`<div class="lyl${hidden.includes(k)?' off':''}">${canHide(k)?`<input type="checkbox" data-h="${name}" data-v="${k}" ${hidden.includes(k)?'':'checked'}>`:'<span style="flex:0 0 22px;text-align:center">🔒</span>'}<span>${lock(k)}</span><button data-m="${name}" data-v="${k}" data-d="-1" ${i===0?'disabled':''}>▲</button><button data-m="${name}" data-v="${k}" data-d="1" ${i===arr.length-1?'disabled':''}>▼</button></div>`).join('');
  const draw=()=>{const mini=P.classList.contains('mini'),ob=P.querySelector('.lyb'),st=ob?ob.scrollTop:0;P.innerHTML=`<div class="lyh"><b>📐 版面</b><button id="lyUndo" ${hist.length?'':'disabled'}>↶ 上一步</button><button id="lyCancel">取消</button><button id="lyMini">${mini?'展開':'收起'}</button><button class="pri" id="lyDone">完成</button></div><div class="lyb">
 <p style="margin:2px 0 6px;font-size:13px">上面是整個畫面縮小的樣子，邊調邊看。設定只存在這支手機；按「複製版面碼」貼給 Claude，就能變成大家的預設。</p>
-<h4>📏 大小</h4>${slider('scene','遊戲畫面',60,100,2,F.scene)}${slider('btn','按鈕高度',0,100,2,F.btn)}${slider('fs','字的大小',85,130,5,F.fs)}${slider('gap','區塊間距',0,14,1,F.gap)}
+<h4>📏 大小</h4>${slider('scene','遊戲畫面',60,100,2,F.scene)}${slider('btn','按鈕高度',0,100,2,F.btn)}${slider('msg','訊息框高',0,110,2,F.msg)}${slider('fs','字的大小',85,130,5,F.fs)}${slider('gap','區塊間距',0,14,1,F.gap)}
 <h4>🧱 上下順序、要不要顯示</h4>${list(L.order,'order',k=>LY_BLK.find(b=>b[0]===k)[3],L.hide,k=>LY_BLK.find(b=>b[0]===k)[1])}
 <h4>🔘 功能按鈕</h4><div class="lyr"><label>一排幾個</label><div class="seg">${[3,4,5,6].map(n=>`<button data-cols="${n}" class="${L.cols===n?'on':''}">${n}</button>`).join('')}</div></div>
 <div class="lyr"><label>只要圖示</label><div class="seg"><button data-ic="actIcon" class="${L.actIcon?'on':''}">照顧按鈕</button><button data-ic="toolIcon" class="${L.toolIcon?'on':''}">功能按鈕</button></div></div>
