@@ -230,6 +230,28 @@ const CONFIG = {
     cake:  { name: '蛋糕', icon: 'cake',  hunger: 10, mood: 20, energy: 10, xp: 5, price: 25, left: null,   fav: ['flame', 'tide', 'forest', 'earth', 'bird', 'elec', 'metal'] }
   },
   sellFruit: { food: 15, berry: 15, cranberry: 15, blueberry: 20, strawberry: 30 },
+  /* V2.4 扭蛋機、幸運草、好玩道具 */
+  toys: {
+    clover:    { name: '幸運草', desc: '今天冒險金幣 +20%、收成時有 20% 機會多 1 顆' , luck: .2 },
+    clover4:   { name: '四葉幸運草', desc: '今天冒險金幣 +50%、收成時有 50% 機會多 1 顆', luck: .5 },
+    bubbler:   { name: '泡泡機', desc: '院子吐泡泡 10 分鐘，牠會跳起來追著戳；心情 +10', mood: 10, min: 10 },
+    dye:       { name: '彩色染劑', desc: '牠今天換一種顏色（粉紅、薄荷、金色、彩虹，隨機）', hours: 24 },
+    mushS:     { name: '縮小蘑菇', desc: '牠今天變迷你', hours: 24, k: .72 },
+    mushB:     { name: '放大蘑菇', desc: '牠今天變超大隻', hours: 24, k: 1.3 },
+    firework:  { name: '煙火', desc: '天空炸開煙火，牠抬頭看（晚上最漂亮）；心情 +15', mood: 15 },
+    umbrella:  { name: '小雨傘', desc: '戴上後下雨天牠會撐傘，不會淋濕變髒（不會用掉，可以收起來）' },
+    notecandy: { name: '音符糖', desc: '吃了會唱一小段歌，頭上飄音符；心情 +10、親密度 +3', mood: 10, bond: 3 },
+    bottle:    { name: '漂流瓶', desc: '寫一句話丟出去，會漂到一位好友那裡' },
+    hourglass: { name: '時光沙漏', desc: '田裡一塊作物馬上成熟' },
+  },
+  gacha: { price: 300, maxDay: 10, free: 1, coinFor: 10, dupCoins: 1,
+    tierW: [.72, .24, .04],   // 白、藍、金
+    pool: [   // [tier, 獎品, 數量]
+      [0, 'clover', 1], [0, 'bubbler', 1], [0, 'notecandy', 2], [0, 'firework', 1], [0, 'seeds2', 3], [0, 'coins', 150], [0, 'potion', 2], [0, 'food', 5],
+      [1, 'clover4', 1], [1, 'dye', 1], [1, 'mushS', 1], [1, 'mushB', 1], [1, 'umbrella', 1], [1, 'bottle', 1], [1, 'hourglass', 2], [1, 'seeds3', 1], [1, 'coins', 600],
+      [2, 'gold', 1]   // 金：還沒有的家具或裝飾（都有了就換 3 枚扭蛋幣）
+    ] },
+  clovers: { min: 1, max: 3, four: .08 },
   market: { steps: [[20, 1], [50, .5], [Infinity, .25]], otherRate: .5 },   // V2.1 市場行情：同一種一天賣超過 20 個打五折、50 個打兩五折；不是自己種的收商店價一半
   freshBonus: { energy: 5 },               // 自己種的水果品質好：吃了體力再 +5
   acc: {   // V1.88 寵物裝飾：friends＝加幾位好友送、price＝商店價錢
@@ -500,6 +522,15 @@ function sanitize(o, now = Date.now()) {
   { const F = o.fish && typeof o.fish === 'object' ? o.fish : {}, cnt = m => { const q = {}; if (m && typeof m === 'object') for (const k in m) if ((FISH[k] || JUNK[k]) && Number.isFinite(+m[k]) && +m[k] > 0) q[k] = int(m[k], 0, 0, 9999); return q; };   // V1.83 釣魚
     r.pondBorn = Array.isArray(o.pondBorn) ? o.pondBorn.filter(k => FISH[k]).slice(-6) : [];
     r.fish = { rods: Array.isArray(F.rods) ? F.rods.filter(k => RODS.some(x => x.id === k)) : undefined, rod: RODS.some(x => x.id === F.rod) ? F.rod : 'bamboo', bait: int(F.bait, 0, 0, 9999), bait2: int(F.bait2, 0, 0, 9999), raw: cnt(F.raw), cooked: cnt(F.cooked), dex: cnt(F.dex), junk: cnt(F.junk), zap: Array.isArray(F.zap) && typeof F.zap[0] === 'string' ? [F.zap[0], int(F.zap[1], 0, 0, 99)] : ['', 0] }; }
+  { const T = o.toys && typeof o.toys === 'object' ? o.toys : {}; r.toys = {}; for (const k of Object.keys(CONFIG.toys)) { const v = int(T[k], 0, 0, 999); if (v) r.toys[k] = v; } }
+  { const G = o.gacha && typeof o.gacha === 'object' ? o.gacha : {}; r.gacha = { day: typeof G.day === 'string' ? G.day.slice(0, 10) : '', n: int(G.n, 0, 0, 99), coins: int(G.coins, 0, 0, 9999), total: int(G.total, 0, 0, 999999) }; }
+  { const X = o.fx && typeof o.fx === 'object' ? o.fx : {}, num = (v, a, b) => typeof v === 'number' && isFinite(v) ? Math.min(b, Math.max(a, v)) : 0; r.fx = {};
+    if (X.luck) r.fx.luck = { day: String(X.luck.day || '').slice(0, 10), x: num(X.luck.x, 0, 1) };
+    if (X.dye) r.fx.dye = { until: num(X.dye.until, 0, 9e15), c: int(X.dye.c, 0, 0, 3) };
+    if (X.size) r.fx.size = { until: num(X.size.until, 0, 9e15), k: num(X.size.k, .5, 1.5) || 1 };
+    for (const k of ['bubble', 'fire', 'sing']) if (X[k]) r.fx[k] = num(X[k], 0, 9e15);
+    if (X.umbrella) r.fx.umbrella = true; }
+  { const C = o.clovers && typeof o.clovers === 'object' ? o.clovers : {}; r.clovers = { day: typeof C.day === 'string' ? C.day.slice(0, 10) : '', list: Array.isArray(C.list) ? C.list.slice(0, 5).filter(q => Array.isArray(q)).map(q => [int(q[0], 60, 8, 120), int(q[1], 90, 60, 108), q[2] ? 1 : 0]) : [] }; }
   { const M = o.market && typeof o.market === 'object' ? o.market : {}; r.market = { day: typeof M.day === 'string' ? M.day.slice(0, 10) : '', sold: {} }; if (M.sold && typeof M.sold === 'object') for (const k of Object.keys(CONFIG.foods)) { const v = int(M.sold[k], 0, 0, 99999); if (v) r.market.sold[k] = v; } }
   { const P = o.pond && typeof o.pond === 'object' ? o.pond : {}, cap = int(P.cap, CONFIG.pond.cap, CONFIG.pond.cap, CONFIG.pond.max); r.pond = { cap, fish: (Array.isArray(P.fish) ? P.fish : []).filter(f => f && FISH[f.k]).slice(0, cap).map(f => ({ k: f.k, at: num(f.at, now, 0, now), b: f.b ? 1 : 0 })), last: {} }; if (P.last && typeof P.last === 'object') for (const k in P.last) if (FISH[k]) r.pond.last[k] = num(P.last[k], 0, 0, now); }   // V1.95 魚池
   { const L = o.loot && typeof o.loot === 'object' ? o.loot : {}; r.loot = { fossils: {} }; for (const k in GOODS) r.loot[k] = int(L[k], 0, 0, 9999); if (L.fossils && typeof L.fossils === 'object') for (const k in FOSSILS) if (L.fossils[k]) r.loot.fossils[k] = 1; }
@@ -575,7 +606,8 @@ function weatherAt(t = Date.now()) {
   let acc = 0; for (const [k, p] of W.odds) { acc += p; if (r < acc) return k; } return 'clear';
 }
 function weatherFx(st, now) { if (!CONFIG.weatherOn) return null; const w = weatherAt(now), F = CONFIG.weather.fx[w]; let o = F ? F[st.view === 'room' ? 'in' : 'out'] || null : null;
-  if (o && (w === 'storm' || w === 'rain') && hasSkill(st, 'flame')) { o = Object.assign({}, o); delete o.clean; delete o.energy; if (!Object.keys(o).length) o = null; }   // V1.83 火系升營火：抵消雨天、暴風雨扣的清潔和體力
+  if (o && (w === 'storm' || w === 'rain') && hasSkill(st, 'flame')) { o = Object.assign({}, o); delete o.clean; delete o.energy; if (!Object.keys(o).length) o = null; }
+  else if (o && w === 'rain' && st.fx && st.fx.umbrella) { o = Object.assign({}, o); delete o.clean; delete o.mood; if (!Object.keys(o).length) o = null; }   // V2.4 小雨傘：雨天不會淋濕   // V1.83 火系升營火：抵消雨天、暴風雨扣的清潔和體力
   return o; }
 function pickCrave(st, now = Date.now(), rnd = Math.random) {
   const C = CONFIG.crave, cur = st.crave && st.crave.kind, all = C.fruits.filter(k => k !== cur && (!((CONFIG.foods[k] || {}).farm || (CONFIG.foods[k] || {}).power) || (st.inv[k] || 0) > 0)),   // 家園水果、能力水果有拿到才會想吃
@@ -1116,7 +1148,7 @@ function finishAdventure(st, n, result, full, now = Date.now(), r = Math.random)
     const q = eqStats(st.acc, st.accLv, new Date(now).getMonth());   // V1.88 裝備：學士帽經驗、聖誕帽禮物、金項鍊金幣
     if (full) { const T = trait(st); out.xp = addXP(st, Math.round(xp * (1 + (q.xp || 0)))); if (q.xp) out.eqXp = 1;
       { if (q.gift && r() < q.gift) out.gift = eqGift(st, r); out.eqCoin = q.coin || 0; }
-      out.coins = Math.round((A.coinsMin + Math.floor(r() * (A.coinsMax - A.coinsMin + 1))) * CONFIG.battleLen.reward); if (T.coinX && r() < T.coinChance) { out.coins = Math.round(out.coins * T.coinX); out.coinBonus = true; } if (out.eqCoin) { out.eqCoinN = Math.max(1, Math.round(out.coins * out.eqCoin)); out.coins += out.eqCoinN; } st.coins += out.coins;
+      out.coins = Math.round((A.coinsMin + Math.floor(r() * (A.coinsMax - A.coinsMin + 1))) * CONFIG.battleLen.reward); if (T.coinX && r() < T.coinChance) { out.coins = Math.round(out.coins * T.coinX); out.coinBonus = true; } if (out.eqCoin) { out.eqCoinN = Math.max(1, Math.round(out.coins * out.eqCoin)); out.coins += out.eqCoinN; } { const L = luckOf(st, now); if (L) { out.luckN = Math.max(1, Math.round(out.coins * L)); out.coins += out.luckN; } } st.coins += out.coins;
       if (T.seedChance && r() < T.seedChance) { st.inv.seeds++; out.bonusSeed = 1; } if (T.berryChance && r() < T.berryChance) { const b = 1 + Math.floor(r() * 2); st.inv.berry = (st.inv.berry || 0) + b; out.berry = b; } st.inv.seeds += A.seeds; out.seeds = A.seeds; st.path.flame += A.flame + CONFIG.battleWin.flame;
       { const fb = foeFor(n); if (fb.boss) { const bc = fb.big ? CONFIG.bossCoins.big : CONFIG.bossCoins.mini; st.coins += bc; out.coins += bc; out.bossCoins = bc; } }
       { const fb = foeFor(n), AC = CONFIG.acc, own = st.accOwned || (st.accOwned = []);   // V1.88 打王掉裝飾
@@ -1355,11 +1387,12 @@ function harvest(st, i, now = Date.now(), r = Math.random) {
   const PW = Object.keys(CONFIG.foods).filter(x => CONFIG.foods[x].power), M = CONFIG.mysterySeed;
   let bonus = null, bn = 0; if (magic) {} else if (myst ? r() < M.powerChance : good && r() < G.powerChance) { bonus = PW[Math.floor(r() * PW.length) % PW.length]; bn = myst ? M.powerMin + Math.floor(r() * (M.powerMax - M.powerMin + 1)) : 1; st.inv[bonus] = (st.inv[bonus] || 0) + bn; }
   const fx2 = fertOn(st, now); if (fx2) n *= 2;   // V1.95 肥料：收成加倍
+  let lucky = 0; { const L = luckOf(st, now); if (L && r() < L) { n++; lucky = 1; } }   // V2.4 幸運草
   st.inv[k] = (st.inv[k] || 0) + n; if (FRESH_KEYS.includes(k)) st.inv.fresh[k] = (st.inv.fresh[k] || 0) + n; st.harvests++;   // V1.77 過熟的也還是自己種的：會發光、能賣、體力 +5
   let xp = 0; if (st.hatched) { xp = addXP(st, F.xp); st.path.forest += F.forest; }
   track(st, 'harvest', now);
   if (st.harvests === CONFIG.harvestsForOldTree) journal(st, now, `收成第 ${st.harvests} 次了！`);
-  return { ok: true, kind: k, n, fert: fx2, over: q.over, xp, good, myst, magic, bonus, bonusN: bn, forest: st.hatched ? F.forest : 0, msg: (magic ? `✨神奇種子長出了能力水果！${name} +${n}` : q.over ? `${name}有點過熟了，趕快收！收成 ${n} 顆` : `收成！✨${name} +${n}`) + (bonus ? `、⚡能力水果 ${CONFIG.foods[bonus].name} +${bn}！` : '') + (xp ? `、經驗 +${xp}、🌿 森 +${F.forest}` : '') };
+  return { ok: true, kind: k, n, lucky, fert: fx2, over: q.over, xp, good, myst, magic, bonus, bonusN: bn, forest: st.hatched ? F.forest : 0, msg: (magic ? `✨神奇種子長出了能力水果！${name} +${n}` : q.over ? `${name}有點過熟了，趕快收！收成 ${n} 顆` : `收成！✨${name} +${n}`) + (bonus ? `、⚡能力水果 ${CONFIG.foods[bonus].name} +${bn}！` : '') + (xp ? `、經驗 +${xp}、🌿 森 +${F.forest}` : '') };
 }
 function water(st, i, now = Date.now(), free = false) {   // V1.90 澆水：剛種下澆一次開始長，長到一半口渴再澆一次
   const q = plotState(st, i, now); if (!q || q.empty) return { ok: false, msg: '這塊田是空的' };
@@ -1465,6 +1498,50 @@ const eggPrice = st => CONFIG.eggPrice[Math.min(CONFIG.eggPrice.length - 1, st.e
 function buyEgg(st) { if (!freeEls(st).length) return { ok: false, msg: FULL_ELS }; const p = eggPrice(st); if (st.coins < p) return { ok: false, msg: `金幣不足（新的蛋要 ${p} 金幣）` }; st.coins -= p; st.eggBuys = (st.eggBuys || 0) + 1; return { ok: true, price: p }; }
 function fixFresh(st) { const f = st.inv.fresh || (st.inv.fresh = {}); for (const k of FRESH_KEYS) f[k] = Math.min(f[k] || 0, st.inv[k] || 0); }
 /* 賣自己種的水果（一顆 15 元）。商店買來的不能賣，避免買低賣高 */
+/* ---------- V2.4 扭蛋機、幸運草、好玩道具 ---------- */
+function toysOf(st) { return st.toys || (st.toys = {}); }
+function fxOf(st) { return st.fx || (st.fx = {}); }
+function luckOf(st, now = Date.now()) { const L = (st.fx || {}).luck; return L && L.day === dayKey(now) ? L.x : 0; }
+function gachaOf(st, now = Date.now()) { const d = dayKey(now); if (!st.gacha) st.gacha = { day: d, n: 0, coins: 0, total: 0 }; if (st.gacha.day !== d) { st.gacha.day = d; st.gacha.n = 0; } return st.gacha; }
+function gachaCost(st, now = Date.now()) { const G = gachaOf(st, now), C = CONFIG.gacha; if (G.n >= C.free + C.maxDay) return -1; return G.n < C.free ? 0 : C.price; }
+function goldPool(st) { const D = CONFIG.decor, A = CONFIG.acc || {}, own = st.decor.owned, ao = st.accOwned || [];
+  return [...Object.keys(D).filter(id => !own.includes(id) && D[id].slot !== 'xmas' && D[id].slot !== 'xtree' && D[id].slot !== 'paper' && !D[id].hidden).map(id => ['decor', id]), ...Object.keys(A).filter(id => !ao.includes(id) && !A[id].friends && !A[id].boss).map(id => ['acc', id])]; }
+function giveToy(st, k, n) { if (CONFIG.toys[k]) { const T = toysOf(st); T[k] = (T[k] || 0) + n; } else if (k === 'coins') st.coins += n; else st.inv[k] = (st.inv[k] || 0) + n; }
+function prizeName(k) { return k === 'coins' ? '金幣' : CONFIG.toys[k] ? CONFIG.toys[k].name : CONFIG.foods[k] ? CONFIG.foods[k].name : { seeds2: '優良種子', seeds3: '稀有種子', potion: '回復藥水' }[k] || k; }
+function gachaRoll(st, now = Date.now(), r = Math.random) {
+  const cost = gachaCost(st, now), C = CONFIG.gacha; if (cost < 0) return { ok: false, msg: `今天轉 ${C.free + C.maxDay} 次了，明天再來～` };
+  if (st.coins < cost) return { ok: false, msg: `金幣不夠，轉一次要 ${cost}` };
+  st.coins -= cost; const G = gachaOf(st, now); G.n++; G.total++;
+  let x = r(), tier = 0; for (let i = 0; i < C.tierW.length; i++) { if (x < C.tierW[i]) { tier = i; break; } x -= C.tierW[i]; tier = i; }
+  const L = C.pool.filter(p => p[0] === tier), [, k, n] = L[Math.floor(r() * L.length) % L.length];
+  if (k === 'gold') { const P = goldPool(st); if (!P.length) { G.coins += 3; return { ok: true, tier, cost, k: 'gcoin', n: 3, msg: '金蛋！收藏都齊了，換成 3 枚扭蛋幣' }; }
+    const [kind, id] = P[Math.floor(r() * P.length) % P.length]; if (kind === 'decor') st.decor.owned.push(id); else (st.accOwned || (st.accOwned = [])).push(id);
+    return { ok: true, tier, cost, k: kind, id, n: 1, msg: `金蛋！得到${kind === 'decor' ? '家具' : '裝飾'}「${kind === 'decor' ? CONFIG.decor[id].name : CONFIG.acc[id].name || id}」` }; }
+  giveToy(st, k, n); if (tier >= 1 || Math.floor(r() * 3) === 0) G.coins += C.dupCoins;
+  return { ok: true, tier, cost, k, n, msg: `${['白', '藍', '金'][tier]}蛋：${prizeName(k)} ×${n}` };
+}
+function gachaExchange(st, kind, id) { const G = gachaOf(st), C = CONFIG.gacha; if (G.coins < C.coinFor) return { ok: false, msg: `扭蛋幣要 ${C.coinFor} 枚` };
+  if (!goldPool(st).some(([a, b]) => a === kind && b === id)) return { ok: false, msg: '這個不能換或已經有了' };
+  G.coins -= C.coinFor; if (kind === 'decor') st.decor.owned.push(id); else (st.accOwned || (st.accOwned = [])).push(id); return { ok: true, msg: `換到「${kind === 'decor' ? CONFIG.decor[id].name : CONFIG.acc[id].name || id}」了！` }; }
+function cloversOf(st, now = Date.now(), r = Math.random) { const d = dayKey(now), C = CONFIG.clovers; if (!st.clovers || st.clovers.day !== d) { const n = C.min + Math.floor(r() * (C.max - C.min + 1)), list = [];
+    for (let i = 0; i < n; i++) list.push([10 + Math.floor(r() * 108), 92 + Math.floor(r() * 14), r() < C.four ? 1 : 0]); st.clovers = { day: d, list }; } return st.clovers; }
+function pickClover(st, i, now = Date.now()) { const C = cloversOf(st, now), q = C.list[i]; if (!q) return { ok: false }; C.list.splice(i, 1); const k = q[2] ? 'clover4' : 'clover'; giveToy(st, k, 1); return { ok: true, k, msg: `🍀 撿到${CONFIG.toys[k].name}！到背包「🎉 好玩道具」用` }; }
+function useToy(st, k, now = Date.now(), r = Math.random, arg) {
+  const T = toysOf(st), X = fxOf(st), C = CONFIG.toys[k]; if (!C) return { ok: false, msg: '沒有這個道具' };
+  if (k === 'umbrella') { if (!X.umbrella && !(T.umbrella > 0)) return { ok: false, msg: '沒有小雨傘' }; if (X.umbrella) { delete X.umbrella; T.umbrella = (T.umbrella || 0) + 1; return { ok: true, msg: '☂️ 收起小雨傘了' }; } T.umbrella--; X.umbrella = true; return { ok: true, msg: '☂️ 牠拿著小雨傘了，下雨也不怕！' }; }
+  if (!(T[k] > 0)) return { ok: false, msg: `沒有${C.name}了` };
+  if (k === 'clover' || k === 'clover4') { const cur = luckOf(st, now); if (cur >= C.luck) return { ok: false, msg: '今天已經很幸運了，明天再用吧' }; X.luck = { day: dayKey(now), x: C.luck }; }
+  else if (k === 'dye') X.dye = { until: now + C.hours * H, c: Math.floor(r() * 4) % 4 };
+  else if (k === 'mushS' || k === 'mushB') X.size = { until: now + C.hours * H, k: C.k };
+  else if (k === 'bubbler') X.bubble = now + C.min * MIN;
+  else if (k === 'firework') X.fire = now + 25 * 1000;
+  else if (k === 'notecandy') { X.sing = now + 12 * 1000; if (st.hatched) st.bond = Math.min(100, (st.bond || 0) + C.bond); }
+  else if (k === 'hourglass') { const i = arg, p = st.plots && st.plots[i], q = plotState(st, i, now); if (!q || q.empty || q.ripe) return { ok: false, msg: '選一塊還沒成熟的田' }; p.at = now - growHoursOf(st, p.g || 0) * H - 1000; p.wn = 2; }
+  else if (k === 'bottle') { if (!arg || !String(arg).trim()) return { ok: false, msg: '寫一句話吧' }; }
+  if (C.mood && st.hatched) st.mood = Math.min(100, st.mood + C.mood);
+  T[k]--; if (!T[k]) delete T[k];
+  return { ok: true, k, msg: { clover: '🍀 今天好運！冒險金幣 +20%、收成可能多一顆', clover4: '🍀✨ 超級好運！冒險金幣 +50%、收成可能多一顆', dye: '🎨 牠換顏色了！', mushS: '🍄 牠變迷你了！', mushB: '🍄 牠變超大隻！', bubbler: '🫧 泡泡機開始吐泡泡了！', firework: '🎆 放煙火囉！', notecandy: '🎵 牠開始唱歌了～', hourglass: '⏳ 作物馬上成熟了！', bottle: '🍾 漂流瓶丟出去了～' }[k] };
+}
 function marketOf(st, now = Date.now()) { const d = dayKey(now); if (!st.market || st.market.day !== d) st.market = { day: d, sold: {} }; return st.market; }
 function marketRate(st, kind, now = Date.now()) { const n = marketOf(st, now).sold[kind] || 0; for (const [lim, r] of CONFIG.market.steps) if (n < lim) return r; return .25; }
 /* V2.1 賣的價錢：自己種的照 sellFruit，其他（買的、摘的、送的）收商店價一半；再乘上今天的行情 */
@@ -1916,6 +1993,7 @@ const API = { cuddle, pondOf, pondPut, pondTake, pondExpand, pondBreed, pondAdul
   eqStats, eqApply, accUpgrade, eqGift,
   plotState, plant, harvest, water, thirstyPlots, rainWater, isWet, buyComposter, useFert, fertOn, bondGift, spotCond, spotReady, spotWait, visitSpot, spotBless, elOfPet, ownedEls, freeEls, fixEggEl, buySprinkler, buySeed, buyDecor, placeDecor, loungeTick, upgradeLounge, helpSearch, lureFood, mushTick, pickMush, mushSell, mushCook, mushEat, MUSH_KEYS, MUSH_BUFFS, buyItem, useCandy,
   toNextLv, lvBase, piggyRateOf, fosterOut, fosterBack, buyFusionHouse, MAX_LV, foeFighter, releasePet, PET_NAMES, CORE_KINDS, LEFT_NAME, guideStep, guideDo, fosterSwap, whereIs, inNest, loveTick, moveOut, eggReady, lostPets, recallLost, ownedIds, talLv, talentOn, bossTalOn, bossSeen, eliteBonus, hasHeritage, eggPrice, buyEgg, pigLevel, buyPigCore, piggyRate, piggyCap, collectPiggy, placeBed2, canAwaken, awaken, playedRoutes, unplayedRoutes, seedForEl, ascendInfo, taskOf, counterSnap, canAct, addCore, clearCore, isRotten, finishBallGame, snapshotPet, sexOfId, bringOut, sendIn, switchPair, pairCanJoin, pairAdventureCost, pairGain, pairStages, buyLoveNest, lovePartners, canLove, love, isAdult, sanitizePet, denCap, petCount, upgradeDen, moveToDen, swapPet, GOALS, goalsFor, ensureGoals, track, claimGoal,
+  toysOf, fxOf, luckOf, gachaOf, gachaCost, gachaRoll, gachaExchange, goldPool, cloversOf, pickClover, useToy, prizeName,
   marketOf, marketRate, sellPrice, trainBonus, buffFighter, FISH, JUNK, GOODS, FOSSILS, RODS, SKILL, SLOT_NAME, WEATHER_NAME, fishSlot, bushBerries, pickBerries, fishOf, lootOf, rodOf, skillPets, hasSkill, fossilLuck, fishPool, buyBait, buyRod, selectRod, allPets, giveEmber, emberShare, setTeam, TRAIN_TIER, trainLvOf, trainTier, trainLvUp, castLine, landFish, fishFood, eatFish, cookFish, sellFish, runSkills, growHoursOf,  useSoup, canTrain, startTrain, finishTrain, trainXp, pickFruit, FRESH_KEYS, ITEM_NAME, ELEM, BEATS, elemMult, AREA_ROUTE, ROUTE_CH, battleCharge, battleBond, canBond, expectDamage, bondBoost, rps, RPS, goalText, goalReward, goalNeed, comeHome, trait, traitOf, washCost, sellFruit, expandFarm, expandPrice, useEmber, fixFresh, digest, canAdventure, startAdventure, weatherAt, weatherFx, pickCrave, ensureCrave, markSeen, growTree, dropApple, pickApple, mkFighter, foeFor, damage, finishAdventure, canBreed, breed, addXP };
 Object.assign(API, { EARN_NAME, SPEND_NAME, BADGES, BADGE, statsOf, statAdd, statVal, checkBadges, playTick, weekKey, sumOf }); wrapStats(API);
 if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.PFCore = API;

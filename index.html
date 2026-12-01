@@ -566,6 +566,11 @@ body.lyMsg #msgSlot{height:var(--mh)!important;min-height:0!important}body.lyMsg
 .dact .dbtns{display:grid;grid-template-columns:1fr 1fr;gap:6px}#sheet .dact .dbtns .btn{min-width:0!important;width:auto!important;margin:0!important;white-space:nowrap;padding:6px 4px!important;font-size:14px;flex-direction:row!important;flex-wrap:nowrap!important;justify-content:center}.dact .dbtns .btn:only-child{grid-column:span 2}#sheet .dact .btn small{font-size:11px;margin-left:2px}
 #sheet .btn.dup{display:inline-flex;width:auto!important;margin:0 0 0 6px!important;padding:2px 8px!important;min-height:32px!important;font-size:13px}
 .dhelp{margin:6px 0;font-size:13px}#sheet .drow3{display:grid!important;grid-template-columns:repeat(3,1fr);gap:6px}#sheet .drow3 .btn{width:auto!important;min-width:0!important;margin:0!important;padding:6px 2px!important;font-size:13.5px;white-space:nowrap;flex-direction:row!important;flex-wrap:nowrap!important;justify-content:center;gap:2px!important}.dhelp summary{cursor:pointer;opacity:.85}
+/* V2.4 扭蛋機 */
+.gcwrap{display:flex;gap:10px;align-items:center}.gcwrap canvas{width:120px;height:120px;image-rendering:pixelated;flex:0 0 auto}.gcinfo p{margin:2px 0}#sheet .gcinfo canvas.picon{width:16px!important;height:16px!important;vertical-align:middle;display:inline-block}
+.gccap{display:flex;flex-direction:column;align-items:center;margin-top:8px}.gccap canvas{width:96px;height:96px;image-rendering:pixelated}#sheet #gcPrize canvas.picon{width:28px!important;height:28px!important;vertical-align:middle;display:inline-block}
+#gcPrize{text-align:center}.gcwin{font-size:18px;font-weight:900;margin:4px 0}.gcwin.t1{color:#7ad8ff}.gcwin.t2{color:#ffd34a;text-shadow:0 0 6px #ffb000}
+.exlist{display:flex;flex-direction:column;gap:6px}.exlist .btn{width:100%!important;margin:0!important;text-align:left}
 #sheetShade{position:fixed;inset:0;background:rgba(40,20,5,.22);z-index:58}
 body.psheet #infoSlot{position:fixed;left:0;right:0;bottom:0;z-index:59;max-height:78vh;overflow-y:auto;padding:14px 12px calc(env(safe-area-inset-bottom) + 14px)!important;border-radius:16px 16px 0 0;box-shadow:0 -6px 0 #0006;animation:sheetUp .22s ease-out;cursor:default}
 body.psheet #infoSlot #stageText,body.psheet #infoSlot #traitText,body.psheet #infoSlot #bondRow,body.psheet #infoSlot #growText,body.psheet #infoSlot .nleaf{display:flex!important}body.psheet #infoSlot #growText{display:block!important}body.psheet #infoSlot #pairBar:not(.hidden){display:flex!important}body.psheet #infoSlot .panel{display:block!important;margin-top:8px}
@@ -695,7 +700,7 @@ body.psheet #npMore{display:none}
    幻獸日記 Pixel Familiar — V1.3
    單一檔案：遊戲邏輯 + 程式化 16-bit 像素 sprite sheet 產生器
    ========================================================= */
-const VERSION='2.3.0';
+const VERSION='2.4.0';
 const SAVE_KEY='pixel-familiar-save',BACKUP_KEY='pixel-familiar-save-backup',LEGACY_KEY='pixel-familiar-v1',TIP_KEY='pixel-familiar-tip-closed';
 const W=128,H=112,CELL=48,PET_X=40,PET_Y=56;           // 場景邏輯解析度與角色格位置
 const $=id=>document.getElementById(id);
@@ -1736,7 +1741,7 @@ function draw(now){
  const inRoom=!outside(),FARMV=curView()==='farm';let rph=null;{const dz=DIZZY>now&&!rm();if(dz||cv.style.transform)cv.style.transform=dz?`translate(${(Math.sin(now/90)*4).toFixed(1)}px,${(Math.cos(now/130)*3).toFixed(1)}px) rotate(${(Math.sin(now/200)*2).toFixed(2)}deg)`:''}const t=now/1000;
  const VY=VISIT.on&&VISIT.view==='yard';
  if(inRoom){if(VY)drawVisitYard(now,ph);else{rph=drawRoom(now);if(curView()==='lounge')drawLounge(now,dt)}if(VISIT.on)drawVisit(now,dt)}else if(FARMV)drawFarmView(now,ph);else{
-  ctx.drawImage(bgCache,0,0);drawBushBerries(now);drawGen(now);drawFire(now);
+  ctx.drawImage(bgCache,0,0);drawBushBerries(now);drawGen(now);drawFire(now);drawClovers(now);drawGacha(now);
   const ca=ph==='night'?.35:ph==='dusk'?.75:1;ctx.globalAlpha=ca;
   const wsp=weather()==='breeze'?3:weather()==='storm'?4:1;const CL=wetW()?cloudWet():cloudCv;ctx.drawImage(CL,Math.round(((t*2*wsp)%(W+60))-30),10);ctx.drawImage(CL,Math.round(((t*1.3*wsp+80)%(W+60))-30),26);if(wetW()){ctx.drawImage(CL,Math.round(((t*1.7*wsp+40)%(W+60))-30),2);ctx.drawImage(CL,Math.round(((t*1.1*wsp+120)%(W+60))-30),16)}ctx.globalAlpha=1;
   drawAmbient(now,ph);drawTreeApples(now);
@@ -1755,11 +1760,12 @@ function draw(now){
   else if(e<3.1){ctx.fillStyle='#ffffff';ctx.globalAlpha=1-(e-2.6)/.5;ctx.fillRect(0,0,W,H);ctx.globalAlpha=1;ctx.drawImage(sheet(evo.to).cv,0,0,CELL,CELL,PX,PET_Y,CELL,CELL)}
   else{const done=evo.done;evo=null;done&&done()}}
  else{const HZ=TOUCH.hug>now?Math.sin(Math.min(1,(TOUCH.hug-now)/1400)*Math.PI):0;if(HZ){ctx.save();const cx=PX+CELL/2,cy=PET_Y+LIFT+CELL;ctx.translate(cx,cy);ctx.scale(1+.45*HZ,1+.45*HZ);ctx.translate(-cx,-cy)}   // V1.96 抱抱：牠撲向鏡頭
- drawAura(ctx,S,fi,PX,PET_Y+LIFT,petFace===1,auraOf(s),now);if(s.hatched)drawAcc(ctx,S,fi,PX,PET_Y+LIFT,CELL,petFace===1,s.acc,s.accAdj,'back',s.accLv);if(petFace===1){ctx.save();ctx.translate(PX+CELL,0);ctx.scale(-1,1);ctx.drawImage(S.cv,fi*CELL,0,CELL,CELL,0,PET_Y+LIFT,CELL,CELL);ctx.restore()}   // 往右走時轉身，不會倒退走
- else ctx.drawImage(S.cv,fi*CELL,0,CELL,CELL,PX,PET_Y+LIFT,CELL,CELL);if(s.hatched)drawAcc(ctx,S,fi,PX,PET_Y+LIFT,CELL,petFace===1,s.acc,s.accAdj,'front',s.accLv);if(RAINBOW)drawRainbow(now,S,fi,PX,PET_Y+LIFT);
+ {const ZK=petSizeK();if(ZK!==1){if(!HZ)ctx.save();const cx=PX+CELL/2,cy=PET_Y+LIFT+CELL;ctx.translate(cx,cy);ctx.scale(ZK,ZK);ctx.translate(-cx,-cy)}}const PCV=petCvOf(S);drawAura(ctx,S,fi,PX,PET_Y+LIFT,petFace===1,auraOf(s),now);if(s.hatched)drawAcc(ctx,S,fi,PX,PET_Y+LIFT,CELL,petFace===1,s.acc,s.accAdj,'back',s.accLv);if(petFace===1){ctx.save();ctx.translate(PX+CELL,0);ctx.scale(-1,1);ctx.drawImage(PCV,fi*CELL,0,CELL,CELL,0,PET_Y+LIFT,CELL,CELL);ctx.restore()}   // 往右走時轉身，不會倒退走
+ else ctx.drawImage(PCV,fi*CELL,0,CELL,CELL,PX,PET_Y+LIFT,CELL,CELL);if(s.hatched)drawAcc(ctx,S,fi,PX,PET_Y+LIFT,CELL,petFace===1,s.acc,s.accAdj,'front',s.accLv);if(RAINBOW)drawRainbow(now,S,fi,PX,PET_Y+LIFT);
  if(TOUCH.blush>now){ctx.fillStyle=`rgba(255,110,150,${Math.min(.75,(TOUCH.blush-now)/900)})`;const fy=PET_Y+LIFT+30;ctx.fillRect(PX+13,fy,6,3);ctx.fillRect(PX+29,fy,6,3)}   // V1.96 戳臉頰：臉紅
- if(HZ)ctx.restore()}
+ if(HZ||petSizeK()!==1)ctx.restore()}
  if(!gone&&!evo&&s.hatched)drawStatusFx(now,S,fi,PX,LIFT,key);
+ if(!gone&&!evo&&!FARMV)drawToyFx(now,PX,LIFT);
 
  if(!gone&&!evo&&s.hatched)drawPick(now,key,LIFT);
  if(!FARMV){drawEggs(now);drawToy();drawMush(now);drawCores(now);drawApple();drawBall();drawRingFront();drawPop(now);drawDrink(now)}else if(parts.length)parts.length=0;   // V1.95 農場只看田，不畫幻獸和牠的東西
@@ -3185,11 +3191,12 @@ let BAG_TAB='all';function shopDialog(tab,bagOnly=tab==='bag',bt){navMark(bagOnl
      for(const k of ks){const R=RI[k],w=wornBy(k),n=iv[k]||0,bt=[];pets.forEach((p,pi)=>{const L=p.relics||[];if(L.includes(k))bt.push(`<button class="btn" data-run="${pi}|${k}">從 ${esc(p.name)} 身上卸下</button>`);else if(n>0)bt.push(`<button class="btn pri" data-req="${pi}|${k}" ${L.length>=RL.slots?'disabled':''}>給 ${esc(p.name)} 戴${L.length>=RL.slots?'（欄位滿了）':''}</button>`)});if(n>0)bt.push(`<button class="btn" data-rsell="${k}">💰 賣掉（${RL.sell}）</button>`);
       out.push({id:'rl_'+k,name:R.name,sub:`×${n}${w.length?'｜戴著 '+w.length:''}`,icon:'relic_'+k,desc:`<b>${R.text}</b><br>「${R.boss}」的寶物${w.length?'<br>🐾 戴在：'+w.map(p=>esc(p.name)).join('、'):''}<br>背包裡還有 ${n} 個（每隻最多戴 ${RL.slots} 個，同一種只能戴一個）<br>💚 戴 1 個發綠光、💙 2 個藍光；冰龍鱗片或赤龍之牙其中一個 💜 紫光、兩個都戴 💛 金光`,btn:bt.join('')})}}}
    {const ks=s.accOwned.filter(k=>C.acc[k]&&ACC_IMG[ACC[k].img]);out.push({head:'🎀 裝飾'});for(const k of ks)out.push(accEntry(k,true))}
+   out.push(...toyEntries());
    out.push({head:'🌟 星辰寶物'});
    out.push({id:'shards',name:'星辰碎片',sub:`×${s.inv.shards||0}`,dim:!s.inv.shards,icon:'gem',desc:`可以抵 1 個任何屬性的終極素材（例如羽毛只有 2 個，加 1 個碎片就能湊滿 ${C.ascend.mats} 個）。<br>第 ${C.starHeart.stage} 關大王：每個屬性第一次打贏必掉，之後 ${Math.round(C.starHeart.shardRepeat*100)}%<br>擁有 ${s.inv.shards||0}`,btn:''});
    {const w=PC.canAwaken(s);out.push({id:'hearts',name:'星辰之心',sub:`×${s.inv.hearts||0}`,dim:!s.inv.hearts,icon:'star',desc:`給<b>高階</b>的幻獸使用：星耀覺醒！全部能力 +${Math.round((C.starHeart.statX-1)*100)}%、存錢筒 ×${C.starHeart.piggyX}、名字前加「星耀」、身上有星光。<br>每個屬性第一次打倒第 ${C.starHeart.stage} 關大王得到<br>擁有 ${s.inv.hearts||0}${s.awake?'<br>✨ '+esc(s.name)+' 已經星耀覺醒了':''}`,btn:w?`<button class="btn" disabled>${w}</button>`:`<button class="btn pri" id="useHeart">✨ 給 ${esc(s.name)} 使用</button>`})}}
-  if(tab==='bag'){const ORD=['🎀 裝飾','🪎 王的寶物','🧰 道具','🍽️ 食物','🍓 水果','💎 進化素材','🐷 小豬撲滿','🌟 星辰寶物'],G=[];let cur=null;for(const e of out.filter(e=>e.head||!(e.dim||e.id==='rl_none'))){   /* V1.74 背包只顯示擁有的 */if(e.head){cur={h:e.head,L:[e]};G.push(cur)}else if(cur)cur.L.push(e)}   // V1.55 背包順序：裝備→道具→食物→水果→素材
-   const rk=h=>{const i=ORD.indexOf(h);return i<0?99:i};G.sort((a,b)=>rk(a.h)-rk(b.h));const BT={acc:['🎀 裝飾'],food:['🍽️ 食物','🍓 水果'],tools:['🧰 道具','🐷 小豬撲滿'],treasure:['🪎 王的寶物','💎 進化素材','🌟 星辰寶物']}[BAG_TAB];return G.filter(g=>g.L.length>1&&(!BT||BT.includes(g.h))).flatMap(g=>g.L)}
+  if(tab==='bag'){const ORD=['🎀 裝飾','🪎 王的寶物','🎉 好玩道具','🧰 道具','🍽️ 食物','🍓 水果','💎 進化素材','🐷 小豬撲滿','🌟 星辰寶物'],G=[];let cur=null;for(const e of out.filter(e=>e.head||!(e.dim||e.id==='rl_none'))){   /* V1.74 背包只顯示擁有的 */if(e.head){cur={h:e.head,L:[e]};G.push(cur)}else if(cur)cur.L.push(e)}   // V1.55 背包順序：裝備→道具→食物→水果→素材
+   const rk=h=>{const i=ORD.indexOf(h);return i<0?99:i};G.sort((a,b)=>rk(a.h)-rk(b.h));const BT={acc:['🎀 裝飾'],food:['🍽️ 食物','🍓 水果'],tools:['🎉 好玩道具','🧰 道具','🐷 小豬撲滿'],treasure:['🪎 王的寶物','💎 進化素材','🌟 星辰寶物']}[BAG_TAB];return G.filter(g=>g.L.length>1&&(!BT||BT.includes(g.h))).flatMap(g=>g.L)}
   return out};
  const render=()=>{const sl0=document.querySelector('#shopBody .slist'),keepY=sl0?sl0.scrollTop:0,mb=$('sheet'),keepM=mb?mb.scrollTop:0;   // 點選後清單停在原本的位置
   render0();const sl1=document.querySelector('#shopBody .slist');if(sl1)sl1.scrollTop=keepY;if(mb)mb.scrollTop=keepM};
@@ -3198,7 +3205,7 @@ let BAG_TAB='all';function shopDialog(tab,bagOnly=tab==='bag',bt){navMark(bagOnl
    <div class="sdetail ${cur.fresh?'fresh':''}"><div class="spic">${cur.ac?`<canvas class="acci" data-ai="${cur.ac}" width="60" height="48" style="width:150px;height:120px;image-rendering:pixelated"></canvas>`:cur.dp?`<canvas data-dp="${cur.dp}"></canvas>`:`<canvas class="picon" data-icon="${cur.icon}" data-s="6"></canvas>`}</div><h3>${cur.name}</h3><div class="small">${cur.desc}</div><div class="sbtns">${cur.btn}</div></div></div>`);
   pixifyDom($('shopBody'));$('shopCoins').textContent=s.coins;
   document.querySelectorAll('.shoptabs .btn').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));document.querySelectorAll('[data-bt]').forEach(b=>b.classList.toggle('on',b.dataset.bt===BAG_TAB));paintAccIcons($('shopBody'));
-  document.querySelectorAll('[data-adr]').forEach(b=>b.onclick=()=>{DRESS.pick=b.dataset.adr;sfx('tap');dressDialog()});
+  document.querySelectorAll('[data-toy]').forEach(b=>b.onclick=()=>toyUse(b.dataset.toy));document.querySelectorAll('[data-adr]').forEach(b=>b.onclick=()=>{DRESS.pick=b.dataset.adr;sfx('tap');dressDialog()});
   document.querySelectorAll('[data-aw]').forEach(b=>b.onclick=()=>{if(!s.hatched){toast('先把蛋孵出來吧！');return}wearAcc(b.dataset.aw,()=>{renderUI();render()})});
   document.querySelectorAll('[data-ab]').forEach(b=>b.onclick=()=>{const k=b.dataset.ab,c=C.acc[k];if(s.coins<c.price){toast(`❌ 金幣不夠（要 ${c.price}）`);return}s.coins-=c.price;s.accOwned.push(k);if(s.hatched){s.acc=s.acc.filter(x=>C.acc[x].slot!==c.slot);s.acc.push(k)}PC.journal(s,Date.now(),`買了裝飾「${ACC[k].n}」`);save();renderUI();sfx('level');toast(`🎀 買了「${ACC[k].n}」${s.hatched?'，已經幫 '+s.name+' 戴上了！':''}`,3000);render()});
   document.querySelectorAll('[data-si]').forEach(b=>b.onclick=()=>{SHOP_SEL[tab]=b.dataset.si;sfx('tap');render()});
@@ -4247,6 +4254,8 @@ cv.addEventListener('pointerdown',e=>{const p=toLogical(e);unlockAudio();request
  if(!mode&&!coreAt(p.x,p.y)&&farmViewTap(p.x,p.y))return;   // V1.95 農場的田
  if(curView()==='farm'&&!YA.on)return;   // 農場沒有幻獸可以點
  if(!mode&&!coreAt(p.x,p.y)&&easterTap(p.x,p.y))return;   // V1.97 復活節彩蛋
+ if(!mode&&!coreAt(p.x,p.y)&&cloverTap(p.x,p.y))return;   // V2.4 幸運草
+ if(!mode&&!coreAt(p.x,p.y)&&gachaTap(p.x,p.y))return;   // V2.4 扭蛋機
  if(!mode&&!coreAt(p.x,p.y)&&treeTap(p.x,p.y))return;   // V1.76 蘋果樹
  if(!mode&&!coreAt(p.x,p.y)&&!nearToy(p.x,p.y)&&bushTap(p.x,p.y))return;   /* V1.83 野莓叢 */
  if(!mode&&nearToy(p.x,p.y)&&!coreAt(p.x,p.y)){toyGrab(p.x,p.y);try{cv.setPointerCapture(e.pointerId)}catch(_){}return}
@@ -4261,7 +4270,7 @@ $('arrDone').onclick=()=>{if(YA.on){endYardArrange();sfx('level');toast('🌳 �
 /* V1.82 院子佈置：拖曳房子、小窩、樹、灌木、步道、水池、田地；選中後可以用 ＋／－ 放大縮小 */
 const YA={on:false,sel:null,drag:false,x0:0,y0:0,st:null};
 const YNAME={comp:'廚餘機',fire:'營火',gen:'小發電機',den:'小窩',nest:'愛的小窩',tree1:'小樹',tree2:'蘋果樹',bush:'野莓叢',path:'石板步道',pond:'水池',plots:'田地'};
-const yaIds=()=>curView()==='farm'?(s.composter?['comp']:[]):['path','pond','bush','tree1','tree2','den'].concat(s.loveNest?['nest']:[],hasGen()?['gen']:[],hasFire()?['fire']:[]);
+const yaIds=()=>curView()==='farm'?(s.composter?['comp']:[]):['path','pond','bush','tree1','tree2','den','gacha'].concat(s.loveNest?['nest']:[],hasGen()?['gen']:[],hasFire()?['fire']:[]);
 function startYardArrange(){if(!s.hatched||modeBusy())return;cancelMode();if(!outside()){s.view='yard';petX=PET_X;petTarget=null;renderUI()}YA.on=true;YA.sel=null;arrPanel('yard');yaHint();sfx('tap')}
 function endYardArrange(){YA.on=false;YA.sel=null;YA.drag=false;arrPanel(null);save()}
 /* V1.86.7 佈置房間：下方家具欄，拖進房間擺放、把家具拖回來收起，點一下也能擺上／收起 */
@@ -4578,6 +4587,8 @@ let GREET_AT=0;function bondGreet(){if(!s||!s.hatched||s.sleeping||B||mode||s.ru
  const b=PC.bondTier(s.bond),O=ownerName();say(b>=5?`${O}！我一直在等你～💞`:b>=3?`${O}，你來了！好想你～`:`${O}～你來啦！`,{log:false})}
 setTimeout(bondGreet,1800);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(bondGreet,1200)});
 const TOURS=[
+ {id:'v240',t:'扭蛋機、幸運草、好玩道具',new:['🎰 院子多了扭蛋機：每天免費轉一次','🍀 草地會長幸運草，撿起來今天變幸運','🎉 泡泡機、染劑、蘑菇、煙火、雨傘、音符糖、漂流瓶、沙漏'],steps:[
+  {open:()=>{closeModal();if(curView()!=='yard'){s.view='yard';renderUI()}},wait:500,sel:'#scene',t:'🎰 扭蛋機',d:'院子右下角的扭蛋機點一下就能轉。每天第一次免費；草地上的小幸運草也可以點起來。轉到的道具在「背包 → 道具 → 🎉 好玩道具」。',opt:1}]},
  {id:'v210',t:'農地 20 塊、市場行情',new:['🌱 農地最多 20 塊（最後面那條土壟）','🛒 種子一次買 ×5、×10、買到最多','💰 所有食物都能賣，買來的收一半','📈 同一種一天賣太多會打折，明天恢復'],steps:[
   {open:()=>closeModal(),wait:300,sel:'#bFarm',t:'💰 賣水果、食物',d:'種田 →「賣水果」：自己種的照原價，買來、摘來的收商店價一半。同一種一天賣超過 20 個打五折、50 個打兩五折，隔天恢復。',opt:1}]},
  {id:'v200',t:'選單分三頁',new:['📋 一般／🐾 幻獸／⚙️ 系統 三個分頁','🔊 音效、音樂、減少動畫改成開關','🏥 醫院搬到「冒險」裡，受傷時會亮'],steps:[
@@ -5524,6 +5535,79 @@ function badgeDialog(){const B=PC.BADGES.map(x=>PC.BADGE[x[0]]),got=B.filter(b=>
  openModal('📔 日記',`${codexTabs('badges')}<p class="small">已獲得 <b>${got}</b> / ${B.length} 個成就，每拿到一個都有金幣獎勵。</p><div class="bdgrid">${B.map(b=>{const at=s.badges&&s.badges[b.id],v=Math.min(b.need,PC.statVal(s,b.key)),pct=Math.round(v/b.need*100);
   return`<div class="bdg ${at?'on':''}"><i>${at?b.icon:'🔒'}</i><b>${b.name}</b><span class="small">${at?fmtDate(at)+' 獲得':`${Math.floor(v)} / ${b.need}`}</span>${at?'':`<div class="prog"><i style="width:${pct}%"></i></div>`}<span class="small">🪙 ${b.coins}</span></div>`}).join('')}</div>`);wireJTabs()}
 function diaryDialog(){const J=s.journal.slice().reverse();openModal('📔 日記',codexTabs('diary')+(J.length?J.map(j=>`<p><span class="small">${fmtTime(j.at)}</span>　${esc(j.t)}</p>`).join(''):'<p>日記還是空白的。孵化之後，重要的事都會自動記下來。</p>'));wireJTabs()}
+
+/* =========================================================
+   V2.4 扭蛋機、幸運草、好玩道具
+   ========================================================= */
+const TOY_K=['clover','clover4','bubbler','dye','mushS','mushB','firework','umbrella','notecandy','bottle','hourglass','gcoin'],TOYIM={};
+for(const n of[...TOY_K,'caps','machine']){const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;c.getContext('2d').drawImage(im,0,0);TOYIM[n]=c;if(TOY_K.includes(n)){UIIMG['toy_'+n]=c;document.querySelectorAll(`canvas.picon[data-icon="toy_${n}"]`).forEach(cv=>paintIcon(cv,'toy_'+n))}};im.src=SP(`sprites/toys/${n}.png`)}
+YARD_ANCHOR.gacha=[96,106];YARD_BOX.gacha=[83,79,109,106];YNAME.gacha='扭蛋機';
+const GACHA={anim:0,t0:0};
+function drawGacha(now){if(curView()!=='yard'||VISIT.on||!s.hatched)return;const M=TOYIM.machine;if(!M)return;const[ax,ay]=YARD_ANCHOR.gacha,[dx,dy,k,f]=yardOf('gacha'),sc=.62*k,e=now-GACHA.t0,fi=GACHA.anim&&e<700?1:GACHA.anim&&e<1300?2:0,sh=fi===1?Math.round(Math.sin(now/30)):0;
+ ctx.save();ctx.translate(ax+dx+sh,ay+dy);ctx.scale(f?-sc:sc,sc);ctx.drawImage(M,fi*40,0,40,44,-20,-44,40,44);ctx.restore();
+ if(!GACHA.anim&&PC.gachaCost(s,Date.now())===0&&Math.floor(now/600)%2){ctx.fillStyle='#ffe066';ctx.font='bold 7px sans-serif';ctx.textAlign='center';ctx.fillText('免費！',ax+dx,ay+dy-24*k);ctx.textAlign='left'}}
+function gachaTap(x,y){if(curView()!=='yard'||!s.hatched||VISIT.on)return false;const b=yBox('gacha');if(!(x>=b[0]-2&&x<=b[2]+2&&y>=b[1]-2&&y<=b[3]+2))return false;sfx('tap');gachaDialog();return true}
+/* 幸運草：院子草地每天長 1～3 株 */
+function drawClovers(now){if(curView()!=='yard'||VISIT.on||!s.hatched)return;const L=PC.cloversOf(s,Date.now()).list;L.forEach(([x,y,four],i)=>{const im=TOYIM[four?'clover4':'clover'];if(!im)return;const w=four?10:8,bob=Math.round(Math.sin(now/500+i)*.6);ctx.drawImage(im,Math.round(x-w/2),y-w+bob,w,w)})}
+function cloverTap(x,y){if(curView()!=='yard'||!s.hatched||VISIT.on)return false;const L=PC.cloversOf(s,Date.now()).list;for(let i=0;i<L.length;i++){const[cx,cy]=L[i];if(Math.abs(x-cx)<=7&&y>=cy-10&&y<=cy+3){const r=PC.pickClover(s,i,Date.now());if(r.ok){sfx('coin');spawn('star',5,{x:cx,y:cy-4,vy:-14,life:.7});toast(r.msg,2600);save()}return true}}return false}
+/* 寵物外觀：染色、大小 */
+const DYE_NAME=['粉紅','薄荷','金色','彩虹'];
+function hsl(h,s,l){const a=s*Math.min(l,1-l),f=n=>{const k=(n+h*12)%12;return Math.round(255*(l-a*Math.max(-1,Math.min(k-3,9-k,1))))};return[f(0),f(8),f(4)]}
+function dyeCv(S,c){S.dye=S.dye||{};if(S.dye[c])return S.dye[c];const cv=document.createElement('canvas');cv.width=S.cv.width;cv.height=S.cv.height;const x=cv.getContext('2d');x.drawImage(S.cv,0,0);let d;try{d=x.getImageData(0,0,cv.width,cv.height)}catch(e){return S.cv}const a=d.data,W=cv.width;
+ for(let i=0;i<a.length;i+=4){if(!a[i+3])continue;const r=a[i],g=a[i+1],b=a[i+2],l=(r*.3+g*.59+b*.11)/255;if(l<.2)continue;const y=(i/4/W)|0,h=c===3?((y*9)%360)/360:[.92,.45,.13][c],[R,G,B]=hsl(h,c===2?.85:.65,Math.min(.9,.25+l*.7));a[i]=Math.round(r*.3+R*.7);a[i+1]=Math.round(g*.3+G*.7);a[i+2]=Math.round(b*.3+B*.7)}
+ x.putImageData(d,0,0);return S.dye[c]=cv}
+function petCvOf(S){const D=(s.fx||{}).dye;return D&&D.until>Date.now()?dyeCv(S,D.c):S.cv}
+function petSizeK(){const Z=(s.fx||{}).size;return Z&&Z.until>Date.now()?Z.k:1}
+/* 泡泡、煙火、唱歌、雨傘 */
+const FW=[];
+function drawToyFx(now,PX,LIFT){if(!s.hatched||VISIT.on)return;const X=s.fx||{},t=Date.now(),yard=curView()==='yard';
+ if(X.bubble>t&&yard){const bx=22,by=106,B=TOYIM.bubbler;if(B)ctx.drawImage(B,bx-7,by-12,14,14);if(Math.random()<.1)TOYBUB.push({x:bx+5,y:by-9,vx:6+Math.random()*12,vy:-4-Math.random()*6,r:1+Math.random()*2.2,t0:now});
+  if(!mode&&!busy()&&Math.random()<.004){petTarget=20+Math.random()*80;setTimeout(()=>{if(!mode)playAnim('jump')},900)}}
+ if(X.fire>t&&yard){if(Math.random()<.05)FW.push({x:20+Math.random()*88,y:10+Math.random()*26,t0:now,c:['#ff6a8a','#ffd34a','#7ad8ff','#b07aff','#7aff9a'][Math.floor(Math.random()*5)]});
+  if(phase()!=='night'){ctx.fillStyle='rgba(20,20,60,.18)';ctx.fillRect(0,0,W,50)}}
+ for(let i=FW.length-1;i>=0;i--){const f=FW[i],e=(now-f.t0)/1000;if(e>1.4){FW.splice(i,1);continue}ctx.fillStyle=f.c;ctx.globalAlpha=Math.max(0,1-e/1.4);for(let k=0;k<12;k++){const a=k/12*Math.PI*2,r=e*18;ctx.fillRect(Math.round(f.x+Math.cos(a)*r),Math.round(f.y+Math.sin(a)*r+e*e*6),1,1);if(e<.7)ctx.fillRect(Math.round(f.x+Math.cos(a)*r*.6),Math.round(f.y+Math.sin(a)*r*.6),1,1)}ctx.globalAlpha=1}
+ if(X.fire>t&&yard&&!mode&&Math.random()<.01)playAnim('happy');
+ if(X.sing>t){if(Math.random()<.06)TOYNOTE.push({x:PX+24+(Math.random()*16-8),y:PET_Y+LIFT+8,t0:now,c:['#ff7ab0','#ffd34a','#7ad8ff'][Math.floor(Math.random()*3)]})}
+ drawBubbles(now);ctx.font='bold 9px sans-serif';for(let i=TOYNOTE.length-1;i>=0;i--){const q=TOYNOTE[i],e=(now-q.t0)/1000;if(e>1.8){TOYNOTE.splice(i,1);continue}ctx.globalAlpha=1-e/1.8;ctx.fillStyle=q.c;ctx.fillText(i%2?'♪':'♫',q.x+Math.sin(e*5)*3,q.y-e*16);ctx.globalAlpha=1}
+ if(X.umbrella&&yard&&(weather()==='rain'||weather()==='storm')&&TOYIM.umbrella){const U=TOYIM.umbrella,k=petSizeK();ctx.save();ctx.translate(PX+30,PET_Y+LIFT+48-46*k);ctx.rotate(-.35);ctx.scale(-1,1);ctx.drawImage(U,-8,-12,16,20);ctx.restore();ctx.fillStyle='#ffd34a';ctx.beginPath();ctx.ellipse(PX+24,PET_Y+LIFT+48-44*k,17*k,5,0,Math.PI,0);ctx.fill();ctx.fillStyle='#c89a20';ctx.fillRect(Math.round(PX+24-17*k),Math.round(PET_Y+LIFT+48-44*k),Math.round(34*k),1)}}
+const TOYNOTE=[],TOYBUB=[];
+function drawBubbles(now){for(let i=TOYBUB.length-1;i>=0;i--){const b=TOYBUB[i],e=(now-b.t0)/1000;if(e>3.2){TOYBUB.splice(i,1);continue}const x=b.x+b.vx*e+Math.sin(e*3+i)*2,y=b.y+b.vy*e;const pop=Math.abs(x-(petX+24))<8*petSizeK()&&y>PET_Y+10&&y<PET_Y+44;if(pop&&e>.6){spawn('star',2,{x,y,vy:-6,life:.35,spread:2});TOYBUB.splice(i,1);continue}
+ ctx.globalAlpha=Math.min(1,(3.2-e)*1.5)*.85;ctx.strokeStyle=['#9fe6ff','#ffb8e8','#fff4a0'][i%3];ctx.lineWidth=1;ctx.beginPath();ctx.arc(Math.round(x)+.5,Math.round(y)+.5,b.r,0,Math.PI*2);ctx.stroke();ctx.fillStyle='#ffffff';ctx.fillRect(Math.round(x-b.r*.4),Math.round(y-b.r*.5),1,1);ctx.globalAlpha=1}}
+function busy(){return typeof modeBusy==='function'&&modeBusy()}
+/* 扭蛋機視窗 */
+function gachaDialog(){navMark('gacha',gachaDialog);const G=PC.gachaOf(s,Date.now()),C=CONFIG.gacha,cost=PC.gachaCost(s,Date.now()),left=C.free+C.maxDay-G.n;
+ openModal('🎰 扭蛋機',`<div class="gcwrap"><canvas id="gcCv" width="96" height="96"></canvas><div class="gcinfo"><p>今天${G.n<C.free?'還有 <b>1 次免費</b>':'轉一次 🪙'+C.price}</p><p class="small">今天還能轉 ${Math.max(0,left)} 次</p><p class="small">🪙 擁有 ${s.coins}</p><p class="small"><canvas class="picon" data-icon="toy_gcoin" data-s="2"></canvas> 扭蛋幣 <b>${G.coins}</b> / ${C.coinFor}</p></div></div>
+<p class="small">⚪ 白蛋：常見道具　🔵 藍蛋：稀有道具　🟡 金蛋：還沒有的家具或裝飾！<br>藍蛋、金蛋必送 1 枚扭蛋幣，集滿 ${C.coinFor} 枚可以挑一個想要的家具或裝飾。</p>
+<div class="row"><button class="btn pri" id="gcGo" ${cost<0||s.coins<cost?'disabled':''}>${cost<0?'今天轉完了':cost===0?'🎰 免費轉一次':`🎰 轉一次（🪙${cost}）`}</button><button class="btn" id="gcEx" ${G.coins<C.coinFor?'disabled':''}>🎁 用扭蛋幣換</button></div><div id="gcOut"></div>`);
+ document.querySelectorAll('#sheet canvas.picon').forEach(c=>paintIcon(c,c.dataset.icon));
+ const cv=$('gcCv'),x=cv.getContext('2d');x.imageSmoothingEnabled=false;const drawM=fi=>{x.clearRect(0,0,96,96);if(TOYIM.machine)x.drawImage(TOYIM.machine,fi*40,0,40,44,4,2,88,92)};drawM(0);
+ $('gcGo').onclick=()=>{const r=PC.gachaRoll(s,Date.now());if(!r.ok){toast('❌ '+r.msg);sfx('no');return}save();renderUI();GACHA.anim=1;GACHA.t0=performance.now();setTimeout(()=>GACHA.anim=0,1400);$('gcGo').disabled=true;$('gcEx').disabled=true;sfx('tap');
+  let t0=performance.now();const shake=n=>{const e=n-t0;if(!document.body.contains(cv))return;if(e<700){x.clearRect(0,0,96,96);x.drawImage(TOYIM.machine,40,0,40,44,4+Math.round(Math.sin(e/25)*2),2,88,92);requestAnimationFrame(shake)}else{drawM(2);sfx('coin');setTimeout(()=>capOpen(r),450)}};requestAnimationFrame(shake)};
+ $('gcEx').onclick=gachaExDialog}
+function capOpen(r){const out=$('gcOut');if(!out)return;out.innerHTML=`<div class="gccap"><canvas id="gcCap" width="64" height="64"></canvas><div id="gcPrize"></div></div>`;const c=$('gcCap'),x=c.getContext('2d');x.imageSmoothingEnabled=false;let t0=performance.now();
+ const step=n=>{if(!document.body.contains(c))return;const e=n-t0,fi=e<500?0:e<1000?1:2;x.clearRect(0,0,64,64);if(TOYIM.caps)x.drawImage(TOYIM.caps,fi*32,r.tier*32,32,32,0,0,64,64);if(e<1000){if(fi===0)c.style.transform=`rotate(${Math.sin(e/40)*8}deg)`;requestAnimationFrame(step)}else{c.style.transform='';showPrize(r)}};requestAnimationFrame(step);sfx(r.tier===2?'level':'tap')}
+function showPrize(r){const nm=r.k==='decor'?CONFIG.decor[r.id].name:r.k==='acc'?(ACC[r.id]?ACC[r.id].n:r.id):r.k==='gcoin'?'扭蛋幣':PC.prizeName(r.k),ic=r.k==='decor'||r.k==='acc'?'':CONFIG.toys[r.k]||r.k==='gcoin'?'toy_'+r.k:ITEM_ICON[r.k]||(CONFIG.foods[r.k]?CONFIG.foods[r.k].icon:r.k==='coins'?'coin':r.k);
+ $('gcPrize').innerHTML=`<p class="gcwin t${r.tier}">${['⚪ 白蛋','🔵 藍蛋','🟡 金蛋！'][r.tier]}</p><p>${ic?`<canvas class="picon" data-icon="${ic}" data-s="3"></canvas>`:r.k==='acc'?'🎀 ':'🪑 '}<b>${esc(nm)}</b> ×${r.n}</p><p class="small">${r.k==='decor'?'到「小窩 → 佈置房間」擺上':r.k==='acc'?'到「背包 → 🎀 裝飾」戴上':CONFIG.toys[r.k]?'到「背包 → 🎉 好玩道具」使用':''}</p><div class="row"><button class="btn pri" id="gcAgain">再轉一次</button></div>`;
+ document.querySelectorAll('#gcPrize canvas.picon').forEach(c=>paintIcon(c,c.dataset.icon));if(r.tier===2)for(let i=0;i<3;i++)setTimeout(()=>sfx('coin'),i*150);
+ $('gcAgain').onclick=()=>{gachaDialog();setTimeout(()=>{const b=$('gcGo');if(b&&!b.disabled)b.click()},60)}}
+function gachaExDialog(){const P=PC.goldPool(s),G=PC.gachaOf(s);openModal('🎁 用扭蛋幣換',`<p class="small">扭蛋幣 ${G.coins} 枚，換一個要 ${CONFIG.gacha.coinFor} 枚。</p><div class="exlist">${P.map(([k,id])=>`<button class="btn" data-gx="${k}:${id}">${k==='decor'?'🪑 '+esc(CONFIG.decor[id].name):'🎀 '+esc(ACC[id]?ACC[id].n:id)}</button>`).join('')||'<p class="small">全部都有了！</p>'}</div>`);
+ document.querySelectorAll('[data-gx]').forEach(b=>b.onclick=()=>{const[k,id]=b.dataset.gx.split(':');const r=PC.gachaExchange(s,k,id);toast(r.ok?'🎉 '+r.msg:'❌ '+r.msg,3000);if(r.ok){sfx('level');save();renderUI();gachaDialog()}})}
+/* 背包「🎉 好玩道具」 */
+function toyEntries(){const T=s.toys||{},X=s.fx||{},out=[];const ks=Object.keys(CONFIG.toys).filter(k=>T[k]>0||(k==='umbrella'&&X.umbrella));if(!ks.length&&!(s.gacha&&s.gacha.coins))return out;out.push({head:'🎉 好玩道具'});
+ for(const k of ks){const C=CONFIG.toys[k],n=T[k]||0,on=k==='umbrella'&&X.umbrella;let extra='';const now=Date.now();
+  if((k==='clover'||k==='clover4')&&PC.luckOf(s,now))extra=`<br>🍀 今天的好運：+${Math.round(PC.luckOf(s,now)*100)}%`;
+  if(k==='dye'&&X.dye&&X.dye.until>now)extra=`<br>🎨 現在是${DYE_NAME[X.dye.c]}色`;if((k==='mushS'||k==='mushB')&&X.size&&X.size.until>now)extra=`<br>🍄 現在${X.size.k<1?'迷你':'超大'}中`;
+  out.push({id:'toy_'+k,name:C.name,sub:on?'使用中':`×${n}`,icon:'toy_'+k,desc:C.desc+extra,btn:`<button class="btn pri" data-toy="${k}">${k==='umbrella'?(on?'☂️ 收起來':'☂️ 給牠拿'):k==='bottle'?'🍾 寫信丟出去':k==='hourglass'?'⏳ 選一塊田':'✨ 使用'}</button>`})}
+ if(s.gacha&&s.gacha.coins)out.push({id:'toy_gcoin',name:'扭蛋幣',sub:`×${s.gacha.coins}`,icon:'toy_gcoin',desc:`集滿 ${CONFIG.gacha.coinFor} 枚，到院子的扭蛋機換一個想要的家具或裝飾`,btn:`<button class="btn" data-toy="gcoin">🎰 去扭蛋機</button>`});
+ return out}
+function toyUse(k){if(k==='gcoin'){closeModal();if(curView()!=='yard'){s.view='yard';renderUI()}gachaDialog();return}
+ if(k==='hourglass'){const L=(s.plots||[]).map((p,i)=>[i,PC.plotState(s,i,Date.now())]).filter(([,q])=>q&&!q.empty&&!q.ripe);if(!L.length){toast('田裡沒有還沒成熟的作物');return}
+  openModal('⏳ 時光沙漏',`<p class="small">選一塊田，馬上成熟：</p><div class="exlist">${L.map(([i,q])=>`<button class="btn" data-hg="${i}">第 ${i+1} 塊：${CONFIG.foods[q.kind].name}（還要 ${Math.ceil(q.left/60000)} 分鐘）</button>`).join('')}</div>`);document.querySelectorAll('[data-hg]').forEach(b=>b.onclick=()=>{const r=PC.useToy(s,'hourglass',Date.now(),Math.random,+b.dataset.hg);toast(r.ok?r.msg:'❌ '+r.msg);if(r.ok){sfx('level');save();renderUI();closeModal()}});return}
+ if(k==='bottle'){const F=SOC.friends||[];if(!F.length){toast('先交一個好友，漂流瓶才漂得到喔');return}openModal('🍾 漂流瓶',`<p class="small">寫一句話，會漂到一位隨機好友那裡（用私訊送達）。</p><input id="btIn" maxlength="60" placeholder="例如：今天也要開心喔！" style="width:100%;font-size:16px;padding:8px"><div class="row"><button class="btn pri" id="btGo">丟出去</button></div>`);
+  $('btGo').onclick=async()=>{const t=$('btIn').value.trim();if(!t)return;const f=F[Math.floor(Math.random()*F.length)];$('btGo').disabled=true;const r0=await pushPost('/dm',{code:f.code,text:'🍾 漂流瓶：'+t}).catch(()=>null);if(!r0||!r0.ok){toast('❌ 送不出去，等一下再試');$('btGo').disabled=false;return}const r=PC.useToy(s,'bottle',Date.now(),Math.random,t);toast(r.msg+`（漂到了 ${esc(f.name||'好友')} 那裡）`,3500);sfx('tap');save();renderUI();closeModal()};return}
+ const r=PC.useToy(s,k,Date.now());if(!r.ok){toast('❌ '+r.msg);sfx('no');return}toast(r.msg,3000);sfx(k==='firework'||k==='notecandy'?'level':'tap');save();renderUI();closeModal();
+ if(k==='bubbler'||k==='firework'){if(curView()!=='yard'){s.view='yard';renderUI()}}
+ if(k==='notecandy')playAnim('happy');if(k==='mushS'||k==='mushB'||k==='dye')playAnim('jump')}
 
 window.PF={openFarm:()=>openFarm(),get FMZ(){return FMZ},weekRecap:()=>weekRecap(),statsDialog:()=>statsDialog(),badgeDialog:()=>badgeDialog(),openFish:()=>openFish(),fishBag:()=>fishBag(),fishShop:()=>fishShop(),fishDex:()=>fishDexDialog(),checkSkills:()=>checkSkills(),get FZ(){return FZ},get state(){return s},startArrange:()=>startArrange(),startYardArrange:()=>startYardArrange(),get YA(){return YA},get ARR(){return ARR},arrItems:()=>arrItems(),headY:()=>headTopY(formKey())+3,denDialog:()=>denDialog(),makePig:lv=>makePig(lv),startTraining:k=>startTraining(k),trainDialog:()=>trainDialog(),get TG(){return TG},PET_Y,toy:TOY,arena:makeArena,bUI:()=>bUI(),get mode(){return mode},get ball(){return BALL},get apple(){return FEED.apple},get petX(){return petX},PC,goDrink:()=>goDrink(),makeDecor:id=>makeDecor(id),playAnim:(...a)=>playAnim(...a),formKey:()=>formKey(),creditSteps,mateCode,decodeMate,encodeGenome,decodeGenome,startBattle,onMove,get B(){return B},SHEETS,sheet,formOf,makeGenome,genomeForm,petKey,FORMS,FRAMES,ICV,exportCode,decodeCode,sanitize,VERSION,
  debug:{info(){return{busy:busyUntil-Date.now(),evo:!!evo,modal:!$('modal').classList.contains('hidden'),taps:s.eggTaps,h:s.hatched,battle:!!B}},skip(min){s.lastTick-=min*60000;tick();renderUI();save()},age(h){s.hatchedAt-=h*3600000;save();runStages();renderUI()},xp(n){const x0=s.xp;PC.addXP(s,n);save();renderUI();afterChange(x0)},set(o){Object.assign(s,o);renderUI();save()}}};
