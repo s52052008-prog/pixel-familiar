@@ -677,7 +677,7 @@ body.psheet #npMore{display:none}
    幻獸日記 Pixel Familiar — V1.3
    單一檔案：遊戲邏輯 + 程式化 16-bit 像素 sprite sheet 產生器
    ========================================================= */
-const VERSION='2.0.0';
+const VERSION='2.1.0';
 const SAVE_KEY='pixel-familiar-save',BACKUP_KEY='pixel-familiar-save-backup',LEGACY_KEY='pixel-familiar-v1',TIP_KEY='pixel-familiar-tip-closed';
 const W=128,H=112,CELL=48,PET_X=40,PET_Y=56;           // 場景邏輯解析度與角色格位置
 const $=id=>document.getElementById(id);
@@ -5168,7 +5168,7 @@ function fsInfo(){const F=PC.fishOf(s),R=PC.rodOf(s),now=Date.now();$('fsInfo').
  $('fsB1').innerHTML=`${I('bait')||'🪱'}<span>魚餌 ×${F.bait}</span>`;$('fsB2').innerHTML=`${I('bait2')||'✨'}<span>高級魚餌 ×${F.bait2}</span>`;$('fsB1').classList.toggle('on',!pr);$('fsB2').classList.toggle('on',pr);
  $('fsRod').innerHTML=`${I('rod_'+R.id)||'🎣'}<span>${R.name} ▾</span>`;$('fsCast').innerHTML=`🎣 按住蓄力，放開甩竿<br><small>拋一次用 1 個${pr?'高級魚餌':'魚餌'}、體力 −${CONFIG.fishing.energy}</small>`}
 /* V1.95 自己的魚池：魚會游、擺尾巴、轉身、吐泡泡；同種兩隻大魚會生小魚 */
-const PONDFISH={img:null,row:{f_creek:[0],f_carp:[0,'sepia(1) saturate(2.2) hue-rotate(-12deg) brightness(.85)'],f_catfish:[6,'saturate(.5) brightness(.75)'],f_ayu:[0,'sepia(1) saturate(1.6) hue-rotate(15deg) brightness(.95)'],f_rain:[0,'sepia(1) saturate(3) hue-rotate(175deg) brightness(1.05)'],f_koi:[2],f_dew:[8,'saturate(.9)'],f_sunset:[1,'hue-rotate(-15deg) saturate(1.1)'],f_moon:[0,'sepia(1) saturate(1.5) hue-rotate(185deg) brightness(1.25)'],f_eel:[6,'sepia(1) saturate(4) hue-rotate(5deg) brightness(1.35)'],f_rainbow:[9],f_star:[11],f_king:[6,'sepia(1) saturate(2.5) hue-rotate(220deg) brightness(.7)'],f_dragon:[10]},tint:{}};
+const PONDFISH={img:null,row:{f_creek:[0],f_carp:[1],f_catfish:[2],f_ayu:[3],f_rain:[4],f_koi:[5],f_dew:[6],f_sunset:[7],f_moon:[8],f_eel:[9],f_rainbow:[10],f_star:[11],f_king:[12],f_dragon:[13]},tint:{}};
 const PV={fish:[],bub:[],sel:-1};
 function pondSpr(k,fr){const R=PONDFISH.row[k]||[0];if(!PONDFISH.img){const im=new Image();im.src=SP('sprites/uik/pondfish.png');PONDFISH.img=im}const im=PONDFISH.img;if(!im.complete||!im.naturalWidth)return null;
  if(!R[1])return[im,fr*26,R[0]*15];const key=k;let c=PONDFISH.tint[key];if(!c){c=document.createElement('canvas');c.width=78;c.height=15;const x=c.getContext('2d');x.filter=R[1];x.drawImage(im,0,R[0]*15,78,15,0,0,78,15);PONDFISH.tint[key]=c}return[c,fr*26,0]}
