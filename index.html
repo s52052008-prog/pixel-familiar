@@ -543,6 +543,11 @@ body.fit #foodBar{top:auto!important;bottom:0!important;min-height:100%;align-it
 .mwipe{font:inherit;font-weight:800;font-size:14px;min-height:44px;margin-top:8px;background:none;color:#ffb0a0;border:2px dashed #a03a2a;border-radius:10px}
 .mver{margin:12px 0 0;font-size:11.5px;opacity:.75;text-align:center}
 .advhosp{margin-left:auto;padding:2px 10px!important;min-height:36px!important;width:auto!important;flex:none!important}.advhosp.hurt{background:#ffd34a!important;color:#3a2210!important;animation:shine 1s ease-in-out infinite alternate}
+/* V2.1 賣東西、多買 */
+.slrow{display:flex;align-items:center;gap:6px;margin:6px 0;padding:4px 6px;background:#0002;border-radius:8px}
+.slrow canvas.picon{width:28px;height:28px;flex:0 0 auto}.slrow .sln{flex:1;min-width:0;line-height:1.25}
+.slrow .btn{margin:0!important;flex:0 0 auto!important;width:auto!important;min-width:48px;padding:4px 8px!important;display:flex;flex-direction:column;align-items:center;line-height:1.1}
+.slrow .btn small{font-size:11px;opacity:.9}.mkdn{color:#ff9a6a;font-style:normal;font-weight:800}
 #sheetShade{position:fixed;inset:0;background:rgba(40,20,5,.22);z-index:58}
 body.psheet #infoSlot{position:fixed;left:0;right:0;bottom:0;z-index:59;max-height:78vh;overflow-y:auto;padding:14px 12px calc(env(safe-area-inset-bottom) + 14px)!important;border-radius:16px 16px 0 0;box-shadow:0 -6px 0 #0006;animation:sheetUp .22s ease-out;cursor:default}
 body.psheet #infoSlot #stageText,body.psheet #infoSlot #traitText,body.psheet #infoSlot #bondRow,body.psheet #infoSlot #growText,body.psheet #infoSlot .nleaf{display:flex!important}body.psheet #infoSlot #growText{display:block!important}body.psheet #infoSlot #pairBar:not(.hidden){display:flex!important}body.psheet #infoSlot .panel{display:block!important;margin-top:8px}
@@ -1200,7 +1205,7 @@ const plotP=i=>{const[cx,cy,k]=PLOT_POS[i],[x,y]=yP('plots',cx,cy);return[x,y,k*
 const PLOT_POS=[[64,73,.5],[74,73,.5],[84,73,.5],[60,79,.6],[72,79,.6],[84,79,.6],[56,86,.7],[70,86,.7],[84,86,.7]];   // V1.64 九塊田：三排   // V1.47 六塊田：右上方遠處兩排（後排小、前排大），[中心x, 底部y, 縮放]   // 池塘中心（V1.24 往後移）
 /* V1.95 農場：院子往右一格，田、灑水器、廚餘機都搬到這裡，點田直接種、澆水、收成 */
 let FARMBG=null;const farmBg=()=>{if(!FARMBG){FARMBG=new Image();FARMBG.src=SP('sprites/scene/farm.png')}return FARMBG};
-const FARM_POS=[[10,72,.78],[27,72,.78],[43,72,.78],[60,72,.78],[76,72,.78],[10,61,.74],[30,61,.74],[70,61,.74],[90,61,.74],[13,50,.64],[30,50,.64],[47,50,.64],[63,50,.64],[80,50,.64],[97,50,.64]];   // V1.95 十五塊田順著土壟排：前排 5、中排 4（正中間是灑水器）、後排 6；前排先開，越後面越小
+const FARM_POS=[[10,72,.78],[27,72,.78],[43,72,.78],[60,72,.78],[76,72,.78],[10,61,.74],[30,61,.74],[70,61,.74],[90,61,.74],[13,50,.64],[30,50,.64],[47,50,.64],[63,50,.64],[80,50,.64],[97,50,.64],[22,41,.52],[40,41,.52],[58,41,.52],[76,41,.52],[94,41,.52]];   /* V2.1 最後面那條空土壟再 5 塊 */   // V1.95 十五塊田順著土壟排：前排 5、中排 4（正中間是灑水器）、後排 6；前排先開，越後面越小
 const FARM_ORDER=()=>[...Array(Math.min(s.plots.length,FARM_POS.length)).keys()].sort((a,b)=>FARM_POS[a][1]-FARM_POS[b][1]||a-b);   // 從後面往前畫
 const FARM_COMP=[108,80],FARM_SPR=[50,61];
 const farmP=i=>FARM_POS[i]||FARM_POS[FARM_POS.length-1];
@@ -4546,6 +4551,8 @@ let GREET_AT=0;function bondGreet(){if(!s||!s.hatched||s.sleeping||B||mode||s.ru
  const b=PC.bondTier(s.bond),O=ownerName();say(b>=5?`${O}！我一直在等你～💞`:b>=3?`${O}，你來了！好想你～`:`${O}～你來啦！`,{log:false})}
 setTimeout(bondGreet,1800);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(bondGreet,1200)});
 const TOURS=[
+ {id:'v210',t:'農地 20 塊、市場行情',new:['🌱 農地最多 20 塊（最後面那條土壟）','🛒 種子一次買 ×5、×10、買到最多','💰 所有食物都能賣，買來的收一半','📈 同一種一天賣太多會打折，明天恢復'],steps:[
+  {open:()=>closeModal(),wait:300,sel:'#bFarm',t:'💰 賣水果、食物',d:'種田 →「賣水果」：自己種的照原價，買來、摘來的收商店價一半。同一種一天賣超過 20 個打五折、50 個打兩五折，隔天恢復。',opt:1}]},
  {id:'v200',t:'選單分三頁',new:['📋 一般／🐾 幻獸／⚙️ 系統 三個分頁','🔊 音效、音樂、減少動畫改成開關','🏥 醫院搬到「冒險」裡，受傷時會亮'],steps:[
   {open:()=>closeModal(),wait:300,sel:'#bMenu',t:'⚙️ 新的選單',d:'選單分成「一般、幻獸、系統」三頁。音效、音樂改成開關；迎接新的蛋在「幻獸」頁。',opt:1},
   {open:()=>closeModal(),wait:300,sel:'#bAdv',t:'🏥 醫院',d:'醫院搬到「冒險」裡了，受傷時那顆按鈕會亮。',opt:1}]},
@@ -5161,7 +5168,7 @@ function fsInfo(){const F=PC.fishOf(s),R=PC.rodOf(s),now=Date.now();$('fsInfo').
  $('fsB1').innerHTML=`${I('bait')||'🪱'}<span>魚餌 ×${F.bait}</span>`;$('fsB2').innerHTML=`${I('bait2')||'✨'}<span>高級魚餌 ×${F.bait2}</span>`;$('fsB1').classList.toggle('on',!pr);$('fsB2').classList.toggle('on',pr);
  $('fsRod').innerHTML=`${I('rod_'+R.id)||'🎣'}<span>${R.name} ▾</span>`;$('fsCast').innerHTML=`🎣 按住蓄力，放開甩竿<br><small>拋一次用 1 個${pr?'高級魚餌':'魚餌'}、體力 −${CONFIG.fishing.energy}</small>`}
 /* V1.95 自己的魚池：魚會游、擺尾巴、轉身、吐泡泡；同種兩隻大魚會生小魚 */
-const PONDFISH={img:null,row:{f_creek:[0],f_carp:[3],f_catfish:[6],f_ayu:[8],f_rain:[7],f_koi:[2],f_dew:[4],f_sunset:[1],f_moon:[0,'hue-rotate(190deg) saturate(1.6) brightness(1.15)'],f_eel:[5],f_rainbow:[9],f_star:[11],f_king:[6,'brightness(.62) saturate(1.5) hue-rotate(-20deg)'],f_dragon:[10]},tint:{}};
+const PONDFISH={img:null,row:{f_creek:[0],f_carp:[0,'sepia(1) saturate(2.2) hue-rotate(-12deg) brightness(.85)'],f_catfish:[6,'saturate(.5) brightness(.75)'],f_ayu:[0,'sepia(1) saturate(1.6) hue-rotate(15deg) brightness(.95)'],f_rain:[0,'sepia(1) saturate(3) hue-rotate(175deg) brightness(1.05)'],f_koi:[2],f_dew:[8,'saturate(.9)'],f_sunset:[1,'hue-rotate(-15deg) saturate(1.1)'],f_moon:[0,'sepia(1) saturate(1.5) hue-rotate(185deg) brightness(1.25)'],f_eel:[6,'sepia(1) saturate(4) hue-rotate(5deg) brightness(1.35)'],f_rainbow:[9],f_star:[11],f_king:[6,'sepia(1) saturate(2.5) hue-rotate(220deg) brightness(.7)'],f_dragon:[10]},tint:{}};
 const PV={fish:[],bub:[],sel:-1};
 function pondSpr(k,fr){const R=PONDFISH.row[k]||[0];if(!PONDFISH.img){const im=new Image();im.src=SP('sprites/uik/pondfish.png');PONDFISH.img=im}const im=PONDFISH.img;if(!im.complete||!im.naturalWidth)return null;
  if(!R[1])return[im,fr*26,R[0]*15];const key=k;let c=PONDFISH.tint[key];if(!c){c=document.createElement('canvas');c.width=78;c.height=15;const x=c.getContext('2d');x.filter=R[1];x.drawImage(im,0,R[0]*15,78,15,0,0,78,15);PONDFISH.tint[key]=c}return[c,fr*26,0]}
@@ -5370,21 +5377,25 @@ function compostDialog(){const C=CONFIG.compost,on=PC.fertOn(s),pct=Math.round(s
  document.querySelectorAll('#modal canvas.picon').forEach(c=>paintIcon(c,c.dataset.icon))}
 function farmShop(){const F=CONFIG.farm,ep=PC.expandPrice(s);
  openModal('🛒 買種子、擴建',`<p>🪙 金幣 <b>${s.coins}</b></p><p class="small">普通 ${F.growBy[0]} 小時、🌟優良 ${F.growBy[1]} 小時、🔮稀有 ${F.growBy[2]} 小時、✨神奇 ${F.growBy[3]} 小時成熟${PC.hasSkill(s,'forest')?'（🌿草系幫忙，快 20%）':''}。稀有、神奇種子只能冒險打王拿到。</p>
- <div class="sellrow"><button class="selltile" id="fsb1"><canvas class="picon" data-icon="seed" data-s="3"></canvas><b>種子</b><span>綜合莓果</span><i>🪙${F.seedPrice}</i></button><button class="selltile" id="fsb2"><canvas class="picon" data-icon="seed2" data-s="3"></canvas><b>優良種子</b><span>藍莓草莓多</span><i>🪙${CONFIG.goodSeed.price}</i></button><button class="selltile" id="fsb3" ${ep?'':'disabled'}><canvas class="picon" data-icon="seed" data-s="3"></canvas><b>擴建田地</b><span>${ep?`第 ${s.plots.length+1} 格`:`已滿 ${F.maxPlots} 格`}</span><i>${ep?'🪙'+ep:'—'}</i></button><button class="selltile" id="fsb4" ${s.sprinkler||s.plots.length<F.sprinklerPlots?'disabled':''}><canvas id="fsb4c"></canvas><b>自動灑水器</b><span>${s.sprinkler?'已裝好 💦':s.plots.length<F.sprinklerPlots?`田 ${F.sprinklerPlots} 格解鎖`:'自動幫田澆水'}</span><i>${s.sprinkler?'✓':'🪙'+F.sprinkler}</i></button></div><p class="small">💧 種下要澆水才會長，長到一半會再口渴一次，澆一次 ⚡${F.waterEnergy}。⚡ 種一顆：普通 ${F.energy[0]}、優良 ${F.energy[1]}、稀有 ${F.energy[2]}、神奇 ${F.energy[3]}。</p><div class="err" id="fsbErr"></div>`);
+ <div class="sellrow"><button class="selltile" id="fsb1"><canvas class="picon" data-icon="seed" data-s="3"></canvas><b>種子</b><span>綜合莓果</span><i>🪙${F.seedPrice}</i></button><button class="selltile" id="fsb2"><canvas class="picon" data-icon="seed2" data-s="3"></canvas><b>優良種子</b><span>藍莓草莓多</span><i>🪙${CONFIG.goodSeed.price}</i></button><button class="selltile" id="fsb3" ${ep?'':'disabled'}><canvas class="picon" data-icon="seed" data-s="3"></canvas><b>擴建田地</b><span>${ep?`第 ${s.plots.length+1} 格`:`已滿 ${F.maxPlots} 格`}</span><i>${ep?'🪙'+ep:'—'}</i></button><button class="selltile" id="fsb4" ${s.sprinkler||s.plots.length<F.sprinklerPlots?'disabled':''}><canvas id="fsb4c"></canvas><b>自動灑水器</b><span>${s.sprinkler?'已裝好 💦':s.plots.length<F.sprinklerPlots?`田 ${F.sprinklerPlots} 格解鎖`:'自動幫田澆水'}</span><i>${s.sprinkler?'✓':'🪙'+F.sprinkler}</i></button></div>${[['seeds','種子',F.seedPrice],['seeds2','優良種子',CONFIG.goodSeed.price]].map(([k,n,P])=>{const mx=Math.floor(s.coins/P);return`<div class="slrow"><span class="sln"><b>${n}</b><br><small>有 ${s.inv[k]||0}・每顆 🪙${P}</small></span>${[5,10].map(q=>`<button class="btn" data-bs="${k}:${q}" ${mx<q?'disabled':''}>×${q}<small>🪙${q*P}</small></button>`).join('')}<button class="btn pri" data-bs="${k}:${mx}" ${mx<1?'disabled':''}>最多 ×${mx}</button></div>`}).join('')}<p class="small">💧 種下要澆水才會長，長到一半會再口渴一次，澆一次 ⚡${F.waterEnergy}。⚡ 種一顆：普通 ${F.energy[0]}、優良 ${F.energy[1]}、稀有 ${F.energy[2]}、神奇 ${F.energy[3]}。</p><div class="err" id="fsbErr"></div>`);
  document.querySelectorAll('#sheet canvas.picon').forEach(c=>paintIcon(c,c.dataset.icon));pixifyDom($('sheet'));
  const go=r=>{if(!r.ok){$('fsbErr').textContent='❌ '+r.msg;sfx('no');return}toast(r.msg);sfx('coin');save();renderUI();if(FMZ)fmInfo();farmShop()};
  {const c=$('fsb4c'),S=WATER_SPR.spr[0];c.width=S.width;c.height=S.height;c.style.height='36px';c.style.imageRendering='pixelated';c.getContext('2d').drawImage(S,0,0)}$('fsb4').onclick=()=>{const r=PC.buySprinkler(s);if(r.ok)sfx('level');go(r)};
- $('fsb1').onclick=()=>go(PC.buySeed(s));$('fsb2').onclick=()=>go(PC.buyItem(s,'seeds2'));$('fsb3').onclick=()=>go(PC.expandFarm(s))}
-function farmSell(){PC.fixFresh(s);const ks=PC.FRESH_KEYS.filter(k=>!['food','berry'].includes(k)||(s.inv.fresh[k]||0)>0);
- const tot=ks.reduce((t,k)=>t+(s.inv.fresh[k]||0)*CONFIG.sellFruit[k],0);
- openModal('💰 賣自己種的水果',`<p class="small">點水果賣 1 顆，下面可以一次賣 10 顆或全部賣掉。只有自己種出來的才能賣。</p><div class="sellrow">${ks.map(k=>{const c=s.inv.fresh[k]||0;return`<button class="selltile" data-sell="${k}" ${c?'':'disabled'}><canvas class="picon" data-icon="${CONFIG.foods[k].icon}" data-s="3"></canvas><b>${CONFIG.foods[k].name}</b><span>×${c}</span><i>🪙${CONFIG.sellFruit[k]}</i></button>`}).join('')}</div>
- ${ks.filter(k=>(s.inv.fresh[k]||0)>0).map(k=>{const c=s.inv.fresh[k];return`<div style="display:flex;align-items:center;gap:6px;margin-top:6px"><span style="flex:1;white-space:nowrap">${CONFIG.foods[k].name} ×${c}</span><button class="btn" data-selln="${k}:10" style="margin:0;padding:5px 10px" ${c<2?'disabled':''}>×10</button><button class="btn" data-selln="${k}:all" style="margin:0;padding:5px 10px">全部 🪙${c*CONFIG.sellFruit[k]}</button></div>`}).join('')}
- <button class="btn pri" id="fslAll" style="width:100%;margin-top:8px" ${tot?'':'disabled'}>💰 全部水果一次賣光（🪙${tot}）</button><div class="err" id="fslErr"></div>`);
- const sellN=(k,n)=>{let got=0,cnt=0;for(let i=0;i<n&&(s.inv.fresh[k]||0)>0;i++){const c0=s.coins,r=PC.sellFruit(s,k);if(!r.ok)break;got+=s.coins-c0;cnt++}return[cnt,got]};
- document.querySelectorAll('[data-selln]').forEach(b=>b.onclick=()=>{const[k,n]=b.dataset.selln.split(':'),[cnt,got]=sellN(k,n==='all'?1e9:10);if(!cnt)return;toast(`💰 賣了 ${cnt} 顆${CONFIG.foods[k].name}，+🪙${got}`);sfx('coin');save();renderUI();if(FMZ)fmInfo();farmSell()});
- $('fslAll').onclick=()=>{let C2=0,G2=0;for(const k of ks){const[c,g]=sellN(k,1e9);C2+=c;G2+=g}if(!C2)return;toast(`💰 全部賣光：${C2} 顆，+🪙${G2}`,3000);sfx('level');save();renderUI();if(FMZ)fmInfo();farmSell()};
+ $('fsb1').onclick=()=>go(PC.buySeed(s));document.querySelectorAll('[data-bs]').forEach(b=>b.onclick=()=>{const[k,q]=b.dataset.bs.split(':');let n=0,P=0;for(let i=0;i<+q;i++){const c0=s.coins,r=k==='seeds'?PC.buySeed(s):PC.buyItem(s,k);if(!r.ok)break;n++;P+=c0-s.coins}if(!n){$('fsbErr').textContent='❌ 金幣不夠';sfx('no');return}toast(`🌱 買了 ${n} 顆${k==='seeds'?'種子':'優良種子'}（−🪙${P}）`);sfx('coin');save();renderUI();if(FMZ)fmInfo();farmShop()});$('fsb2').onclick=()=>go(PC.buyItem(s,'seeds2'));$('fsb3').onclick=()=>go(PC.expandFarm(s))}
+function farmSell(){PC.fixFresh(s);const now=Date.now(),M=PC.marketOf(s,now),FK=Object.keys(CONFIG.foods);
+ const frC=k=>(s.inv.fresh&&s.inv.fresh[k])||0,otC=k=>Math.max(0,(s.inv[k]||0)-frC(k));
+ const est=(k,fr,n)=>{const sold0=M.sold[k]||0;let t=0;for(let i=0;i<n;i++){M.sold[k]=sold0+i;t+=PC.sellPrice(s,k,fr,now)}M.sold[k]=sold0;if(!M.sold[k])delete M.sold[k];return t};
+ const rowOf=(k,fr)=>{const c=fr?frC(k):otC(k);if(!c)return'';const F=CONFIG.foods[k],pr=PC.sellPrice(s,k,fr,now),rt=PC.marketRate(s,k,now);
+  return`<div class="slrow"><canvas class="picon" data-icon="${F.icon}" data-s="2"></canvas><span class="sln"><b>${F.name}</b> ×${c}<br><small>每個 🪙${pr}${rt<1?` <em class="mkdn">行情 ${rt===.5?'五折':'兩五折'}</em>`:''}</small></span><button class="btn" data-sl="${k}:${fr?1:0}:1">×1</button><button class="btn" data-sl="${k}:${fr?1:0}:10" ${c<2?'disabled':''}>×10</button><button class="btn pri" data-sl="${k}:${fr?1:0}:all">全部<small>🪙${est(k,fr,c)}</small></button></div>`};
+ const fr=FK.map(k=>rowOf(k,true)).join(''),ot=FK.map(k=>rowOf(k,false)).join('');
+ const sold=Object.entries(M.sold).filter(([k,n])=>n>0&&CONFIG.foods[k]);
+ openModal('💰 賣水果、食物',`<p class="small">📈 <b>今天行情</b>：同一種一天賣超過 ${CONFIG.market.steps[0][0]} 個打五折、超過 ${CONFIG.market.steps[1][0]} 個打兩五折，明天恢復。${sold.length?'<br>今天已賣：'+sold.map(([k,n])=>`${CONFIG.foods[k].name} ${n}`).join('、'):''}</p>
+<p class="sellh">🌟 自己種的</p>${fr||'<p class="small">還沒有自己種的水果。</p>'}
+<p class="sellh" style="margin-top:10px">🧺 其他（買的、摘的、送的）<span class="small">收商店價一半</span></p>${ot||'<p class="small">沒有其他食物可以賣。</p>'}<div class="err" id="fslErr"></div>`);
  document.querySelectorAll('#sheet canvas.picon').forEach(c=>paintIcon(c,c.dataset.icon));pixifyDom($('sheet'));
- document.querySelectorAll('[data-sell]').forEach(b=>b.onclick=()=>{const r=PC.sellFruit(s,b.dataset.sell);if(!r.ok){$('fslErr').textContent='❌ '+r.msg;return}toast(r.msg);sfx('coin');save();renderUI();if(FMZ)fmInfo();farmSell()})}
+ document.querySelectorAll('[data-sl]').forEach(b=>b.onclick=()=>{const[k,f,n]=b.dataset.sl.split(':'),fresh=f==='1';let cnt=0,got=0;const N=n==='all'?1e9:+n;
+  for(let i=0;i<N;i++){const r=PC.sellFruit(s,k,Date.now(),fresh);if(!r.ok)break;cnt++;got+=r.price}
+  if(!cnt){$('fslErr').textContent='❌ 沒有可以賣的了';sfx('no');return}toast(`💰 賣了 ${cnt} 個${CONFIG.foods[k].name}，+🪙${got}`);sfx('coin');save();renderUI();if(FMZ)fmInfo();farmSell()})}
 
 /* 🛒 釣具店 */
 function fishShop(){const F=PC.fishOf(s),C=CONFIG.fishing,cur=PC.RODS.findIndex(r=>r.id===F.rod);

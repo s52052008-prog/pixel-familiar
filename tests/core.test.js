@@ -194,7 +194,15 @@ t('canAct 只檢查不改變狀態', () => { const s = hatched(); s.hunger = 50;
 // V1.19：難度與食物
 t('多種食物：魚是水系愛吃的（心情 +10、經驗 +5），體力 +20，吃完留下魚骨', () => { const s = hatched(); s.route = 'tide'; s.hunger = 30; s.mood = 50; s.energy = 50; s.inv.fish = 1; const r = C.act(s, 'feed', T0, 'fish'); assert.ok(r.ok && r.fav); assert.equal(r.left, 'fbone'); assert.equal(s.inv.fish, 0); assert.equal(s.hunger, 50); assert.equal(s.mood, 60); assert.equal(s.energy, 70); assert.equal(s.xp, 10); });
 t('火系不愛吃魚、愛吃肉排；蛋糕大家都愛', () => { const s = hatched(); s.route = 'flame'; s.hunger = 10; s.coins = 999; assert.ok(!C.act(s, 'feed', T0, 'fish').fav); assert.ok(C.act(s, 'feed', T0, 'meat').fav); assert.ok(C.act(s, 'feed', T0, 'cake').fav); });
-t('只有自己種的水果能賣 15 元；田從 3 格擴建到 9 格（90／150／300／500／700／999）', () => { const s = hatched(); s.coins = 0; assert.ok(!C.sellFruit(s, 'food').ok); C.plant(s, 0, T0, () => 0); C.harvest(s, 0, T0 + 2 * H, () => 0); assert.ok(C.sellFruit(s, 'cranberry').ok); assert.ok(C.sellFruit(s, 'cranberry').ok); assert.equal(s.coins, 30); assert.ok(!C.sellFruit(s, 'cranberry').ok); s.coins = 2739; for (const p of [90, 150, 300, 500, 700, 999]) { assert.equal(C.expandPrice(s), p); assert.ok(C.expandFarm(s).ok); } assert.equal(s.plots.length, 9); assert.equal(s.coins, 0); assert.ok(!C.expandFarm(s).ok); const r = C.sanitize(JSON.parse(JSON.stringify(s)), T0); assert.equal(r.plots.length, 9); });
+t('自己種的水果賣 15 元、買來的蘋果只收一半 5 元；田從 3 格擴建到 9 格（90／150／300／500／700／999）', () => { const s = hatched(); s.inv.food = 1; s.inv.fresh.food = 0; s.coins = 0; { const r = C.sellFruit(s, 'food', T0); assert.ok(r.ok); assert.equal(r.price, 5); } assert.ok(!C.sellFruit(s, 'food', T0).ok); s.coins = 0; s.market = null; C.plant(s, 0, T0, () => 0); C.harvest(s, 0, T0 + 2 * H, () => 0); assert.ok(C.sellFruit(s, 'cranberry').ok); assert.ok(C.sellFruit(s, 'cranberry').ok); assert.equal(s.coins, 30); assert.ok(!C.sellFruit(s, 'cranberry').ok); s.coins = 2739; for (const p of [90, 150, 300, 500, 700, 999]) { assert.equal(C.expandPrice(s), p); assert.ok(C.expandFarm(s).ok); } assert.equal(s.plots.length, 9); assert.equal(s.coins, 0); assert.ok(!C.expandFarm(s).ok); const r = C.sanitize(JSON.parse(JSON.stringify(s)), T0); assert.equal(r.plots.length, 9); });
+t('V2.1 市場行情：同一種一天賣超過 20 個打五折、50 個打兩五折，隔天恢復；田最多 20 格', () => {
+  const s = hatched(); s.inv.strawberry = 60; s.inv.fresh.strawberry = 60; s.coins = 0;
+  for (let i = 0; i < 20; i++) assert.equal(C.sellFruit(s, 'strawberry', T0).price, 30);
+  for (let i = 0; i < 30; i++) assert.equal(C.sellFruit(s, 'strawberry', T0).price, 15);
+  assert.equal(C.sellFruit(s, 'strawberry', T0).price, 8); assert.equal(C.sellFruit(s, 'strawberry', T0 + 24 * H).price, 30);
+  const r = C.sanitize(JSON.parse(JSON.stringify(s)), T0 + 24 * H); assert.equal(r.market.sold.strawberry, 1);
+  s.coins = 1e6; while (C.expandFarm(s).ok); assert.equal(s.plots.length, 20); assert.equal(C.expandPrice(s), null);
+});
 t('V1.85 經驗火種：第一次打倒第 10 關大王拿到、只有一個；交給一隻帶著，沒上場也分 70% 經驗；舊的火種換金幣', () => {
   const s = hatched(); s.energy = 100; s.adv.stage = 10; s.coins = 0; C.startAdventure(s, 10, T0); const r = C.finishAdventure(s, 10, 'win', true, T0, () => .99); assert.ok(r.ember && s.emberOwned);
   const r2 = C.finishAdventure(s, 10, 'win', true, T0, () => .99); assert.ok(!r2.ember);

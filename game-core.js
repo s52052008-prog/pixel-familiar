@@ -54,7 +54,7 @@ const CONFIG = {
     rateX: [1, 1.25, 1.5, 1.8, 2.2, 3], capH: [12, 14, 16, 18, 20, 24], coreStages: [15, 20, 25, 30], corePrice: 1000 },   // V1.43 小豬撲滿等級 1～6：第 15／20／25／30 關王各掉一個核心碎片（+1 級），商店核心 1000 元（唯一，+1 級）   // 存錢筒（被動收入）：每小時 0.5＋等級×0.25（最多算到 Lv.30），最多存 12 小時
   loveNest: { cost: 300, cooldownH: 12, mood: 10 },          // 愛的小窩：買一次，成年期以上的一公一母可以進去生蛋
   pair: { rate: .5, advMinEnergy: 20, foeHp: 1.5, xpShare: .6 },   // 第二隻一起出來：狀態變化速度減半；第二隻分到 6 成經驗（V1.79 起一起冒險改成敵人也兩隻，foeHp 不再使用）
-  farm: { plots: 3, maxPlots: 15, expand: [90, 150, 300, 500, 700, 999, 1300, 1700, 2200, 2800, 3500, 4500],   /* V1.95 最多 15 格 */   /* V1.64 開始 3 格，最多 9 格 */ growHours: 2, growBy: [2, 3, 6, 12], fruitMin: 2, fruitMax: 3, freshHours: 6, rotHours: 24, xp: 5, forest: 3, seedPrice: 5, energy: [3, 5, 7, 10], waterEnergy: 2, sprinkler: 2000, sprinklerPlots: 6 },   // V1.90 種一顆要花體力；種下要澆水才會長，長到一半會再口渴一次；田 6 格以上能買自動灑水器   // 收成：蘋果、莓果各隨機 1～2 顆；田可以花錢擴建到 6 格     // 種植：GDD「種子、2h、產 2 食物、XP+5、森+3」
+  farm: { plots: 3, maxPlots: 20, expand: [90, 150, 300, 500, 700, 999, 1300, 1700, 2200, 2800, 3500, 4500, 5500, 6500, 7500, 8500, 10000],   /* V2.1 最多 20 格 */   /* V1.95 最多 15 格 */   /* V1.64 開始 3 格，最多 9 格 */ growHours: 2, growBy: [2, 3, 6, 12], fruitMin: 2, fruitMax: 3, freshHours: 6, rotHours: 24, xp: 5, forest: 3, seedPrice: 5, energy: [3, 5, 7, 10], waterEnergy: 2, sprinkler: 2000, sprinklerPlots: 6 },   // V1.90 種一顆要花體力；種下要澆水才會長，長到一半會再口渴一次；田 6 格以上能買自動灑水器   // 收成：蘋果、莓果各隨機 1～2 顆；田可以花錢擴建到 6 格     // 種植：GDD「種子、2h、產 2 食物、XP+5、森+3」
   goals: { perDay: 3, coins: [15, 30, 50], maxLv: 10, needPerLv: .2, rewardPerLv: .2 },   // 每天 ★／★★／★★★ 三個；每天 3 個都完成，任務等級 +1（更難、獎勵更好）
   candy: { price: 500, mood: 20, hunger: 10 },   // V1.39：星星糖 200 金幣，吃了直接升 1 級（不受屬性經驗加成影響）
   core: { rotMin: 10, moodPerHour: 4, max: 8 },
@@ -230,6 +230,7 @@ const CONFIG = {
     cake:  { name: '蛋糕', icon: 'cake',  hunger: 10, mood: 20, energy: 10, xp: 5, price: 25, left: null,   fav: ['flame', 'tide', 'forest', 'earth', 'bird', 'elec', 'metal'] }
   },
   sellFruit: { food: 15, berry: 15, cranberry: 15, blueberry: 20, strawberry: 30 },
+  market: { steps: [[20, 1], [50, .5], [Infinity, .25]], otherRate: .5 },   // V2.1 市場行情：同一種一天賣超過 20 個打五折、50 個打兩五折；不是自己種的收商店價一半
   freshBonus: { energy: 5 },               // 自己種的水果品質好：吃了體力再 +5
   acc: {   // V1.88 寵物裝飾：friends＝加幾位好友送、price＝商店價錢
     santa: { slot: 'head', friends: 1 }, mushhat: { slot: 'head', dex: 'mush' }, bow: { slot: 'head', friends: 2 }, tophat: { slot: 'head', friends: 3 }, crown: { slot: 'head', friends: 5 },
@@ -499,6 +500,7 @@ function sanitize(o, now = Date.now()) {
   { const F = o.fish && typeof o.fish === 'object' ? o.fish : {}, cnt = m => { const q = {}; if (m && typeof m === 'object') for (const k in m) if ((FISH[k] || JUNK[k]) && Number.isFinite(+m[k]) && +m[k] > 0) q[k] = int(m[k], 0, 0, 9999); return q; };   // V1.83 釣魚
     r.pondBorn = Array.isArray(o.pondBorn) ? o.pondBorn.filter(k => FISH[k]).slice(-6) : [];
     r.fish = { rods: Array.isArray(F.rods) ? F.rods.filter(k => RODS.some(x => x.id === k)) : undefined, rod: RODS.some(x => x.id === F.rod) ? F.rod : 'bamboo', bait: int(F.bait, 0, 0, 9999), bait2: int(F.bait2, 0, 0, 9999), raw: cnt(F.raw), cooked: cnt(F.cooked), dex: cnt(F.dex), junk: cnt(F.junk), zap: Array.isArray(F.zap) && typeof F.zap[0] === 'string' ? [F.zap[0], int(F.zap[1], 0, 0, 99)] : ['', 0] }; }
+  { const M = o.market && typeof o.market === 'object' ? o.market : {}; r.market = { day: typeof M.day === 'string' ? M.day.slice(0, 10) : '', sold: {} }; if (M.sold && typeof M.sold === 'object') for (const k of Object.keys(CONFIG.foods)) { const v = int(M.sold[k], 0, 0, 99999); if (v) r.market.sold[k] = v; } }
   { const P = o.pond && typeof o.pond === 'object' ? o.pond : {}, cap = int(P.cap, CONFIG.pond.cap, CONFIG.pond.cap, CONFIG.pond.max); r.pond = { cap, fish: (Array.isArray(P.fish) ? P.fish : []).filter(f => f && FISH[f.k]).slice(0, cap).map(f => ({ k: f.k, at: num(f.at, now, 0, now), b: f.b ? 1 : 0 })), last: {} }; if (P.last && typeof P.last === 'object') for (const k in P.last) if (FISH[k]) r.pond.last[k] = num(P.last[k], 0, 0, now); }   // V1.95 魚池
   { const L = o.loot && typeof o.loot === 'object' ? o.loot : {}; r.loot = { fossils: {} }; for (const k in GOODS) r.loot[k] = int(L[k], 0, 0, 9999); if (L.fossils && typeof L.fossils === 'object') for (const k in FOSSILS) if (L.fossils[k]) r.loot.fossils[k] = 1; }
   r.bush = { at: o.bush && typeof o.bush === 'object' ? num(o.bush.at, now, 0, now) : now };
@@ -1463,12 +1465,22 @@ const eggPrice = st => CONFIG.eggPrice[Math.min(CONFIG.eggPrice.length - 1, st.e
 function buyEgg(st) { if (!freeEls(st).length) return { ok: false, msg: FULL_ELS }; const p = eggPrice(st); if (st.coins < p) return { ok: false, msg: `金幣不足（新的蛋要 ${p} 金幣）` }; st.coins -= p; st.eggBuys = (st.eggBuys || 0) + 1; return { ok: true, price: p }; }
 function fixFresh(st) { const f = st.inv.fresh || (st.inv.fresh = {}); for (const k of FRESH_KEYS) f[k] = Math.min(f[k] || 0, st.inv[k] || 0); }
 /* 賣自己種的水果（一顆 15 元）。商店買來的不能賣，避免買低賣高 */
-function sellFruit(st, kind) {
-  fixFresh(st); const price = CONFIG.sellFruit[kind];
-  if (!price) return { ok: false, msg: '這個不能賣' };
-  if ((st.inv.fresh[kind] || 0) < 1) return { ok: false, msg: '只能賣自己種出來的水果喔' };
-  st.inv[kind]--; st.inv.fresh[kind]--; st.coins += price;
-  return { ok: true, msg: `賣掉 1 個${CONFIG.foods[kind].name}，+${price} 金幣` };
+function marketOf(st, now = Date.now()) { const d = dayKey(now); if (!st.market || st.market.day !== d) st.market = { day: d, sold: {} }; return st.market; }
+function marketRate(st, kind, now = Date.now()) { const n = marketOf(st, now).sold[kind] || 0; for (const [lim, r] of CONFIG.market.steps) if (n < lim) return r; return .25; }
+/* V2.1 賣的價錢：自己種的照 sellFruit，其他（買的、摘的、送的）收商店價一半；再乘上今天的行情 */
+function sellPrice(st, kind, fresh, now = Date.now()) {
+  const F = CONFIG.foods[kind]; if (!F) return 0;
+  const base = fresh && CONFIG.sellFruit[kind] ? CONFIG.sellFruit[kind] : Math.max(1, Math.floor(F.price * CONFIG.market.otherRate));
+  return Math.max(1, Math.round(base * marketRate(st, kind, now)));
+}
+function sellFruit(st, kind, now = Date.now(), fresh = null) {
+  fixFresh(st); if (!CONFIG.foods[kind]) return { ok: false, msg: '這個不能賣' };
+  const have = st.inv[kind] || 0, fr = (st.inv.fresh && st.inv.fresh[kind]) || 0;
+  if (have < 1) return { ok: false, msg: `沒有${CONFIG.foods[kind].name}了` };
+  if (fresh === null) fresh = fr > 0; if (fresh && fr < 1) return { ok: false, msg: '沒有自己種的了' }; if (!fresh && have - fr < 1) return { ok: false, msg: '只剩自己種的了' };
+  const price = sellPrice(st, kind, fresh, now); st.inv[kind]--; if (fresh) st.inv.fresh[kind]--; st.coins += price;
+  const M = marketOf(st, now); M.sold[kind] = (M.sold[kind] || 0) + 1;
+  return { ok: true, price, msg: `賣掉 1 個${CONFIG.foods[kind].name}，+${price} 金幣` };
 }
 /* 擴建田地：第 4、5、6 格 */
 function expandFarm(st) {
@@ -1904,7 +1916,7 @@ const API = { cuddle, pondOf, pondPut, pondTake, pondExpand, pondBreed, pondAdul
   eqStats, eqApply, accUpgrade, eqGift,
   plotState, plant, harvest, water, thirstyPlots, rainWater, isWet, buyComposter, useFert, fertOn, bondGift, spotCond, spotReady, spotWait, visitSpot, spotBless, elOfPet, ownedEls, freeEls, fixEggEl, buySprinkler, buySeed, buyDecor, placeDecor, loungeTick, upgradeLounge, helpSearch, lureFood, mushTick, pickMush, mushSell, mushCook, mushEat, MUSH_KEYS, MUSH_BUFFS, buyItem, useCandy,
   toNextLv, lvBase, piggyRateOf, fosterOut, fosterBack, buyFusionHouse, MAX_LV, foeFighter, releasePet, PET_NAMES, CORE_KINDS, LEFT_NAME, guideStep, guideDo, fosterSwap, whereIs, inNest, loveTick, moveOut, eggReady, lostPets, recallLost, ownedIds, talLv, talentOn, bossTalOn, bossSeen, eliteBonus, hasHeritage, eggPrice, buyEgg, pigLevel, buyPigCore, piggyRate, piggyCap, collectPiggy, placeBed2, canAwaken, awaken, playedRoutes, unplayedRoutes, seedForEl, ascendInfo, taskOf, counterSnap, canAct, addCore, clearCore, isRotten, finishBallGame, snapshotPet, sexOfId, bringOut, sendIn, switchPair, pairCanJoin, pairAdventureCost, pairGain, pairStages, buyLoveNest, lovePartners, canLove, love, isAdult, sanitizePet, denCap, petCount, upgradeDen, moveToDen, swapPet, GOALS, goalsFor, ensureGoals, track, claimGoal,
-  trainBonus, buffFighter, FISH, JUNK, GOODS, FOSSILS, RODS, SKILL, SLOT_NAME, WEATHER_NAME, fishSlot, bushBerries, pickBerries, fishOf, lootOf, rodOf, skillPets, hasSkill, fossilLuck, fishPool, buyBait, buyRod, selectRod, allPets, giveEmber, emberShare, setTeam, TRAIN_TIER, trainLvOf, trainTier, trainLvUp, castLine, landFish, fishFood, eatFish, cookFish, sellFish, runSkills, growHoursOf,  useSoup, canTrain, startTrain, finishTrain, trainXp, pickFruit, FRESH_KEYS, ITEM_NAME, ELEM, BEATS, elemMult, AREA_ROUTE, ROUTE_CH, battleCharge, battleBond, canBond, expectDamage, bondBoost, rps, RPS, goalText, goalReward, goalNeed, comeHome, trait, traitOf, washCost, sellFruit, expandFarm, expandPrice, useEmber, fixFresh, digest, canAdventure, startAdventure, weatherAt, weatherFx, pickCrave, ensureCrave, markSeen, growTree, dropApple, pickApple, mkFighter, foeFor, damage, finishAdventure, canBreed, breed, addXP };
+  marketOf, marketRate, sellPrice, trainBonus, buffFighter, FISH, JUNK, GOODS, FOSSILS, RODS, SKILL, SLOT_NAME, WEATHER_NAME, fishSlot, bushBerries, pickBerries, fishOf, lootOf, rodOf, skillPets, hasSkill, fossilLuck, fishPool, buyBait, buyRod, selectRod, allPets, giveEmber, emberShare, setTeam, TRAIN_TIER, trainLvOf, trainTier, trainLvUp, castLine, landFish, fishFood, eatFish, cookFish, sellFish, runSkills, growHoursOf,  useSoup, canTrain, startTrain, finishTrain, trainXp, pickFruit, FRESH_KEYS, ITEM_NAME, ELEM, BEATS, elemMult, AREA_ROUTE, ROUTE_CH, battleCharge, battleBond, canBond, expectDamage, bondBoost, rps, RPS, goalText, goalReward, goalNeed, comeHome, trait, traitOf, washCost, sellFruit, expandFarm, expandPrice, useEmber, fixFresh, digest, canAdventure, startAdventure, weatherAt, weatherFx, pickCrave, ensureCrave, markSeen, growTree, dropApple, pickApple, mkFighter, foeFor, damage, finishAdventure, canBreed, breed, addXP };
 Object.assign(API, { EARN_NAME, SPEND_NAME, BADGES, BADGE, statsOf, statAdd, statVal, checkBadges, playTick, weekKey, sumOf }); wrapStats(API);
 if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.PFCore = API;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
