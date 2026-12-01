@@ -60,7 +60,7 @@ textarea{width:100%;height:64px;font-size:11px;border-radius:8px;margin-top:6px}
 <div id="cloud">☁️ 連線中…</div>
 <div class="stage"><div id="cvw"><canvas id="cv" width="240" height="240"></canvas>
  <div class="cvb l"><button id="bUndo">↩️</button></div>
- <div class="cvb r"><button id="bZo" class="zb">🔍－</button><button id="bZi" class="zb">🔍＋</button><button id="bFace">↔️</button><button id="bGuide">📐</button></div>
+ <div class="cvb r"><button id="bZo" class="zb">🔍－</button><button id="bZi" class="zb">🔍＋</button><button id="bAnim" title="看動起來">▶</button><button id="bFace">↔️</button><button id="bGuide">📐</button></div>
  <div id="lock">🔒 已完成<button id="bUnlock">🔓 解鎖再改</button></div></div></div>
 <div id="hint"></div>
 <div class="seg" id="modes"><button data-mode="acc"><b>🎀</b>裝飾</button><button data-mode="head"><b>🧠</b>頭型</button><button data-mode="mouth"><b>👄</b>嘴巴</button><button data-mode="draw"><b>🖌️</b>修圖</button></div>
@@ -139,7 +139,7 @@ function baseHint(){$('hint').textContent=locked()?'🔒 已完成：要改請�
 /* ---------- 錨點、畫裝飾 ---------- */
 function anchor(k){const T=TAB[k];return{ht:T.ht,cx:T.cx,hw:T.hw,ey:T.ey,ex0:T.cx-T.ew/2,ex1:T.cx+T.ew/2,ny:T.ey+(T.ey-T.ht)*.95+1,mouth:T.ey+Math.max(3,(T.ey-T.ht)*.45)+(T.my||0),mcx:T.cx+(T.mx||0),bot:45}}
 const getF=(k,id)=>{const F=(FIX[k]&&FIX[k][id])||[];while(F.length<5)F.push(0);return F};
-function drawAcc(c,k,x,y,w,fl,list,layer){const A=anchor(k),s=w/CELL;for(const id of list){const it=ACC[id],im=it&&IMG[it.img];if(!im)continue;const F=getF(k,id),fr=F[3]===1?1:F[3]===-1?0:(FR[id]??it.front??1);if(layer==='back'&&fr>=1)continue;if(layer==='front'&&fr<=0)continue;
+function drawAcc(c,k,x,y,w,fl,list,layer){const A=ANC_OVR||anchor(k),s=w/CELL;for(const id of list){const it=ACC[id],im=it&&IMG[it.img];if(!im)continue;const F=getF(k,id),fr=F[3]===1?1:F[3]===-1?0:(FR[id]??it.front??1);if(layer==='back'&&fr>=1)continue;if(layer==='front'&&fr<=0)continue;
  let aw,cx,by;
  if(it.slot==='head'){aw=A.hw*it.w;cx=A.cx+(it.side||0)*A.hw+(it.dx||0)*aw;const ah0=im.height*(aw/im.width);by=Math.min(A.ht+ah0*it.sink,A.ey-(it.side?0:2))}
  else if(it.slot==='face'){aw=Math.max(A.ex1-A.ex0+5,A.hw*.62);cx=A.cx;by=A.ey+im.height*(aw/im.width)*.55}
@@ -153,7 +153,71 @@ function drawAcc(c,k,x,y,w,fl,list,layer){const A=anchor(k),s=w/CELL;for(const i
  c.save();c.imageSmoothingEnabled=false;c.translate(px+dw/2,py+dh);if(fl)c.scale(-1,1);{const rr=(F[4]||0)+(it.rot||0);if(rr)c.rotate(rr*Math.PI/180)}c.drawImage(im,0,sy,im.width,sh,-dw/2,-dh+oy,dw,oh);c.restore()}}
 function drawMouth(c,k,x,y,s,fl){const A=anchor(k),mx=fl?CELL-A.mcx:A.mcx,ox=Math.round(mx)-2,oy=Math.round(A.mouth+1)-2,P=(a,b,w,h,col)=>{c.fillStyle=col;c.fillRect(x+a*s,y+b*s,w*s,h*s)};P(ox,oy,5,4,'#2a0a0a');P(ox+1,oy-1,3,6,'#2a0a0a');P(ox+1,oy,3,3,'#7a1a2a');P(ox+1,oy+2,3,1,'#e8607a')}
 const lst=()=>ACC[cur.acc]?[cur.acc]:[];
-function paint(c,k,x,y,w,fl,list,mouth){const im=petCv(k,'o');if(!im)return;drawAcc(c,k,x,y,w,fl,list,'back');c.save();c.imageSmoothingEnabled=false;if(fl){c.translate(x+w,y);c.scale(-1,1);c.drawImage(im,0,0,w,w)}else c.drawImage(im,x,y,w,w);c.restore();drawAcc(c,k,x,y,w,fl,list,'front');if(mouth)drawMouth(c,k,x,y,w/CELL,fl)}
+function paint(c,k,x,y,w,fl,list,mouth){const im=ANIM_IM||petCv(k,'o');if(!im)return;drawAcc(c,k,x,y,w,fl,list,'back');c.save();c.imageSmoothingEnabled=false;if(fl){c.translate(x+w,y);c.scale(-1,1);c.drawImage(im,0,0,w,w)}else c.drawImage(im,x,y,w,w);c.restore();drawAcc(c,k,x,y,w,fl,list,'front');if(mouth)drawMouth(c,k,x,y,w/CELL,fl)}
+
+/* ---------- ▶ 看動起來：跟遊戲一樣的動作（站、眨眼、開心、跳、吃、睡），裝飾跟著頭跑 ---------- */
+const FRAMES={
+ idle0:{},idle1:{sx:1.04,sy:.94},blink:{eye:'blink'},
+ eat0:{mouth:'open'},eat1:{mouth:'chew',eye:'happy',sx:1.05,sy:.95},eat2:{mouth:'o',eye:'happy'},
+ jump0:{sx:1.14,sy:.84,eye:'happy'},jump1:{sx:.92,sy:1.1,dy:-6,eye:'happy',mouth:'open',feet:'tuck',wing:1},
+ jump2:{sx:.96,sy:1.04,dy:-11,eye:'happy',mouth:'open',feet:'tuck',tail:1,wing:1},
+ wash0:{dx:-1,eye:'squint',mouth:'o',tail:1},wash1:{dx:1,eye:'squint',mouth:'o'},
+ sleep0:{eye:'sleep',mouth:'flat',sx:1.05,sy:.93},sleep1:{eye:'sleep',mouth:'flat',sx:1.09,sy:.89},
+ happy0:{eye:'happy',mouth:'open',blush:1,tail:1,wing:1},happy1:{eye:'happy',blush:1,sx:1.04,sy:.95},
+ sad0:{eye:'sad',mouth:'flat'},sad1:{eye:'sad',mouth:'flat',sx:1.04,sy:.95},
+ tired0:{eye:'tired',mouth:'flat',sx:1.04,sy:.95},tired1:{eye:'tired',mouth:'o',sx:1.07,sy:.92},
+ shy0:{eye:'happy',mouth:'flat',blush:2,dx:-1}
+};
+const CLOSED_EYES=new Set(['blink','happy','sleep','squint','tired']);const SQ_CACHE=new Map();
+function seamPick(cost,k){const c=cost.slice(),out=new Set();for(let n=0;n<k;n++){let b=-1;for(let i=0;i<c.length;i++)if(!out.has(i)&&(b<0||c[i]<c[b]))b=i;if(b<0)break;out.add(b);if(b>0)c[b-1]+=1e6;if(b<c.length-1)c[b+1]+=1e6}return out}
+function seamMap(cost,dst){const n=cost.length;if(dst===n)return[...Array(n).keys()];const m=[];
+ if(dst<n){const del=seamPick(cost,n-dst);for(let i=0;i<n;i++)if(!del.has(i))m.push(i)}else{const dup=seamPick(cost,Math.min(n,dst-n));for(let i=0;i<n;i++){m.push(i);if(dup.has(i))m.push(i)}while(m.length<dst)m.push(n-1)}
+ return m}
+function squashArt(im,bx,w,h){const ck=im,k=w+'x'+h;let byIm=SQ_CACHE.get(ck);if(!byIm){byIm={};SQ_CACHE.set(ck,byIm)}if(byIm[k])return byIm[k];
+ const sw=bx.right-bx.left,sh=46-bx.top,src=im.getContext?im:(()=>{const q=document.createElement('canvas');q.width=CELL;q.height=CELL;q.getContext('2d').drawImage(im,0,0);return q})();
+ const d=src.getContext('2d').getImageData(bx.left,bx.top,sw,sh).data,P=(x,y)=>(y*sw+x)*4,df=(i,j)=>Math.abs(d[i]-d[j])+Math.abs(d[i+1]-d[j+1])+Math.abs(d[i+2]-d[j+2])+Math.abs(d[i+3]-d[j+3])*2;
+ const rc=[],cc=[];
+ for(let y=0;y<sh;y++){let up=0,dn=0;for(let x=0;x<sw;x++){if(y>0)up+=df(P(x,y),P(x,y-1));if(y<sh-1)dn+=df(P(x,y),P(x,y+1))}rc.push(Math.min(y>0?up:1e9,y<sh-1?dn:1e9)+(y>=sh-2?5e5:0))}   // 腳底那兩行不要動
+ for(let x=0;x<sw;x++){let l=0,r=0;for(let y=0;y<sh;y++){if(x>0)l+=df(P(x,y),P(x-1,y));if(x<sw-1)r+=df(P(x,y),P(x+1,y))}cc.push(Math.min(x>0?l:1e9,x<sw-1?r:1e9))}
+ const rm=seamMap(rc,h),cm=seamMap(cc,w),c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d'),o=g.createImageData(w,h);
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){const s=P(cm[x],rm[y]),t=(y*w+x)*4;o.data[t]=d[s];o.data[t+1]=d[s+1];o.data[t+2]=d[s+2];o.data[t+3]=d[s+3]}
+ g.putImageData(o,0,0);return byIm[k]=c}
+const ART_TOP=new Map();function artBox(im){if(ART_TOP.has(im))return ART_TOP.get(im);const c=im.getContext?im:(()=>{const k=document.createElement('canvas');k.width=CELL;k.height=CELL;k.getContext('2d').drawImage(im,0,0);return k})();
+ const d=c.getContext('2d').getImageData(0,0,CELL,CELL).data;let top=CELL,left=CELL,right=0;for(let y=0;y<CELL;y++)for(let x=0;x<CELL;x++)if(d[(y*CELL+x)*4+3]){top=Math.min(top,y);left=Math.min(left,x);right=Math.max(right,x+1)}
+ const b={top,left,right};ART_TOP.set(im,b);return b}
+function drawArtFrame(ctx,A,F,fr,ox,key){
+ const im=CLOSED_EYES.has(fr.eye)?A.closed:A.open;
+ const bx=artBox(im),aw=bx.right-bx.left,ah=46-bx.top;   // 壓扁／拉長時不要超出 48×48 格子（左右、上方）
+ const sx=Math.min(fr.sx||1,Math.max(1,(CELL-2)/aw)),sy=Math.min(fr.sy||1,Math.max(1,46/ah)),w=Math.round(CELL*sx),h=Math.round(CELL*sy),dy=Math.round((fr.dy||0)*.8);
+ const base=Math.round(46-46*sy),top=Math.floor(bx.top*sy),dyIn=Math.max(dy,-(base+top));   // 跳太高會超出格子：格子內只移到頂，剩下的高度畫的時候再往上移
+ const ddx=aw*sx>CELL-4?0:(fr.dx||0),x=ox+Math.round(24-w/2)+ddx,y=base+dyIn;   // 很寬的造型就不左右晃，免得被切到   // 以腳底中央為錨點壓扁／拉長
+ ctx.save();ctx.beginPath();ctx.rect(ox,0,CELL,CELL);ctx.clip();
+ const cw=Math.max(1,Math.round((bx.right-bx.left)*w/CELL)),chh=Math.max(1,Math.round((46-bx.top)*h/CELL)),sq=squashArt(im,bx,cw,chh);
+ ctx.drawImage(sq,x+Math.round(bx.left*w/CELL),y+Math.round(46*h/CELL)-chh);
+ if(fr.eye==='sad'||fr.eye==='tired'){ctx.globalCompositeOperation='source-atop';ctx.fillStyle='rgba(40,60,120,.22)';ctx.fillRect(ox,0,CELL,CELL)}
+ if(fr.blush===2){ctx.globalCompositeOperation='source-atop';ctx.fillStyle='rgba(255,90,140,.18)';ctx.fillRect(ox,0,CELL,CELL)}
+ ctx.restore();return dy-dyIn}
+function accBox(S,fi){S.box=S.box||{};if(S.box[fi])return S.box[fi];let d;try{d=S.cv.getContext('2d').getImageData(fi*CELL,0,CELL,CELL).data}catch(e){return null}let t=-1,b=-1,l=99,r=-1;
+ for(let y=0;y<CELL;y++)for(let x=0;x<CELL;x++)if(d[(y*CELL+x)*4+3]>110){if(t<0)t=y;b=y;l=Math.min(l,x);r=Math.max(r,x)}return S.box[fi]=t<0?null:{t,b,l,r}}
+let ANC_OVR=null,ANIM_IM=null,ANIM_ON=false,ANIM_RAF=0;
+const ANIM_SEQ=['idle0','idle1','idle0','idle1','blink','idle0','happy0','happy1','happy0','happy1','jump0','jump1','jump2','jump1','jump0','idle0','eat0','eat1','eat2','eat1','idle0','wash0','wash1','wash0','wash1','idle0','sleep0','sleep1','sleep0','sleep1','idle0','shy0','idle0'];
+const ANIM_C={};
+function animFrame(k,name){const op=petCv(k,'o'),cl=petCv(k,'c')||op;if(!op)return null;const id=k+'|'+name+'|'+(op._v||0);
+ if(ANIM_C[id]&&ANIM_C[id].op===op&&ANIM_C[id].cl===cl)return ANIM_C[id];
+ const cv=document.createElement('canvas');cv.width=CELL;cv.height=CELL;const x=cv.getContext('2d');x.imageSmoothingEnabled=false;
+ const lift=drawArtFrame(x,{open:op,closed:cl},{},FRAMES[name],0,k);return ANIM_C[id]={op,cl,cv,lift}}
+function boxOf(cv){const d=cv.getContext('2d').getImageData(0,0,CELL,CELL).data;let t=-1,b=-1,l=99,r=-1;for(let y=0;y<CELL;y++)for(let x=0;x<CELL;x++)if(d[(y*CELL+x)*4+3]>20){if(t<0)t=y;b=y;if(x<l)l=x;if(x>r)r=x}return t<0?null:{t,b,l,r}}
+function animAnchor(k,cv){const T=anchor(k),F0=animFrame(k,'idle0');if(!F0)return T;const B0=boxOf(F0.cv),B=boxOf(cv);if(!B0||!B)return T;
+ const sx=(B.r-B.l+1)/(B0.r-B0.l+1),sy=(B.b-B.t+1)/(B0.b-B0.t+1),mx=v=>B.l+(v-B0.l)*sx,my=v=>B.b-(B0.b-v)*sy,R=TAB[k];
+ const A={ht:my(R.ht),cx:mx(R.cx),hw:R.hw*sx,ey:my(R.ey),ex0:mx(R.cx-R.ew/2),ex1:mx(R.cx+R.ew/2),bot:B.b};A.ny=A.ey+(A.ey-A.ht)*.95+1;A.mouth=my(R.ey+Math.max(3,(R.ey-R.ht)*.45)+(R.my||0));A.mcx=mx(R.cx+(R.mx||0));return A}
+function animDraw(now){if(!ANIM_ON||mode==='draw'){ANIM_RAF=0;return}const k=key(),i=Math.floor(now/380)%ANIM_SEQ.length,nm=ANIM_SEQ[i],F=animFrame(k,nm);
+ if(F){const c=$('cv').getContext('2d');c.imageSmoothingEnabled=false;c.fillStyle='#77a877';c.fillRect(0,0,240,240);const L=(F.lift||0)*VS;
+  ANC_OVR=animAnchor(k,F.cv);ANIM_IM=F.cv;GEO_C=null;try{paint(c,k,VX,VY-L,CELL*VS,flip,mode==='mouth'?[]:lst(),mode==='mouth');
+   // 右下角：遊戲裡真正的大小（2 倍）
+   c.fillStyle='#5a8a5acc';c.fillRect(240-80,240-96,78,78);c.strokeStyle='#2a4a2a';c.strokeRect(240-80+.5,240-96+.5,77,77);paint(c,k,240-77,240-92-(F.lift||0)*1.5,CELL*1.5,flip,mode==='mouth'?[]:lst(),false)}finally{ANC_OVR=null;ANIM_IM=null}
+  c.fillStyle='#0008';c.fillRect(0,224,240,16);c.fillStyle='#fff';c.font='10px sans-serif';c.textAlign='center';c.fillText('▶ 動作：'+({idle0:'站著',idle1:'呼吸',blink:'眨眼',happy0:'開心',happy1:'開心',jump0:'蹲',jump1:'跳',jump2:'跳最高',eat0:'吃',eat1:'嚼',eat2:'吃',wash0:'洗澡',wash1:'洗澡',sleep0:'睡覺',sleep1:'睡覺',shy0:'害羞'}[nm]||nm)+'　（邊動邊調，按 ⏸ 停）',120,236);c.textAlign='left'}
+ ANIM_RAF=requestAnimationFrame(animDraw)}
+function animToggle(on){ANIM_ON=on===undefined?!ANIM_ON:on;const b=$('bAnim');if(b){b.classList.toggle('on',ANIM_ON);b.textContent=ANIM_ON?'⏸':'▶'}if(ANIM_ON&&!ANIM_RAF)ANIM_RAF=requestAnimationFrame(animDraw);if(!ANIM_ON)draw()}
 /* ---------- 主畫面 ---------- */
 const VS=4,VX=(240-CELL*VS)/2,VY=24;
 const PETS_ORDER=[];for(const[e]of EL)for(let n=0;n<5;n++)PETS_ORDER.push(e+n);
@@ -279,7 +343,7 @@ function drawEd(){const c=$('cv').getContext('2d'),id=viewId();c.imageSmoothingE
  c.fillStyle='#fff';c.font='11px sans-serif';c.fillText(`${{pen:'✏️',pick:'💧',erase:'🧽'}[ED.tool]} ${ED.x},${ED.y}　這格 ${here||'透明'}　已改 ${Object.keys(PX[id]||{}).length} 格`,22,235)}
 function edUI(){$('curC').style.background=ED.col;$('dCol').value=ED.col;
  $$('#tool button').forEach(b=>b.classList.toggle('on',b.dataset.tool===ED.tool));$$('#touch button').forEach(b=>b.classList.toggle('on',b.dataset.tc===ED.tc));$$('#eyes button').forEach(b=>b.classList.toggle('on',b.dataset.eye===ED.eye));
- const b=tgtBase(),p=b&&pairOf(b);$('eyesWrap').style.display=p&&(isPet(b)||AIMG[p])?'':'none';$$('.zb').forEach(z=>z.style.display=mode==='draw'?'':'none');$('bFace').style.display='';$('bFace').textContent=mode==='draw'?'↔️ 翻':'↔️';$('bDone').parentNode.style.display=''}
+ const b=tgtBase(),p=b&&pairOf(b);$('eyesWrap').style.display=p&&(isPet(b)||AIMG[p])?'':'none';$$('.zb').forEach(z=>z.style.display=mode==='draw'?'':'none');$('bFace').style.display='';$('bAnim').style.display=mode==='draw'?'none':'';if(mode==='draw'&&ANIM_ON)animToggle(false);$('bFace').textContent=mode==='draw'?'↔️ 翻':'↔️';$('bDone').parentNode.style.display=''}
 function edPoint(x,y,first){if(!viewId())return;if(ED.tool!=='pick'&&ED.tc==='paint'&&locked()){if(first)guard();return}const g=geo(),nx=Math.max(0,Math.min(g.W-1,Math.floor((x-g.X)/g.S))),ny=Math.max(0,Math.min(g.H-1,Math.floor((y-g.Y)/g.S)));if(!first&&nx===ED.x&&ny===ED.y)return;ED.x=nx;ED.y=ny;if(ED.tc==='paint')act(false);else draw()}
 function setPx(v){const i=ED.y*dims()[0]+ED.x;for(const id of writeIds()){PX[id]=PX[id]||{};const orig=hex(baseData(id).getImageData(ED.x,ED.y,1,1).data)||'x';if(v===orig)delete PX[id][i];else PX[id][i]=v;if(!Object.keys(PX[id]).length)delete PX[id];delete PC[id]}markPick()}
 function act(withMark){if(!viewId())return;if(ED.tool!=='pick'&&!guard())return;if(ED.tool==='pick'){const v=pxAt(viewId(),ED.x,ED.y);if(v){ED.col=v;ED.tool='pen';swatches();hint('💧 吸到顏色了，換回畫筆')}else hint('這格是透明的');draw();return}
@@ -307,6 +371,7 @@ $$('#eyes button').forEach(b=>b.onclick=()=>{ED.eye=b.dataset.eye;swatches();dra
 $('dCol').oninput=e=>setCol(e.target.value);$('dCol').onchange=e=>addRecent(e.target.value);
 /* ---------- 其他按鈕 ---------- */
 $('bUndo').onclick=undo;
+$('bAnim').onclick=()=>{animToggle();hint(ANIM_ON?'▶ 牠在動了，可以邊看邊調裝飾；右下角是遊戲裡的真實大小':'⏸ 停下來了')};
 $('bFace').onclick=()=>{if(mode==='draw'){flipAsset();return}flip=!flip;draw();hint(flip?'牠現在朝右':'牠現在朝左')};
 /* V1.92 修圖：整張左右翻（存成一格一格的修改，可以 ↩️ 退回） */
 function flipAsset(){const v=viewId();if(!v){hint('先選一張要修的素材');return}if(!guard())return;mark();
