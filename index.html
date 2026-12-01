@@ -4588,7 +4588,7 @@ let GREET_AT=0;function bondGreet(){if(!s||!s.hatched||s.sleeping||B||mode||s.ru
 setTimeout(bondGreet,1800);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(bondGreet,1200)});
 const TOURS=[
  {id:'v240',t:'扭蛋機、幸運草、好玩道具',new:['🎰 院子多了扭蛋機：每天免費轉一次','🍀 草地會長幸運草，撿起來今天變幸運','🎉 泡泡機、染劑、蘑菇、煙火、雨傘、音符糖、漂流瓶、沙漏'],steps:[
-  {open:()=>{closeModal();if(curView()!=='yard'){s.view='yard';renderUI()}},wait:500,sel:'#scene',t:'🎰 扭蛋機',d:'院子右下角的扭蛋機點一下就能轉。每天第一次免費；草地上的小幸運草也可以點起來。轉到的道具在「背包 → 道具 → 🎉 好玩道具」。',opt:1}]},
+  {open:()=>{closeModal();if(curView()!=='yard'){s.view='yard';renderUI()}},wait:500,sel:'#scene',t:'🎰 扭蛋機',d:'院子左下角的扭蛋機點一下就能轉。每天第一次免費；草地上的小幸運草也可以點起來。轉到的道具在「背包 → 道具 → 🎉 好玩道具」。',opt:1}]},
  {id:'v210',t:'農地 20 塊、市場行情',new:['🌱 農地最多 20 塊（最後面那條土壟）','🛒 種子一次買 ×5、×10、買到最多','💰 所有食物都能賣，買來的收一半','📈 同一種一天賣太多會打折，明天恢復'],steps:[
   {open:()=>closeModal(),wait:300,sel:'#bFarm',t:'💰 賣水果、食物',d:'種田 →「賣水果」：自己種的照原價，買來、摘來的收商店價一半。同一種一天賣超過 20 個打五折、50 個打兩五折，隔天恢復。',opt:1}]},
  {id:'v200',t:'選單分三頁',new:['📋 一般／🐾 幻獸／⚙️ 系統 三個分頁','🔊 音效、音樂、減少動畫改成開關','🏥 醫院搬到「冒險」裡，受傷時會亮'],steps:[
@@ -5541,7 +5541,7 @@ function diaryDialog(){const J=s.journal.slice().reverse();openModal('📔 日�
    ========================================================= */
 const TOY_K=['clover','clover4','bubbler','dye','mushS','mushB','firework','umbrella','notecandy','bottle','hourglass','gcoin'],TOYIM={};
 for(const n of[...TOY_K,'caps','machine']){const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;c.getContext('2d').drawImage(im,0,0);TOYIM[n]=c;if(TOY_K.includes(n)){UIIMG['toy_'+n]=c;document.querySelectorAll(`canvas.picon[data-icon="toy_${n}"]`).forEach(cv=>paintIcon(cv,'toy_'+n))}};im.src=SP(`sprites/toys/${n}.png`)}
-YARD_ANCHOR.gacha=[96,106];YARD_BOX.gacha=[83,79,109,106];YNAME.gacha='扭蛋機';
+YARD_ANCHOR.gacha=[15,107];YARD_BOX.gacha=[2,80,28,107];YNAME.gacha='扭蛋機';
 const GACHA={anim:0,t0:0};
 function drawGacha(now){if(curView()!=='yard'||VISIT.on||!s.hatched)return;const M=TOYIM.machine;if(!M)return;const[ax,ay]=YARD_ANCHOR.gacha,[dx,dy,k,f]=yardOf('gacha'),sc=.62*k,e=now-GACHA.t0,fi=GACHA.anim&&e<700?1:GACHA.anim&&e<1300?2:0,sh=fi===1?Math.round(Math.sin(now/30)):0;
  ctx.save();ctx.translate(ax+dx+sh,ay+dy);ctx.scale(f?-sc:sc,sc);ctx.drawImage(M,fi*40,0,40,44,-20,-44,40,44);ctx.restore();
@@ -5561,8 +5561,8 @@ function petSizeK(){const Z=(s.fx||{}).size;return Z&&Z.until>Date.now()?Z.k:1}
 /* 泡泡、煙火、唱歌、雨傘 */
 const FW=[];
 function drawToyFx(now,PX,LIFT){if(!s.hatched||VISIT.on)return;const X=s.fx||{},t=Date.now(),yard=curView()==='yard';
- if(X.bubble>t&&yard){const bx=22,by=106,B=TOYIM.bubbler;if(B)ctx.drawImage(B,bx-7,by-12,14,14);if(Math.random()<.1)TOYBUB.push({x:bx+5,y:by-9,vx:6+Math.random()*12,vy:-4-Math.random()*6,r:1+Math.random()*2.2,t0:now});
-  if(!mode&&!busy()&&Math.random()<.004){petTarget=20+Math.random()*80;setTimeout(()=>{if(!mode)playAnim('jump')},900)}}
+ if(X.bubble>t&&yard){const bx=36,by=106,B=TOYIM.bubbler;if(B)ctx.drawImage(B,bx-7,by-12,14,14);if(Math.random()<.1)TOYBUB.push({x:bx+5,y:by-9,vx:6+Math.random()*12,vy:-4-Math.random()*6,r:1+Math.random()*2.2,t0:now});
+  if(!mode&&!busy()&&Math.random()<.004){petTarget=20+Math.random()*80;setTimeout(()=>{if(!mode)playAnim('play')},900)}}
  if(X.fire>t&&yard){if(Math.random()<.05)FW.push({x:20+Math.random()*88,y:10+Math.random()*26,t0:now,c:['#ff6a8a','#ffd34a','#7ad8ff','#b07aff','#7aff9a'][Math.floor(Math.random()*5)]});
   if(phase()!=='night'){ctx.fillStyle='rgba(20,20,60,.18)';ctx.fillRect(0,0,W,50)}}
  for(let i=FW.length-1;i>=0;i--){const f=FW[i],e=(now-f.t0)/1000;if(e>1.4){FW.splice(i,1);continue}ctx.fillStyle=f.c;ctx.globalAlpha=Math.max(0,1-e/1.4);for(let k=0;k<12;k++){const a=k/12*Math.PI*2,r=e*18;ctx.fillRect(Math.round(f.x+Math.cos(a)*r),Math.round(f.y+Math.sin(a)*r+e*e*6),1,1);if(e<.7)ctx.fillRect(Math.round(f.x+Math.cos(a)*r*.6),Math.round(f.y+Math.sin(a)*r*.6),1,1)}ctx.globalAlpha=1}
@@ -5607,7 +5607,7 @@ function toyUse(k){if(k==='gcoin'){closeModal();if(curView()!=='yard'){s.view='y
   $('btGo').onclick=async()=>{const t=$('btIn').value.trim();if(!t)return;const f=F[Math.floor(Math.random()*F.length)];$('btGo').disabled=true;const r0=await pushPost('/dm',{code:f.code,text:'🍾 漂流瓶：'+t}).catch(()=>null);if(!r0||!r0.ok){toast('❌ 送不出去，等一下再試');$('btGo').disabled=false;return}const r=PC.useToy(s,'bottle',Date.now(),Math.random,t);toast(r.msg+`（漂到了 ${esc(f.name||'好友')} 那裡）`,3500);sfx('tap');save();renderUI();closeModal()};return}
  const r=PC.useToy(s,k,Date.now());if(!r.ok){toast('❌ '+r.msg);sfx('no');return}toast(r.msg,3000);sfx(k==='firework'||k==='notecandy'?'level':'tap');save();renderUI();closeModal();
  if(k==='bubbler'||k==='firework'){if(curView()!=='yard'){s.view='yard';renderUI()}}
- if(k==='notecandy')playAnim('happy');if(k==='mushS'||k==='mushB'||k==='dye')playAnim('jump')}
+ if(k==='notecandy')playAnim('happy');if(k==='mushS'||k==='mushB'||k==='dye')playAnim('play')}
 
 window.PF={openFarm:()=>openFarm(),get FMZ(){return FMZ},weekRecap:()=>weekRecap(),statsDialog:()=>statsDialog(),badgeDialog:()=>badgeDialog(),openFish:()=>openFish(),fishBag:()=>fishBag(),fishShop:()=>fishShop(),fishDex:()=>fishDexDialog(),checkSkills:()=>checkSkills(),get FZ(){return FZ},get state(){return s},startArrange:()=>startArrange(),startYardArrange:()=>startYardArrange(),get YA(){return YA},get ARR(){return ARR},arrItems:()=>arrItems(),headY:()=>headTopY(formKey())+3,denDialog:()=>denDialog(),makePig:lv=>makePig(lv),startTraining:k=>startTraining(k),trainDialog:()=>trainDialog(),get TG(){return TG},PET_Y,toy:TOY,arena:makeArena,bUI:()=>bUI(),get mode(){return mode},get ball(){return BALL},get apple(){return FEED.apple},get petX(){return petX},PC,goDrink:()=>goDrink(),makeDecor:id=>makeDecor(id),playAnim:(...a)=>playAnim(...a),formKey:()=>formKey(),creditSteps,mateCode,decodeMate,encodeGenome,decodeGenome,startBattle,onMove,get B(){return B},SHEETS,sheet,formOf,makeGenome,genomeForm,petKey,FORMS,FRAMES,ICV,exportCode,decodeCode,sanitize,VERSION,
  debug:{info(){return{busy:busyUntil-Date.now(),evo:!!evo,modal:!$('modal').classList.contains('hidden'),taps:s.eggTaps,h:s.hatched,battle:!!B}},skip(min){s.lastTick-=min*60000;tick();renderUI();save()},age(h){s.hatchedAt-=h*3600000;save();runStages();renderUI()},xp(n){const x0=s.xp;PC.addXP(s,n);save();renderUI();afterChange(x0)},set(o){Object.assign(s,o);renderUI();save()}}};
