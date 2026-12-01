@@ -235,7 +235,7 @@ const CONFIG = {
     clover:    { name: '幸運草', desc: '今天冒險金幣 +20%、收成時有 20% 機會多 1 顆' , luck: .2 },
     clover4:   { name: '四葉幸運草', desc: '今天冒險金幣 +50%、收成時有 50% 機會多 1 顆', luck: .5 },
     bubbler:   { name: '泡泡機', desc: '院子吐泡泡 10 分鐘，牠會跳起來追著戳；心情 +10', mood: 10, min: 10 },
-    dye:       { name: '彩色染劑', desc: '牠今天換一種顏色（粉紅、薄荷、金色、彩虹，隨機）', hours: 24 },
+    dye:       { name: '彩色染劑', desc: '牠今天換一種顏色（粉紅、薄荷、金色、彩虹，隨機）；不喜歡可以洗掉，洗澡也會洗掉', hours: 24 },
     mushS:     { name: '縮小蘑菇', desc: '牠今天變迷你', hours: 24, k: .72 },
     mushB:     { name: '放大蘑菇', desc: '牠今天變超大隻', hours: 24, k: 1.3 },
     firework:  { name: '煙火', desc: '天空炸開煙火，牠抬頭看（晚上最漂亮）；心情 +15', mood: 15 },
@@ -830,7 +830,7 @@ function act(st, a, now = Date.now(), opt) {
     if (st.clean >= F) return { ok: false, msg: '已經很乾淨了！', tm };
     if (wait > 0) return { ok: false, msg: `剛洗過澡，${Math.ceil(wait / MIN)} 分鐘後再洗吧`, tm };
     const cost = washCost(st); if (st.coins < cost) return { ok: false, code: 'nocoin', msg: `沒有錢付水費了（洗一次 ${cost} 金幣）`, tm };
-    st.coins -= cost; st.care.bathLastAt = now; st.clean = clamp(st.clean + C.clean * (trait(st).washGain || 1)); st.path.metal += 1; st.washes = (st.washes || 0) + 1; track(st, 'wash', now);
+    st.coins -= cost; st.care.bathLastAt = now; st.clean = clamp(st.clean + C.clean * (trait(st).washGain || 1)); st.path.metal += 1; st.washes = (st.washes || 0) + 1; track(st, 'wash', now); if (st.fx && st.fx.dye) delete st.fx.dye;   // V2.4.1 洗澡會把染劑洗掉
     return { ok: true, anim: 'wash', sfx: 'wash', cost, xp: addXP(st, C.xp), msg: `洗得香噴噴～（水費 −${cost}）`, tm };
   }
   return { ok: false, msg: '未知動作', tm };

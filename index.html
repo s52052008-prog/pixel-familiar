@@ -700,7 +700,7 @@ body.psheet #npMore{display:none}
    幻獸日記 Pixel Familiar — V1.3
    單一檔案：遊戲邏輯 + 程式化 16-bit 像素 sprite sheet 產生器
    ========================================================= */
-const VERSION='2.4.0';
+const VERSION='2.4.1';
 const SAVE_KEY='pixel-familiar-save',BACKUP_KEY='pixel-familiar-save-backup',LEGACY_KEY='pixel-familiar-v1',TIP_KEY='pixel-familiar-tip-closed';
 const W=128,H=112,CELL=48,PET_X=40,PET_Y=56;           // 場景邏輯解析度與角色格位置
 const $=id=>document.getElementById(id);
@@ -1741,13 +1741,14 @@ function draw(now){
  const inRoom=!outside(),FARMV=curView()==='farm';let rph=null;{const dz=DIZZY>now&&!rm();if(dz||cv.style.transform)cv.style.transform=dz?`translate(${(Math.sin(now/90)*4).toFixed(1)}px,${(Math.cos(now/130)*3).toFixed(1)}px) rotate(${(Math.sin(now/200)*2).toFixed(2)}deg)`:''}const t=now/1000;
  const VY=VISIT.on&&VISIT.view==='yard';
  if(inRoom){if(VY)drawVisitYard(now,ph);else{rph=drawRoom(now);if(curView()==='lounge')drawLounge(now,dt)}if(VISIT.on)drawVisit(now,dt)}else if(FARMV)drawFarmView(now,ph);else{
-  ctx.drawImage(bgCache,0,0);drawBushBerries(now);drawGen(now);drawFire(now);drawClovers(now);drawGacha(now);
+  ctx.drawImage(bgCache,0,0);drawBushBerries(now);drawGen(now);drawFire(now);drawClovers(now);
   const ca=ph==='night'?.35:ph==='dusk'?.75:1;ctx.globalAlpha=ca;
   const wsp=weather()==='breeze'?3:weather()==='storm'?4:1;const CL=wetW()?cloudWet():cloudCv;ctx.drawImage(CL,Math.round(((t*2*wsp)%(W+60))-30),10);ctx.drawImage(CL,Math.round(((t*1.3*wsp+80)%(W+60))-30),26);if(wetW()){ctx.drawImage(CL,Math.round(((t*1.7*wsp+40)%(W+60))-30),2);ctx.drawImage(CL,Math.round(((t*1.1*wsp+120)%(W+60))-30),16)}ctx.globalAlpha=1;
   drawAmbient(now,ph);drawTreeApples(now);
   }
  if(mode==='play')drawRing();
  const hideP=(ARR.on||YA.on||LOVE.in||curView()==='lounge'||VISIT.on||FARMV)&&!evo,nestMe=s.hatched&&PC.inNest(s)&&!LOVE.walk;   /* V1.83 佈置時把寵物藏起來 */
+ if(!ARR.on)drawGacha(now);   // V2.4.1 扭蛋機放在小窩房間裡
  if(!hideP&&!(s.pair&&PC.inNest(s.pair)&&!LOVE.walk))drawPair(now);
  const key=formKey(),S=sheet(key);let fname=currentFrame(now),fi=S.idx[fname]??0;
  const fr=FRAMES[fname]||{};const lift=-(fr.dy||0),PX=Math.round(petX),LIFT=(S.lift&&S.lift[fi])||0;   // LIFT：手繪造型跳太高時，超出格子的那段高度
@@ -4270,7 +4271,7 @@ $('arrDone').onclick=()=>{if(YA.on){endYardArrange();sfx('level');toast('🌳 �
 /* V1.82 院子佈置：拖曳房子、小窩、樹、灌木、步道、水池、田地；選中後可以用 ＋／－ 放大縮小 */
 const YA={on:false,sel:null,drag:false,x0:0,y0:0,st:null};
 const YNAME={comp:'廚餘機',fire:'營火',gen:'小發電機',den:'小窩',nest:'愛的小窩',tree1:'小樹',tree2:'蘋果樹',bush:'野莓叢',path:'石板步道',pond:'水池',plots:'田地'};
-const yaIds=()=>curView()==='farm'?(s.composter?['comp']:[]):['path','pond','bush','tree1','tree2','den','gacha'].concat(s.loveNest?['nest']:[],hasGen()?['gen']:[],hasFire()?['fire']:[]);
+const yaIds=()=>curView()==='farm'?(s.composter?['comp']:[]):['path','pond','bush','tree1','tree2','den'].concat(s.loveNest?['nest']:[],hasGen()?['gen']:[],hasFire()?['fire']:[]);
 function startYardArrange(){if(!s.hatched||modeBusy())return;cancelMode();if(!outside()){s.view='yard';petX=PET_X;petTarget=null;renderUI()}YA.on=true;YA.sel=null;arrPanel('yard');yaHint();sfx('tap')}
 function endYardArrange(){YA.on=false;YA.sel=null;YA.drag=false;arrPanel(null);save()}
 /* V1.86.7 佈置房間：下方家具欄，拖進房間擺放、把家具拖回來收起，點一下也能擺上／收起 */
@@ -4588,7 +4589,7 @@ let GREET_AT=0;function bondGreet(){if(!s||!s.hatched||s.sleeping||B||mode||s.ru
 setTimeout(bondGreet,1800);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(bondGreet,1200)});
 const TOURS=[
  {id:'v240',t:'扭蛋機、幸運草、好玩道具',new:['🎰 院子多了扭蛋機：每天免費轉一次','🍀 草地會長幸運草，撿起來今天變幸運','🎉 泡泡機、染劑、蘑菇、煙火、雨傘、音符糖、漂流瓶、沙漏'],steps:[
-  {open:()=>{closeModal();if(curView()!=='yard'){s.view='yard';renderUI()}},wait:500,sel:'#scene',t:'🎰 扭蛋機',d:'院子左下角的扭蛋機點一下就能轉。每天第一次免費；草地上的小幸運草也可以點起來。轉到的道具在「背包 → 道具 → 🎉 好玩道具」。',opt:1}]},
+  {open:()=>{closeModal();if(curView()!=='room'){s.view='room';renderUI()}},wait:500,sel:'#scene',t:'🎰 扭蛋機',d:'小窩房間左下角的扭蛋機點一下就能轉。每天第一次免費；草地上的小幸運草也可以點起來。轉到的道具在「背包 → 道具 → 🎉 好玩道具」。',opt:1}]},
  {id:'v210',t:'農地 20 塊、市場行情',new:['🌱 農地最多 20 塊（最後面那條土壟）','🛒 種子一次買 ×5、×10、買到最多','💰 所有食物都能賣，買來的收一半','📈 同一種一天賣太多會打折，明天恢復'],steps:[
   {open:()=>closeModal(),wait:300,sel:'#bFarm',t:'💰 賣水果、食物',d:'種田 →「賣水果」：自己種的照原價，買來、摘來的收商店價一半。同一種一天賣超過 20 個打五折、50 個打兩五折，隔天恢復。',opt:1}]},
  {id:'v200',t:'選單分三頁',new:['📋 一般／🐾 幻獸／⚙️ 系統 三個分頁','🔊 音效、音樂、減少動畫改成開關','🏥 醫院搬到「冒險」裡，受傷時會亮'],steps:[
@@ -5541,23 +5542,24 @@ function diaryDialog(){const J=s.journal.slice().reverse();openModal('📔 日�
    ========================================================= */
 const TOY_K=['clover','clover4','bubbler','dye','mushS','mushB','firework','umbrella','notecandy','bottle','hourglass','gcoin'],TOYIM={};
 for(const n of[...TOY_K,'caps','machine']){const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;c.getContext('2d').drawImage(im,0,0);TOYIM[n]=c;if(TOY_K.includes(n)){UIIMG['toy_'+n]=c;document.querySelectorAll(`canvas.picon[data-icon="toy_${n}"]`).forEach(cv=>paintIcon(cv,'toy_'+n))}};im.src=SP(`sprites/toys/${n}.png`)}
-YARD_ANCHOR.gacha=[15,107];YARD_BOX.gacha=[2,80,28,107];YNAME.gacha='扭蛋機';
+
 const GACHA={anim:0,t0:0};
-function drawGacha(now){if(curView()!=='yard'||VISIT.on||!s.hatched)return;const M=TOYIM.machine;if(!M)return;const[ax,ay]=YARD_ANCHOR.gacha,[dx,dy,k,f]=yardOf('gacha'),sc=.62*k,e=now-GACHA.t0,fi=GACHA.anim&&e<700?1:GACHA.anim&&e<1300?2:0,sh=fi===1?Math.round(Math.sin(now/30)):0;
+const GACHA_ROOM=[14,106];
+function drawGacha(now){if(curView()!=='room'||VISIT.on||!s.hatched)return;const M=TOYIM.machine;if(!M)return;const[ax,ay]=GACHA_ROOM,dx=0,dy=0,k=1,f=0,sc=.62,e=now-GACHA.t0,fi=GACHA.anim&&e<700?1:GACHA.anim&&e<1300?2:0,sh=fi===1?Math.round(Math.sin(now/30)):0;
  ctx.save();ctx.translate(ax+dx+sh,ay+dy);ctx.scale(f?-sc:sc,sc);ctx.drawImage(M,fi*40,0,40,44,-20,-44,40,44);ctx.restore();
- if(!GACHA.anim&&PC.gachaCost(s,Date.now())===0&&Math.floor(now/600)%2){ctx.fillStyle='#ffe066';ctx.font='bold 7px sans-serif';ctx.textAlign='center';ctx.fillText('免費！',ax+dx,ay+dy-24*k);ctx.textAlign='left'}}
-function gachaTap(x,y){if(curView()!=='yard'||!s.hatched||VISIT.on)return false;const b=yBox('gacha');if(!(x>=b[0]-2&&x<=b[2]+2&&y>=b[1]-2&&y<=b[3]+2))return false;sfx('tap');gachaDialog();return true}
+ if(!GACHA.anim&&PC.gachaCost(s,Date.now())===0&&Math.floor(now/600)%2){ctx.fillStyle='#ffe066';ctx.font='bold 7px sans-serif';ctx.textAlign='center';ctx.fillText('免費！',ax+dx,ay+dy-26);ctx.textAlign='left'}}
+function gachaTap(x,y){if(curView()!=='room'||!s.hatched||VISIT.on||ARR.on)return false;const[ax,ay]=GACHA_ROOM;if(!(x>=ax-14&&x<=ax+14&&y>=ay-29&&y<=ay+1))return false;sfx('tap');gachaDialog();return true}
 /* 幸運草：院子草地每天長 1～3 株 */
 function drawClovers(now){if(curView()!=='yard'||VISIT.on||!s.hatched)return;const L=PC.cloversOf(s,Date.now()).list;L.forEach(([x,y,four],i)=>{const im=TOYIM[four?'clover4':'clover'];if(!im)return;const w=four?10:8,bob=Math.round(Math.sin(now/500+i)*.6);ctx.drawImage(im,Math.round(x-w/2),y-w+bob,w,w)})}
 function cloverTap(x,y){if(curView()!=='yard'||!s.hatched||VISIT.on)return false;const L=PC.cloversOf(s,Date.now()).list;for(let i=0;i<L.length;i++){const[cx,cy]=L[i];if(Math.abs(x-cx)<=7&&y>=cy-10&&y<=cy+3){const r=PC.pickClover(s,i,Date.now());if(r.ok){sfx('coin');spawn('star',5,{x:cx,y:cy-4,vy:-14,life:.7});toast(r.msg,2600);save()}return true}}return false}
 /* 寵物外觀：染色、大小 */
 const DYE_NAME=['粉紅','薄荷','金色','彩虹'];
-function hsl(h,s,l){const a=s*Math.min(l,1-l),f=n=>{const k=(n+h*12)%12;return Math.round(255*(l-a*Math.max(-1,Math.min(k-3,9-k,1))))};return[f(0),f(8),f(4)]}
-function rgb2hsl(r,g,b){r/=255;g/=255;b/=255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2;if(mx===mn)return[0,0,l];const d=mx-mn,s=l>.5?d/(2-mx-mn):d/(mx+mn);let h=mx===r?(g-b)/d+(g<b?6:0):mx===g?(b-r)/d+2:(r-g)/d+4;return[h/6,s,l]}
+function dyeHsl(h,s,l){const a=s*Math.min(l,1-l),f=n=>{const k=(n+h*12)%12;return Math.round(255*(l-a*Math.max(-1,Math.min(k-3,9-k,1))))};return[f(0),f(8),f(4)]}
+function dyeRgb2hsl(r,g,b){r/=255;g/=255;b/=255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2;if(mx===mn)return[0,0,l];const d=mx-mn,s=l>.5?d/(2-mx-mn):d/(mx+mn);let h=mx===r?(g-b)/d+(g<b?6:0):mx===g?(b-r)/d+2:(r-g)/d+4;return[h/6,s,l]}
 function dyeCv(S,c){S.dye=S.dye||{};if(S.dye[c])return S.dye[c];const cv=document.createElement('canvas');cv.width=S.cv.width;cv.height=S.cv.height;const x=cv.getContext('2d');x.drawImage(S.cv,0,0);let d;try{d=x.getImageData(0,0,cv.width,cv.height)}catch(e){return S.cv}const a=d.data,W=cv.width;
  const EYE=[];for(let f=0;f*CELL<W;f++){const A=S.art&&typeof accAnchor==='function'?accAnchor(S,f):null;EYE.push(A?[A.ex0-2,A.ex1+2,A.ey-3,A.ey+3]:null)}   // 眼睛那一塊不染
- for(let i=0;i<a.length;i+=4){if(!a[i+3])continue;const[h,sa,l]=rgb2hsl(a[i],a[i+1],a[i+2]);if(l<.14||l>.93||sa<.1)continue;{const px=(i/4)%W,py=(i/4/W)|0,E=EYE[(px/CELL)|0],lx=px%CELL;if(E&&lx>=E[0]&&lx<=E[1]&&py>=E[2]&&py<=E[3]&&(l<.36||l>.84))continue}   // 眼睛裡深色的瞳孔、白色亮點保留原色   // 描邊、眼睛、白色亮點不動，只換身上的顏色
-  const y=((i/4)/W|0)%CELL,H=c===3?(y/CELL*.85)%1:[.93,.45,.13][c],[R,G,B]=hsl(H,Math.max(.55,Math.min(.95,sa*1.1)),l);a[i]=R;a[i+1]=G;a[i+2]=B}   // 換掉色相、保留明暗：花紋還在，顏色跟原本明顯不同
+ for(let i=0;i<a.length;i+=4){if(!a[i+3])continue;const[h,sa,l]=dyeRgb2hsl(a[i],a[i+1],a[i+2]);if(l<.14||l>.93||sa<.1)continue;{const px=(i/4)%W,py=(i/4/W)|0,E=EYE[(px/CELL)|0],lx=px%CELL;if(E&&lx>=E[0]&&lx<=E[1]&&py>=E[2]&&py<=E[3]&&(l<.36||l>.84))continue}   // 眼睛裡深色的瞳孔、白色亮點保留原色   // 描邊、眼睛、白色亮點不動，只換身上的顏色
+  const y=((i/4)/W|0)%CELL,H=c===3?(y/CELL*.85)%1:[.93,.45,.13][c],[R,G,B]=dyeHsl(H,Math.max(.55,Math.min(.95,sa*1.1)),l);a[i]=R;a[i+1]=G;a[i+2]=B}   // 換掉色相、保留明暗：花紋還在，顏色跟原本明顯不同
  x.putImageData(d,0,0);return S.dye[c]=cv}
 function petCvOf(S){const D=(s.fx||{}).dye;return D&&D.until>Date.now()?dyeCv(S,D.c):S.cv}
 function petSizeK(){const Z=(s.fx||{}).size;return Z&&Z.until>Date.now()?Z.k:1}
@@ -5565,7 +5567,7 @@ function petSizeK(){const Z=(s.fx||{}).size;return Z&&Z.until>Date.now()?Z.k:1}
 const FW=[];
 function drawToyFx(now,PX,LIFT){if(!s.hatched||VISIT.on)return;const X=s.fx||{},t=Date.now(),yard=curView()==='yard';
  if(X.bubble>t&&yard){const bx=36,by=106,B=TOYIM.bubbler;if(B)ctx.drawImage(B,bx-7,by-12,14,14);if(Math.random()<.1)TOYBUB.push({x:bx+5,y:by-9,vx:6+Math.random()*12,vy:-4-Math.random()*6,r:1+Math.random()*2.2,t0:now});
-  if(!mode&&!busy()&&Math.random()<.004){petTarget=20+Math.random()*80;setTimeout(()=>{if(!mode)playAnim('play')},900)}}
+  if(!mode&&!toyBusy()&&Math.random()<.004){petTarget=20+Math.random()*80;setTimeout(()=>{if(!mode)playAnim('play')},900)}}
  if(X.fire>t&&yard){if(Math.random()<.05)FW.push({x:20+Math.random()*88,y:10+Math.random()*26,t0:now,c:['#ff6a8a','#ffd34a','#7ad8ff','#b07aff','#7aff9a'][Math.floor(Math.random()*5)]});
   if(phase()!=='night'){ctx.fillStyle='rgba(20,20,60,.18)';ctx.fillRect(0,0,W,50)}}
  for(let i=FW.length-1;i>=0;i--){const f=FW[i],e=(now-f.t0)/1000;if(e>1.4){FW.splice(i,1);continue}ctx.fillStyle=f.c;ctx.globalAlpha=Math.max(0,1-e/1.4);for(let k=0;k<12;k++){const a=k/12*Math.PI*2,r=e*18;ctx.fillRect(Math.round(f.x+Math.cos(a)*r),Math.round(f.y+Math.sin(a)*r+e*e*6),1,1);if(e<.7)ctx.fillRect(Math.round(f.x+Math.cos(a)*r*.6),Math.round(f.y+Math.sin(a)*r*.6),1,1)}ctx.globalAlpha=1}
@@ -5576,7 +5578,7 @@ function drawToyFx(now,PX,LIFT){if(!s.hatched||VISIT.on)return;const X=s.fx||{},
 const TOYNOTE=[],TOYBUB=[];
 function drawBubbles(now){for(let i=TOYBUB.length-1;i>=0;i--){const b=TOYBUB[i],e=(now-b.t0)/1000;if(e>3.2){TOYBUB.splice(i,1);continue}const x=b.x+b.vx*e+Math.sin(e*3+i)*2,y=b.y+b.vy*e;const pop=Math.abs(x-(petX+24))<8*petSizeK()&&y>PET_Y+10&&y<PET_Y+44;if(pop&&e>.6){spawn('star',2,{x,y,vy:-6,life:.35,spread:2});TOYBUB.splice(i,1);continue}
  ctx.globalAlpha=Math.min(1,(3.2-e)*1.5)*.85;ctx.strokeStyle=['#9fe6ff','#ffb8e8','#fff4a0'][i%3];ctx.lineWidth=1;ctx.beginPath();ctx.arc(Math.round(x)+.5,Math.round(y)+.5,b.r,0,Math.PI*2);ctx.stroke();ctx.fillStyle='#ffffff';ctx.fillRect(Math.round(x-b.r*.4),Math.round(y-b.r*.5),1,1);ctx.globalAlpha=1}}
-function busy(){return typeof modeBusy==='function'&&modeBusy()}
+function toyBusy(){return typeof modeBusy==='function'&&modeBusy()}
 /* 扭蛋機視窗 */
 function gachaDialog(){navMark('gacha',gachaDialog);const G=PC.gachaOf(s,Date.now()),C=CONFIG.gacha,cost=PC.gachaCost(s,Date.now()),left=C.free+C.maxDay-G.n;
  openModal('🎰 扭蛋機',`<div class="gcwrap"><canvas id="gcCv" width="96" height="96"></canvas><div class="gcinfo"><p>今天${G.n<C.free?'還有 <b>1 次免費</b>':'轉一次 🪙'+C.price}</p><p class="small">今天還能轉 ${Math.max(0,left)} 次</p><p class="small">🪙 擁有 ${s.coins}</p><p class="small"><canvas class="picon" data-icon="toy_gcoin" data-s="2"></canvas> 扭蛋幣 <b>${G.coins}</b> / ${C.coinFor}</p></div></div>
@@ -5596,14 +5598,15 @@ function showPrize(r){const nm=r.k==='decor'?CONFIG.decor[r.id].name:r.k==='acc'
 function gachaExDialog(){const P=PC.goldPool(s),G=PC.gachaOf(s);openModal('🎁 用扭蛋幣換',`<p class="small">扭蛋幣 ${G.coins} 枚，換一個要 ${CONFIG.gacha.coinFor} 枚。</p><div class="exlist">${P.map(([k,id])=>`<button class="btn" data-gx="${k}:${id}">${k==='decor'?'🪑 '+esc(CONFIG.decor[id].name):'🎀 '+esc(ACC[id]?ACC[id].n:id)}</button>`).join('')||'<p class="small">全部都有了！</p>'}</div>`);
  document.querySelectorAll('[data-gx]').forEach(b=>b.onclick=()=>{const[k,id]=b.dataset.gx.split(':');const r=PC.gachaExchange(s,k,id);toast(r.ok?'🎉 '+r.msg:'❌ '+r.msg,3000);if(r.ok){sfx('level');save();renderUI();gachaDialog()}})}
 /* 背包「🎉 好玩道具」 */
-function toyEntries(){const T=s.toys||{},X=s.fx||{},out=[];const ks=Object.keys(CONFIG.toys).filter(k=>T[k]>0||(k==='umbrella'&&X.umbrella));if(!ks.length&&!(s.gacha&&s.gacha.coins))return out;out.push({head:'🎉 好玩道具'});
+function toyEntries(){const T=s.toys||{},X=s.fx||{},out=[];const ks=Object.keys(CONFIG.toys).filter(k=>T[k]>0||(k==='umbrella'&&X.umbrella));if(!ks.length&&!(s.gacha&&s.gacha.coins)&&!(X.dye&&X.dye.until>Date.now()))return out;out.push({head:'🎉 好玩道具'});
  for(const k of ks){const C=CONFIG.toys[k],n=T[k]||0,on=k==='umbrella'&&X.umbrella;let extra='';const now=Date.now();
   if((k==='clover'||k==='clover4')&&PC.luckOf(s,now))extra=`<br>🍀 今天的好運：+${Math.round(PC.luckOf(s,now)*100)}%`;
   if(k==='dye'&&X.dye&&X.dye.until>now)extra=`<br>🎨 現在是${DYE_NAME[X.dye.c]}色`;if((k==='mushS'||k==='mushB')&&X.size&&X.size.until>now)extra=`<br>🍄 現在${X.size.k<1?'迷你':'超大'}中`;
   out.push({id:'toy_'+k,name:C.name,sub:on?'使用中':`×${n}`,icon:'toy_'+k,desc:C.desc+extra,btn:`<button class="btn pri" data-toy="${k}">${k==='umbrella'?(on?'☂️ 收起來':'☂️ 給牠拿'):k==='bottle'?'🍾 寫信丟出去':k==='hourglass'?'⏳ 選一塊田':'✨ 使用'}</button>`})}
- if(s.gacha&&s.gacha.coins)out.push({id:'toy_gcoin',name:'扭蛋幣',sub:`×${s.gacha.coins}`,icon:'toy_gcoin',desc:`集滿 ${CONFIG.gacha.coinFor} 枚，到院子的扭蛋機換一個想要的家具或裝飾`,btn:`<button class="btn" data-toy="gcoin">🎰 去扭蛋機</button>`});
+ if(X.dye&&X.dye.until>Date.now())out.push({id:'toy_undye',name:'洗掉顏色',sub:DYE_NAME[X.dye.c]+'色中',icon:'toy_dye',desc:'不喜歡現在的顏色？馬上洗回原本的樣子（幫牠洗澡也會洗掉）',btn:`<button class="btn pri" data-toy="undye">🧼 洗回原色</button>`});
+ if(s.gacha&&s.gacha.coins)out.push({id:'toy_gcoin',name:'扭蛋幣',sub:`×${s.gacha.coins}`,icon:'toy_gcoin',desc:`集滿 ${CONFIG.gacha.coinFor} 枚，到小窩房間的扭蛋機換一個想要的家具或裝飾`,btn:`<button class="btn" data-toy="gcoin">🎰 去扭蛋機</button>`});
  return out}
-function toyUse(k){if(k==='gcoin'){closeModal();if(curView()!=='yard'){s.view='yard';renderUI()}gachaDialog();return}
+function toyUse(k){if(k==='undye'){if(s.fx)delete s.fx.dye;save();renderUI();sfx('tap');toast('🧼 洗回原本的顏色了');shopDialog('bag',true,'tools');return}if(k==='gcoin'){closeModal();if(curView()!=='room'){s.view='room';renderUI()}gachaDialog();return}
  if(k==='hourglass'){const L=(s.plots||[]).map((p,i)=>[i,PC.plotState(s,i,Date.now())]).filter(([,q])=>q&&!q.empty&&!q.ripe);if(!L.length){toast('田裡沒有還沒成熟的作物');return}
   openModal('⏳ 時光沙漏',`<p class="small">選一塊田，馬上成熟：</p><div class="exlist">${L.map(([i,q])=>`<button class="btn" data-hg="${i}">第 ${i+1} 塊：${CONFIG.foods[q.kind].name}（還要 ${Math.ceil(q.left/60000)} 分鐘）</button>`).join('')}</div>`);document.querySelectorAll('[data-hg]').forEach(b=>b.onclick=()=>{const r=PC.useToy(s,'hourglass',Date.now(),Math.random,+b.dataset.hg);toast(r.ok?r.msg:'❌ '+r.msg);if(r.ok){sfx('level');save();renderUI();closeModal()}});return}
  if(k==='bottle'){const F=SOC.friends||[];if(!F.length){toast('先交一個好友，漂流瓶才漂得到喔');return}openModal('🍾 漂流瓶',`<p class="small">寫一句話，會漂到一位隨機好友那裡（用私訊送達）。</p><input id="btIn" maxlength="60" placeholder="例如：今天也要開心喔！" style="width:100%;font-size:16px;padding:8px"><div class="row"><button class="btn pri" id="btGo">丟出去</button></div>`);
