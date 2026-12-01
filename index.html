@@ -555,6 +555,17 @@ body.fit #foodBar{top:auto!important;bottom:0!important;min-height:100%;align-it
 .eggrow.den .dbtns .btn small{font-size:11px;margin-left:2px}.eggrow.den .dbtns .btn{flex:1 1 0;min-width:0!important;width:auto!important;margin:0!important;min-height:40px;padding:4px 6px!important;font-size:13.5px;white-space:nowrap}
 
 body.lyMsg #msgSlot{height:var(--mh)!important;min-height:0!important}body.lyMsg #msgSlot #msgTxt{-webkit-line-clamp:4}
+/* V2.3 小窩：一格一格選，選了再出現動作 */
+.dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin:8px 0}
+.dtile{position:relative;display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 4px 6px;font:inherit;color:#fff3d8;background:#5a3a20;border:3px solid #2a170a;border-radius:10px;box-shadow:inset 0 0 0 2px #8a5a30,0 3px 0 #0006;line-height:1.2}
+.dtile canvas{width:56px;height:56px;image-rendering:pixelated}.dtile b{font-size:14px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}.dtile small{font-size:11.5px;opacity:.85}
+.dtile i{position:absolute;top:-8px;left:50%;transform:translateX(-50%);font-style:normal;font-size:11px;font-weight:800;background:#ffd34a;color:#3a2210;border:2px solid #2a170a;border-radius:8px;padding:0 5px;white-space:nowrap}
+.dtile.on{background:#8a6a2a;border-color:#ffe066;box-shadow:0 0 0 3px #ffe066,inset 0 0 0 2px #ffd34a,0 3px 0 #0006;transform:translateY(-2px)}
+.dsec{margin:12px 0 0;font-weight:800}.dtip{text-align:center;margin:6px 0}
+.dact{margin:6px 0 8px;padding:8px;background:#0003;border:2px dashed #ffe06699;border-radius:10px}.dacth{font-size:13.5px;margin-bottom:6px}
+.dact .dbtns{display:grid;grid-template-columns:1fr 1fr;gap:6px}#sheet .dact .dbtns .btn{min-width:0!important;width:auto!important;margin:0!important;white-space:nowrap;padding:6px 4px!important;font-size:14px;flex-direction:row!important;flex-wrap:nowrap!important;justify-content:center}.dact .dbtns .btn:only-child{grid-column:span 2}#sheet .dact .btn small{font-size:11px;margin-left:2px}
+#sheet .btn.dup{display:inline-flex;width:auto!important;margin:0 0 0 6px!important;padding:2px 8px!important;min-height:32px!important;font-size:13px}
+.dhelp{margin:6px 0;font-size:13px}#sheet .drow3{display:grid!important;grid-template-columns:repeat(3,1fr);gap:6px}#sheet .drow3 .btn{width:auto!important;min-width:0!important;margin:0!important;padding:6px 2px!important;font-size:13.5px;white-space:nowrap;flex-direction:row!important;flex-wrap:nowrap!important;justify-content:center;gap:2px!important}.dhelp summary{cursor:pointer;opacity:.85}
 #sheetShade{position:fixed;inset:0;background:rgba(40,20,5,.22);z-index:58}
 body.psheet #infoSlot{position:fixed;left:0;right:0;bottom:0;z-index:59;max-height:78vh;overflow-y:auto;padding:14px 12px calc(env(safe-area-inset-bottom) + 14px)!important;border-radius:16px 16px 0 0;box-shadow:0 -6px 0 #0006;animation:sheetUp .22s ease-out;cursor:default}
 body.psheet #infoSlot #stageText,body.psheet #infoSlot #traitText,body.psheet #infoSlot #bondRow,body.psheet #infoSlot #growText,body.psheet #infoSlot .nleaf{display:flex!important}body.psheet #infoSlot #growText{display:block!important}body.psheet #infoSlot #pairBar:not(.hidden){display:flex!important}body.psheet #infoSlot .panel{display:block!important;margin-top:8px}
@@ -684,7 +695,7 @@ body.psheet #npMore{display:none}
    幻獸日記 Pixel Familiar — V1.3
    單一檔案：遊戲邏輯 + 程式化 16-bit 像素 sprite sheet 產生器
    ========================================================= */
-const VERSION='2.2.0';
+const VERSION='2.3.0';
 const SAVE_KEY='pixel-familiar-save',BACKUP_KEY='pixel-familiar-save-backup',LEGACY_KEY='pixel-familiar-v1',TIP_KEY='pixel-familiar-tip-closed';
 const W=128,H=112,CELL=48,PET_X=40,PET_Y=56;           // 場景邏輯解析度與角色格位置
 const $=id=>document.getElementById(id);
@@ -2872,31 +2883,40 @@ function menuDialog(){
  $('mFont').onclick=()=>{sfx('tap');fontDialog(menuDialog)};$('mLayout').onclick=()=>{sfx('tap');closeModal();lyEdit()};
  $('mUpdate').onclick=()=>{toast('正在下載最新版本，請稍等幾秒…',8000);swRefresh()};
  $('mReset').onclick=()=>{if(modeBusy()){toast('先完成現在的互動吧');return}if(s.hatched&&!PC.freeEls(s).length){toast('🥚 七種屬性都養齊了（每種屬性只能養一隻），不能再迎接新的蛋',4000);sfx('no');return}const ep=PC.eggPrice(s);if(s.coins<ep){toast(`❌ 新的蛋要 ${ep} 金幣（你有 ${s.coins}）`,3000);sfx('no');return}confirmBox('🥚 迎接新的蛋？',`<b>新的蛋要 🪙 ${ep}</b>（第 1 顆 300、第 2 顆 700、之後每顆 1000）。<br>${!s.hatched?'目前的蛋會被換掉':PC.petCount(s)<PC.denCap(s)?'小窩還有空位：「'+esc(s.name)+'」會搬進小窩休息，隨時可以換回來':'小窩已經滿了：「'+esc(s.name)+'」會告別（永遠留在「📖 圖鑑」裡）。升級小窩就能讓更多夥伴住下來'}。金幣、食物、步數、冒險進度、日記都會保留。<br><br>建議先到「存檔」匯出存檔碼備份。`,`花 ${ep} 迎接新蛋`,()=>{const r=PC.buyEgg(s);if(!r.ok){toast('❌ '+r.msg);return}cancelMode();newPet(null);setTimeout(()=>quizIntro(false),900)})}}
-function denDialog(){const D=CONFIG.den,L=s.den.level,cur=D[L-1],next=D[L],cap=PC.denCap(s);
- const rows=s.roster.map((p,i)=>`<div class="eggrow den"><canvas data-r="${i}" width="48" height="48"></canvas><div style="flex:1"><b>${esc(p.name)}${sexMark(p)}</b><div class="small">${STAGE_NAME[p.stage]}・XP ${p.xp}・在小窩休息中</div></div><div class="dbtns">${s.pair?'':`<button class="btn pri" data-out="${i}">🐾 一起玩</button>`}<button class="btn" data-sw="${i}">🔁 換牠</button><button class="btn" data-fo="${i}">🏡 寄養${p.fosterPaid?'':`<small>🪙${CONFIG.foster.price}</small>`}</button><button class="btn" data-rel="r:${i}" style="border-color:#7a9a5a" aria-label="放生" title="放生">🍃</button></div></div>`).join('');
- const prow=s.pair?`<div class="eggrow den"><canvas id="dPair" width="48" height="48"></canvas><div style="flex:1"><b>🐾 ${esc(s.pair.name)}${sexMark(s.pair)}</b><div class="small">${STAGE_NAME[s.pair.stage]}・XP ${s.pair.xp}・正在外面陪你（狀態變化速度減半）</div></div><button class="btn" id="dIn2">回小窩休息</button></div>`:'';
- openModal(`🪺 ${cur.name}`,`<p>小窩等級 <b>${L}</b> / ${D.length}　可以住 <b>${cap}</b> 隻（現在 ${PC.petCount(s)} 隻）</p>
-<p class="small">「迎接新的蛋」時，如果小窩還有空位，現在的夥伴會搬進小窩休息，不用告別。休息中的夥伴數值不會下降。</p>
-<p class="small">🐾 <b>一起出來玩</b>：最多兩隻同時在外面。第二隻的狀態變化速度只有一半；點畫面上的牠就能換照顧，冒險時也會一起上場。</p>
-${prow}${rows||(s.pair?'':'<p class="small">小窩裡還沒有其他夥伴。</p>')}
-<p style="margin-top:12px"><b>🏡 神秘老爺爺的家</b>（寄養 ${(s.foster||[]).length} 隻）</p>
-<p class="small">暫時不想養的幻獸可以寄養在這裡：不佔小窩的位置、數值不會變。每隻第一次寄養付 ${CONFIG.foster.price} 金幣，之後隨時接回、再寄都免費。</p>
-${(s.foster||[]).map((p,j)=>`<div class="eggrow den"><canvas data-fr="${j}" width="48" height="48"></canvas><div style="flex:1"><b>${esc(p.name)}${sexMark(p)}</b><div class="small">${STAGE_NAME[p.stage]}・Lv.${PC.level(p.xp)}・在老爺爺家</div></div><div class="dbtns"><button class="btn pri" data-fsw="${j}">換牠出來陪你</button><button class="btn" data-fb="${j}">接回小窩</button><button class="btn" data-rel="f:${j}" style="border-color:#7a9a5a" aria-label="放生" title="放生">🍃</button></div></div>`).join('')||'<p class="small">老爺爺家現在沒有寄養的幻獸。</p>'}
-<div class="row"><button class="btn pri" id="dIn">🏠 進入小窩</button><button class="btn" id="dArr">🪑 佈置房間</button><button class="btn" id="dYard">🌳 佈置院子</button>${next?`<button class="btn" id="dUp">⬆️ 升級成「${next.name}」（${next.cost} 金幣）</button>`:''}</div>
+let DEN_SEL=null;
+function denDialog(sel){const D=CONFIG.den,L=s.den.level,cur=D[L-1],next=D[L],cap=PC.denCap(s),sc=$('sheet')?$('sheet').scrollTop:0,keep=sel==='keep';
+ if(sel!==undefined&&!keep)DEN_SEL=sel;else if(!keep)DEN_SEL=null;
+ const ok=k=>{if(!k)return false;const[w,ix]=k.split(':');return w==='p'?!!s.pair:w==='r'?!!s.roster[+ix]:!!(s.foster||[])[+ix]};if(!ok(DEN_SEL))DEN_SEL=null;
+ const tile=(k,cv,p,tag)=>`<button class="dtile${DEN_SEL===k?' on':''}" data-pick="${k}">${cv}<b>${esc(p.name)}${sexMark(p)}</b><small>${STAGE_NAME[p.stage]}・Lv.${PC.level(p.xp)}</small>${tag?`<i>${tag}</i>`:''}</button>`;
+ const tiles=[s.pair?tile('p:0','<canvas id="dPair" width="48" height="48"></canvas>',s.pair,'🐾 陪你中'):'',...s.roster.map((p,i)=>tile('r:'+i,`<canvas data-r="${i}" width="48" height="48"></canvas>`,p,''))].join('');
+ const ftiles=(s.foster||[]).map((p,j)=>tile('f:'+j,`<canvas data-fr="${j}" width="48" height="48"></canvas>`,p,'')).join('');
+ let act='';if(DEN_SEL){const[w,ix]=DEN_SEL.split(':'),P=w==='p'?s.pair:w==='r'?s.roster[+ix]:s.foster[+ix];
+  act=`<div class="dact"><div class="dacth">已選：<b>${esc(P.name)}</b>${w==='p'?'（正在外面陪你，狀態變化速度減半）':w==='f'?'（在老爺爺家）':'（在小窩休息）'}</div><div class="dbtns">${
+   w==='p'?`<button class="btn" id="dIn2">🪺 回小窩休息</button>`:
+   w==='r'?`${s.pair?'':`<button class="btn pri" data-out="${ix}">🐾 一起玩</button>`}<button class="btn${s.pair?' pri':''}" data-sw="${ix}">🔁 換牠出來</button><button class="btn" data-fo="${ix}">🏡 寄養${P.fosterPaid?'':`<small>🪙${CONFIG.foster.price}</small>`}</button><button class="btn" data-rel="r:${ix}" style="border-color:#7a9a5a">🍃 放生</button>`:
+   `<button class="btn pri" data-fsw="${ix}">🔁 換牠出來</button><button class="btn" data-fb="${ix}">🪺 接回小窩</button><button class="btn" data-rel="f:${ix}" style="border-color:#7a9a5a">🍃 放生</button>`}</div></div>`}
+ openModal(`🪺 ${cur.name}`,`<p>小窩等級 <b>${L}</b> / ${D.length}　住 <b>${PC.petCount(s)}</b> / ${cap} 隻${next?`　<button class="btn dup" id="dUp">⬆️ 升級 🪙${next.cost}</button>`:''}</p>
+<div class="dgrid">${tiles||'<p class="small">小窩裡還沒有其他夥伴。</p>'}</div>
+${(s.foster||[]).length?`<p class="dsec">🏡 神秘老爺爺的家</p><div class="dgrid">${ftiles}</div>`:''}
+${act||'<p class="small dtip">👆 點一隻幻獸，再選要一起玩、換牠出來、寄養或放生。</p>'}
+<details class="dhelp"><summary>❔ 小窩、一起玩、寄養是什麼？</summary><p class="small">「迎接新的蛋」時，如果小窩還有空位，現在的夥伴會搬進小窩休息，不用告別；休息中的數值不會下降。</p><p class="small">🐾 一起玩：最多兩隻同時在外面，第二隻狀態變化速度只有一半，點畫面上的牠就能換照顧，冒險也會一起上場。</p><p class="small">🏡 寄養：不佔小窩位置、數值不變。每隻第一次寄養付 ${CONFIG.foster.price} 金幣，之後隨時接回、再寄都免費。</p></details>
+<div class="row drow3"><button class="btn pri" id="dIn">🏠 進入小窩</button><button class="btn" id="dArr">🪑 佈置房間</button><button class="btn" id="dYard">🌳 佈置院子</button></div>
 <div class="err" id="dErr"></div>`);
+ if(keep||sel!==undefined)$('sheet').scrollTop=sc;
+ document.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{sfx('tap');denDialog(DEN_SEL===b.dataset.pick?null:b.dataset.pick)});
  document.querySelectorAll('[data-r]').forEach(c=>{const p=s.roster[+c.dataset.r];thumb(c,petKey(gidOf(p),formCode(p.stage,p.route)),'sleep0')});
  document.querySelectorAll('[data-fr]').forEach(c=>{const p=s.foster[+c.dataset.fr];thumb(c,petKey(gidOf(p),formCode(p.stage,p.route)),'happy1')});
- document.querySelectorAll('[data-fo]').forEach(b=>b.onclick=()=>{const p=s.roster[+b.dataset.fo],go=()=>{const r=PC.fosterOut(s,+b.dataset.fo,Date.now());toast(r.ok?'🏡 '+r.msg:'❌ '+r.msg,3000);if(r.ok){sfx('tap');save();renderUI()}denDialog()};
+ document.querySelectorAll('[data-fo]').forEach(b=>b.onclick=()=>{const p=s.roster[+b.dataset.fo],go=()=>{const r=PC.fosterOut(s,+b.dataset.fo,Date.now());toast(r.ok?'🏡 '+r.msg:'❌ '+r.msg,3000);if(r.ok){sfx('tap');save();renderUI()}denDialog(null)};
   if(p.fosterPaid)go();else confirmBox('🏡 寄養到神秘老爺爺家？',`把「${esc(p.name)}」寄養要 ${CONFIG.foster.price} 金幣（只付這一次，之後隨時接回、再寄都免費）。`,`付 ${CONFIG.foster.price} 寄養`,go)});
- document.querySelectorAll('[data-fsw]').forEach(b=>b.onclick=()=>{const r=PC.fosterSwap(s,+b.dataset.fsw,Date.now());toast(r.ok?'🎉 '+r.msg:'❌ '+r.msg,4500);if(r.ok){sfx('level');petX=PET_X;evo=null;cancelMode();save();renderUI();closeModal()}else denDialog()});
- document.querySelectorAll('[data-fb]').forEach(b=>b.onclick=()=>{const r=PC.fosterBack(s,+b.dataset.fb,Date.now());toast(r.ok?'🎉 '+r.msg:'❌ '+r.msg,3000);if(r.ok){sfx('level');save();renderUI()}denDialog()});
+ document.querySelectorAll('[data-fsw]').forEach(b=>b.onclick=()=>{const r=PC.fosterSwap(s,+b.dataset.fsw,Date.now());toast(r.ok?'🎉 '+r.msg:'❌ '+r.msg,4500);if(r.ok){sfx('level');petX=PET_X;evo=null;cancelMode();save();renderUI();closeModal()}else denDialog(null)});
+ document.querySelectorAll('[data-fb]').forEach(b=>b.onclick=()=>{const r=PC.fosterBack(s,+b.dataset.fb,Date.now());toast(r.ok?'🎉 '+r.msg:'❌ '+r.msg,3000);if(r.ok){sfx('level');save();renderUI()}denDialog(null)});
  document.querySelectorAll('[data-rel]').forEach(b=>b.onclick=()=>{const[w,ix]=b.dataset.rel.split(':'),L=w==='f'?s.foster:s.roster,p=L[+ix];if(!p)return;
-  confirmBox('🍃 放生「'+esc(p.name)+'」？',`<p>${esc(p.name)} 會回到大自然，<b style="color:#ffb070">放生後就不能再找回來了</b>。</p><p class="small">牠戴的寶物會放回背包；圖鑑裡還會留著牠的紀錄（標示「已放生」）。</p>`,'放生',()=>{const r=PC.releasePet(s,w==='f'?'foster':'den',+ix,Date.now());toast(r.ok?r.msg:'❌ '+r.msg,4000);if(r.ok){sfx('wake');save();renderUI()}denDialog()})});
+  confirmBox('🍃 放生「'+esc(p.name)+'」？',`<p>${esc(p.name)} 會回到大自然，<b style="color:#ffb070">放生後就不能再找回來了</b>。</p><p class="small">牠戴的寶物會放回背包；圖鑑裡還會留著牠的紀錄（標示「已放生」）。</p>`,'放生',()=>{const r=PC.releasePet(s,w==='f'?'foster':'den',+ix,Date.now());toast(r.ok?r.msg:'❌ '+r.msg,4000);if(r.ok){sfx('wake');save();renderUI()}denDialog(null)})});
  if($('dPair'))thumb($('dPair'),pairKey(),'happy1');
- if($('dIn2'))$('dIn2').onclick=()=>{const r=PC.sendIn(s,Date.now());toast(r.msg);if(r.ok){save();renderUI();denDialog()}};
+ if($('dIn2'))$('dIn2').onclick=()=>{const r=PC.sendIn(s,Date.now());toast(r.msg);if(r.ok){save();renderUI();denDialog(null)}};
  document.querySelectorAll('[data-out]').forEach(b=>b.onclick=()=>{if(modeBusy())return;const r=PC.bringOut(s,+b.dataset.out,Date.now());toast(r.msg);if(r.ok){PAIR.x=petX>W/2-24?8:W-CELL-8;PAIR.target=null;save();renderUI();closeModal();PAIR.anim='happy';PAIR.t0=performance.now();say(`${s.pair.name}：我也來了！`)}});
  $('dIn').onclick=()=>{closeModal();if(s.view!=='room')toggleView()};$('dArr').onclick=()=>{closeModal();startArrange()};$('dYard').onclick=()=>{closeModal();startYardArrange()};
- if($('dUp'))$('dUp').onclick=()=>{const r=PC.upgradeDen(s);if(!r.ok){$('dErr').textContent='❌ '+r.msg;return}PC.journal(s,Date.now(),r.msg);save();bgKey='';renderUI();sfx('level');toast('🎉 '+r.msg,3500);denDialog()};
+ if($('dUp'))$('dUp').onclick=()=>{const r=PC.upgradeDen(s);if(!r.ok){$('dErr').textContent='❌ '+r.msg;return}PC.journal(s,Date.now(),r.msg);save();bgKey='';renderUI();sfx('level');toast('🎉 '+r.msg,3500);denDialog(null)};
  document.querySelectorAll('[data-sw]').forEach(b=>b.onclick=()=>{if(modeBusy())return;cancelMode();const r=PC.swapPet(s,+b.dataset.sw,Date.now());toast(r.msg);if(r.ok){petX=PET_X;save();renderUI();closeModal();playAnim('happy');say(`${s.name}：我來了！`)}})}
 /* 換新的蛋：保留玩家層級的資料（金幣、物品、圖鑑、蛋籃、步數、冒險、每日紀錄、日記、設定） */
 function newPet(genes,from){store.set(BACKUP_KEY,JSON.stringify(s));

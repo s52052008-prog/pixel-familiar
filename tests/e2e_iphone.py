@@ -304,7 +304,7 @@ async def main():
         ok('迎接新蛋：第 1 顆扣 300 金幣、保留圖鑑、日記、每日紀錄', s['stage'] == 'egg' and s['coins'] == before['coins'] - 300 and s['eggBuys'] == 1 and len(s['dex']) == 1 and len(s['journal']) >= 3 and s['daily']['date'] == before['daily']['date'])
         ok('小窩有空位：舊夥伴搬進小窩', len(s['roster']) == 1 and s['roster'][0]['name'] == '露米')
         await hatch(p, '小二'); await p.evaluate("PF.debug.set({view:'room'})"); await p.wait_for_timeout(500); await p.screenshot(path=f'{OUT}/12d_room_residents.png')
-        await p.click('#denBtn'); await p.wait_for_timeout(300); await p.click('[data-sw="0"]'); await p.wait_for_timeout(300); s = await st(p)
+        await p.click('#denBtn'); await p.wait_for_timeout(300); await p.click('[data-pick="r:0"]'); await p.wait_for_timeout(200); await p.click('[data-sw="0"]'); await p.wait_for_timeout(300); s = await st(p)
         ok('從小窩換夥伴出來', s['name'] == '露米' and s['roster'][0]['name'] == '小二')
         await p.click('#bMenu'); await p.click('[data-tab=gen]'); await p.click('#mSave'); await p.fill('#impText', code); await p.click('#bImp'); await p.wait_for_timeout(200); await p.click('#mbtns .pri'); await p.wait_for_timeout(400)
         s = await st(p); ok('匯入還原', s['name'] == '露米' and s['stage'] == 'adult' and s['den']['level'] == 2)
