@@ -448,7 +448,8 @@ header{padding-top:10px}
 #arrPanel .row{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}#arrPanel .ya{grid-column:span 2}
 #arrPanel .btn{min-height:52px;font-size:17px;padding:6px 4px;margin:0}
 #arrPanel #arrReset,#arrPanel #arrDone{grid-column:span 3}
-#arrPanel.room #yaMinus,#arrPanel.room #yaPlus{display:none}#arrPanel.room #yaFlip,#arrPanel.room #arrReset,#arrPanel.room #arrDone{grid-column:span 2}
+#arrPanel.room #yaMinus,#arrPanel.room #yaPlus{display:none}#arrPanel #arrStow{display:none}#arrPanel.room #arrStow{display:block}#arrPanel.room .row{grid-template-columns:repeat(4,1fr)!important}#arrPanel.room #yaFlip,#arrPanel.room #arrStow,#arrPanel.room #arrReset,#arrPanel.room #arrDone{grid-column:span 1!important;padding-left:2px!important;padding-right:2px!important;min-width:0!important;width:auto!important;font-size:14px!important}#arrPanel.room .row{gap:5px!important}
+#arrPanel.room #arrTray{flex-wrap:wrap;overflow-x:hidden;overflow-y:auto;max-height:178px;justify-content:flex-start}
 #arrPanel .btn:disabled{opacity:.4}
 body.arrMode .snav{display:none}
 #vsCard{flex:0 0 auto;background:#3a2414;border:3px solid #2a170a;box-shadow:0 0 0 2px #b8854e;border-radius:6px;padding:10px;margin:0 6px 4px;display:flex;flex-direction:column;gap:8px;color:#fff3d8}
@@ -575,7 +576,7 @@ body.psheet #npMore{display:none}
   <button id="denBtn" class="viewbtn hidden" style="left:auto;right:6px">🛠 小窩</button>
  </div></div>
  <div id="arrPanel" class="hidden"><div id="arrHint"></div><div id="arrTray"></div><div class="row">
-  <button class="btn ya" id="yaMinus">－ 縮小</button><button class="btn ya" id="yaPlus">＋ 放大</button><button class="btn ya" id="yaFlip">↔ 鏡像</button>
+  <button class="btn ya" id="yaMinus">－ 縮小</button><button class="btn ya" id="yaPlus">＋ 放大</button><button class="btn ya" id="yaFlip">↔ 鏡像</button><button class="btn ya" id="arrStow">📦 收起來</button>
   <button class="btn" id="arrReset">↺ 恢復</button><button class="btn pri" id="arrDone">✅ 完成</button></div></div>
  <div id="vsCard" class="hidden"><div class="lgTop"><canvas id="vsCv" width="48" height="48"></canvas><div class="lgInfo"><b id="vsName"></b><div id="vsSub"></div></div></div><div id="vsPlots" class="hidden"></div><div class="vsBtns"><button class="btn" id="vsPet">✋ 摸摸</button><button class="btn hidden" id="vsCare">🍖 幫忙照顧</button><button class="btn" id="vsWater">💧 澆水</button><button class="btn" id="vsGift">🎁 送禮</button><button class="btn" id="vsMsg">💌 留言</button><button class="btn" id="vsBoard">📜 留言板</button><button class="btn" id="vsMate">💞 配對</button><button class="btn" id="vsDuel">⚔️ 挑戰</button><button class="btn" id="vsSearch">🔍 幫忙找</button><button class="btn" id="vsMush">🍄 採蘑菇</button></div><button class="btn pri" id="vsHome">🏠 回家</button></div>
  <div id="lgCard" class="hidden"><div class="lgTop"><canvas id="lgCv" width="48" height="48"></canvas><div class="lgInfo"><b id="lgName"></b><div id="lgSub"></div><div id="lgBars"></div></div><button class="lgx" id="lgClose" aria-label="關閉">✕</button></div><div class="row"><button class="btn" id="lgPet">✋ 摸摸牠</button><button class="btn" id="lgEq"><img data-sp="sprites/uik/i_equip.png" alt="" style="width:18px;height:18px;vertical-align:-4px;image-rendering:pixelated"> 裝備</button><button class="btn pri" id="lgSwap">🔁 換牠出來陪你</button></div></div>
@@ -677,7 +678,7 @@ body.psheet #npMore{display:none}
    幻獸日記 Pixel Familiar — V1.3
    單一檔案：遊戲邏輯 + 程式化 16-bit 像素 sprite sheet 產生器
    ========================================================= */
-const VERSION='2.1.0';
+const VERSION='2.1.1';
 const SAVE_KEY='pixel-familiar-save',BACKUP_KEY='pixel-familiar-save-backup',LEGACY_KEY='pixel-familiar-v1',TIP_KEY='pixel-familiar-tip-closed';
 const W=128,H=112,CELL=48,PET_X=40,PET_Y=56;           // 場景邏輯解析度與角色格位置
 const $=id=>document.getElementById(id);
@@ -4204,7 +4205,7 @@ function arrItems(){const L=roomItems();if(curView()==='room'){syncPig();L.push(
 const FIXED_SL=['pig','feeder','water'];   // 不能收起來的東西
 function startArrange(){if(!s.hatched||modeBusy()||VISIT.on)return;cancelMode();lgClose();if(curView()==='yard'){s.view='room';petX=PET_X;petTarget=null;renderUI()}ARR.on=true;ARR.sel=null;ARR.pick=null;arrPanel('room');arHint();trayRender();sfx('tap')}
 const RNAME={feeder:'自動投餵機',water:'飲水機',window:'矮窗',cushion:'軟墊',tower:'貓跳台',wall:'牆上裝飾',toilet:'便盆',toy:'玩具',dresser:'櫃子',plant:'盆栽',rug:'地毯',bed:'床',bed2:'第二張床',pig:'撲滿'};
-function arHint(){const sl=ARR.pick;$('arrHint').textContent=sl?`${RNAME[sl]||'家具'}${DEC().flip&&DEC().flip[sl]?'・已鏡像':''}　（拖到下面的家具欄就會收起來）`:'按住房間裡的家具可以拖曳；下面家具欄的東西可以拖進房間擺放';$('yaFlip').disabled=!sl;$('arrReset').textContent=sl?'↺ 恢復這個':'↺ 全部恢復'}
+function arHint(){const sl=ARR.pick;$('arrHint').textContent=sl?`${RNAME[sl]||'家具'}${DEC().flip&&DEC().flip[sl]?'・已鏡像':''}　（按「收起來」或拖到下面家具欄）`:'點房間裡的家具選起來、按住可以拖曳；下面家具欄點一下擺上或收起';$('yaFlip').disabled=!sl;$('arrStow').disabled=!sl||FIXED_SL.includes(sl);$('arrReset').textContent=sl?'↺ 恢復':'↺ 全部恢復'}
 function endArrange(){ARR.on=false;ARR.sel=null;ARR.pick=null;arrPanel(null);save()}
 function arrDown(x,y){const L=arrItems();for(let i=L.length-1;i>=0;i--){const it=L[i],[rx,ry,rw,rh]=it.r;if(x>=rx-2&&x<=rx+rw+2&&y>=ry-2&&y<=ry+rh+2){ARR.sel=it.sl;ARR.ox=x-rx;ARR.oy=y-ry;ARR.dx=posOf(it.sl)[0]-rx;ARR.dy=it.sl==='pig'?PIG.sy-ry:0;ARR.pick=it.sl;sfx('tap');arHint();return true}}ARR.sel=null;ARR.pick=null;arHint();return false}
 function arrMove(x,y){const sl=ARR.sel;if(!sl)return;const it=arrItems().find(o=>o.sl===sl);if(!it)return;const[,,rw,rh]=it.r;
@@ -4261,7 +4262,7 @@ function yaScale(d){const id=YA.sel;if(!id){toast('先點一下要調整的東�
 function yaFlip(){if(ARR.on){const sl=ARR.pick;if(!sl)return;if(!DEC().flip)DEC().flip={};if(DEC().flip[sl])delete DEC().flip[sl];else DEC().flip[sl]=1;sfx('tap');save();arHint();return}const id=YA.sel;if(!id)return;const v=yardOf(id);if(!s.yard)s.yard={};s.yard[id]=[v[0],v[1],v[2],v[3]?0:1];sfx('tap');save();yaHint()}
 function drawYArr(now){ctx.save();ctx.lineWidth=1;for(const id of yaIds()){const[x1,y1,x2,y2]=yBox(id),on=id===YA.sel;ctx.setLineDash(on?[]:[2,2]);ctx.lineDashOffset=on?0:-(now/120|0)%4;ctx.strokeStyle=on?'#ffe066':'rgba(255,255,255,.85)';ctx.strokeRect(Math.round(x1)-1.5,Math.round(y1)-1.5,Math.round(x2-x1)+3,Math.round(y2-y1)+3)}ctx.restore()}
 function yaReset(){if(YA.sel){delete s.yard[YA.sel];toast(`↺ ${YNAME[YA.sel]}回到原本的樣子`,2200)}else{if(!s.yard)s.yard={};for(const id of yaIds())delete s.yard[id];toast(curView()==='farm'?'↺ 農場的東西回到原本的位置':'↺ 院子全部回到原本的位置',2200)}save();sfx('tap');yaHint()}
-$('yaPlus').onclick=()=>yaScale(.1);$('yaMinus').onclick=()=>yaScale(-.1);$('yaFlip').onclick=yaFlip;
+$('yaPlus').onclick=()=>yaScale(.1);$('yaMinus').onclick=()=>yaScale(-.1);$('yaFlip').onclick=yaFlip;$('arrStow').onclick=()=>{const sl=ARR.pick;if(!sl||FIXED_SL.includes(sl))return;const id=DEC().placed[sl];if(!id)return;PC.placeDecor(s,id,curView());if(DEC().pos)delete DEC().pos[sl];ARR.pick=null;bgKey='';save();renderUI();arHint();trayRender();sfx('tap');toast(`📦 收起「${CONFIG.decor[id].name}」了`)};
 $('arrReset').onclick=()=>{if(YA.on){yaReset();return}const sl=ARR.pick;if(sl){if(DEC().pos)delete DEC().pos[sl];if(DEC().flip)delete DEC().flip[sl];toast(`↺ ${RNAME[sl]||'家具'}回到原本的樣子`,2200)}else{DEC().pos={};DEC().flip={};toast('↺ 家具回到原本的位置',2200)}save();sfx('tap');arHint()};
 let denTapAt=0;
 /* V1.96 陪伴與信仰：經文（和合本，公共版權）、聖經故事、認識耶穌小冊、牠寫的信 */
