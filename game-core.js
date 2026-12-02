@@ -500,7 +500,7 @@ function sanitize(o, now = Date.now()) {
   { const A = CONFIG.acc; r.accOwned = Array.isArray(o.accOwned) ? [...new Set(o.accOwned.filter(k => A[k]))] : [];
     r.accLv = {}; if (o.accLv && typeof o.accLv === 'object') for (const k of r.accOwned) { const v = int(o.accLv[k], 0, 0, 4); if (v) r.accLv[k] = v; }
     const own = new Set(r.accOwned), seen = {}; r.acc = Array.isArray(o.acc) ? o.acc.filter(k => A[k] && own.has(k) && !seen[A[k].slot] && (seen[A[k].slot] = 1)) : [];
-    r.accAdj = {}; if (o.accAdj && typeof o.accAdj === 'object') for (const sl of ['head', 'face', 'mouth', 'neck']) { const v = o.accAdj[sl]; if (Array.isArray(v) && v.length === 3 && v.every(n => Number.isFinite(n))) r.accAdj[sl] = [clamp(Math.round(v[0]), -8, 8), clamp(Math.round(v[1]), -8, 8), clamp(Math.round(v[2]), -5, 5)]; } }   // V1.88 寵物裝飾
+    r.accAdj = {}; if (o.accAdj && typeof o.accAdj === 'object') for (const sl of ['head', 'face', 'mouth', 'neck']) { const v = o.accAdj[sl]; if (Array.isArray(v) && v.length >= 3 && v.length <= 5 && v.every(n => Number.isFinite(n))) r.accAdj[sl] = [clamp(Math.round(v[0]), -12, 12), clamp(Math.round(v[1]), -12, 12), clamp(Math.round(v[2]), -6, 6), clamp(Math.round(v[3] || 0), -45, 45), clamp(Math.round(v[4] || 0), 0, 3)]; } }   // V2.5 多了歪（角度）、前後   // V1.88 寵物裝飾
   r.mush = Array.isArray(o.mush) ? o.mush.filter(m => m && CONFIG.mush.kinds[m.k]).slice(0, CONFIG.mush.max + 6).map(m => ({ k: m.k, x: clamp(Math.round(+m.x || 60), 6, 120), y: clamp(Math.round(+m.y || 96), 84, 106), at: num(m.at, 0, 0, 9e15), fake: m.fake ? 1 : 0, ...(m.life ? { life: num(m.life, 1, 1, 48) } : {}), ...(['tree1', 'tree2'].includes(m.on) ? { on: m.on } : {}), ...(m.dig ? { dig: 1 } : {}) })) : [];
   r.mushChk = num(o.mushChk, 0, 0, 9e15); r.mushDex = Array.isArray(o.mushDex) ? [...new Set(o.mushDex.filter(k => CONFIG.mush.kinds[k]))] : []; r.mushBuff = Object.fromEntries(MUSH_BUFFS.map(k => [k, o.mushBuff && o.mushBuff[k] ? 1 : 0]));
   r.mushDays = o.mushDays && typeof o.mushDays === 'object' ? Object.fromEntries(['ink', 'tree', 'sniff', 'trip'].map(k => [k, typeof o.mushDays[k] === 'string' ? o.mushDays[k].slice(0, 10) : ''])) : {};
@@ -1542,6 +1542,24 @@ function useToy(st, k, now = Date.now(), r = Math.random, arg) {
   T[k]--; if (!T[k]) delete T[k];
   return { ok: true, k, msg: { clover: '🍀 今天好運！冒險金幣 +20%、收成可能多一顆', clover4: '🍀✨ 超級好運！冒險金幣 +50%、收成可能多一顆', dye: '🎨 牠換顏色了！', mushS: '🍄 牠變迷你了！', mushB: '🍄 牠變超大隻！', bubbler: '🫧 泡泡機開始吐泡泡了！', firework: '🎆 放煙火囉！', notecandy: '🎵 牠開始唱歌了～', hourglass: '⏳ 作物馬上成熟了！', bottle: '🍾 漂流瓶丟出去了～' }[k] };
 }
+/* ---------- V2.5 朋友互動：餵朋友的寵物、幫忙收快爛的水果 ---------- */
+// 快爛：熟了以後超過爛掉時間的 3/4 還沒收
+function plotDanger(st, i, now = Date.now()) { const q = plotState(st, i, now); if (!q || q.empty || !q.ripe || q.rotten) return false; const p = st.plots[i], grow = growHoursOf(st, p.g || 0) * H, after = (Math.max(0, now - p.at) - grow) / H; return after >= CONFIG.farm.rotHours * .75; }
+// 好友親密度：好東西加 1～3、蛋糕 3、星星糖 5、金色蘑菇 5；毒菇扣 5
+function feedFv(item) { if (item === 'candy') return 5; if (item === 'cake') return 3; const F = CONFIG.foods[item]; if (F) return F.price >= 40 ? 3 : F.price >= 15 ? 2 : 1;
+  const b = item.replace('_c', '').replace('mushX', 'mushW'), K = CONFIG.mush.kinds[b]; if (!K) return 0; const E = item.endsWith('_c') ? K.cook : K.raw; return E === 'poison' ? -5 : E === 'gold' ? 5 : E === 'burn' ? 0 : 2; }
+function feedName(item) { if (item === 'candy') return '星星糖'; if (CONFIG.foods[item]) return CONFIG.foods[item].name; const b = item.replace('_c', ''), sh = b === 'mushX' ? 'mushS' : b, K = CONFIG.mush.kinds[sh]; return K ? (item.endsWith('_c') ? '烤' : '') + K.n : item; }
+function canFeedFriend(st, item) { return (item === 'candy' || CONFIG.foods[item] || CONFIG.mush.kinds[item.replace('_c', '').replace('mushX', 'mushW')]) && (st.inv[item] || 0) > 0; }
+function feedFriendPay(st, item) { if (!canFeedFriend(st, item)) return { ok: false, msg: '背包裡沒有這個' }; st.inv[item]--; if (st.inv.fresh && st.inv.fresh[item] > st.inv[item]) st.inv.fresh[item] = st.inv[item]; return { ok: true, name: feedName(item), fv: feedFv(item) }; }
+// 收到朋友餵的東西：效果套在自己的寵物身上
+function friendFed(st, item, now = Date.now()) {
+  if (!st.hatched) return { ok: false };
+  if (item === 'candy') { st.inv.candy = (st.inv.candy || 0) + 1; const r = useCandy(st, now); if (!r.ok) { return { ok: true, kept: true }; } return { ok: true, lv: true }; }
+  const F = CONFIG.foods[item]; if (F) { st.hunger = clamp(st.hunger + (F.hunger || 0)); st.mood = clamp(st.mood + (F.mood || 0) + 3); st.energy = clamp(st.energy + (F.energy || 0)); if (F.xp) addXP(st, F.xp); return { ok: true }; }
+  if (CONFIG.mush.kinds[item.replace('_c', '').replace('mushX', 'mushW')]) { st.inv[item] = (st.inv[item] || 0) + 1; const r = mushEat(st, item, now); return { ok: true, poison: !!(r && r.poison), gold: !!(r && r.gold) }; }
+  return { ok: false };
+}
+function friendHarvest(st, i, now = Date.now()) { const q = plotState(st, i, now); if (!q || q.empty || !q.ripe || q.rotten) return { ok: false }; return harvest(st, i, now); }
 function marketOf(st, now = Date.now()) { const d = dayKey(now); if (!st.market || st.market.day !== d) st.market = { day: d, sold: {} }; return st.market; }
 function marketRate(st, kind, now = Date.now()) { const n = marketOf(st, now).sold[kind] || 0; for (const [lim, r] of CONFIG.market.steps) if (n < lim) return r; return .25; }
 /* V2.1 賣的價錢：自己種的照 sellFruit，其他（買的、摘的、送的）收商店價一半；再乘上今天的行情 */
@@ -1993,6 +2011,7 @@ const API = { cuddle, pondOf, pondPut, pondTake, pondExpand, pondBreed, pondAdul
   eqStats, eqApply, accUpgrade, eqGift,
   plotState, plant, harvest, water, thirstyPlots, rainWater, isWet, buyComposter, useFert, fertOn, bondGift, spotCond, spotReady, spotWait, visitSpot, spotBless, elOfPet, ownedEls, freeEls, fixEggEl, buySprinkler, buySeed, buyDecor, placeDecor, loungeTick, upgradeLounge, helpSearch, lureFood, mushTick, pickMush, mushSell, mushCook, mushEat, MUSH_KEYS, MUSH_BUFFS, buyItem, useCandy,
   toNextLv, lvBase, piggyRateOf, fosterOut, fosterBack, buyFusionHouse, MAX_LV, foeFighter, releasePet, PET_NAMES, CORE_KINDS, LEFT_NAME, guideStep, guideDo, fosterSwap, whereIs, inNest, loveTick, moveOut, eggReady, lostPets, recallLost, ownedIds, talLv, talentOn, bossTalOn, bossSeen, eliteBonus, hasHeritage, eggPrice, buyEgg, pigLevel, buyPigCore, piggyRate, piggyCap, collectPiggy, placeBed2, canAwaken, awaken, playedRoutes, unplayedRoutes, seedForEl, ascendInfo, taskOf, counterSnap, canAct, addCore, clearCore, isRotten, finishBallGame, snapshotPet, sexOfId, bringOut, sendIn, switchPair, pairCanJoin, pairAdventureCost, pairGain, pairStages, buyLoveNest, lovePartners, canLove, love, isAdult, sanitizePet, denCap, petCount, upgradeDen, moveToDen, swapPet, GOALS, goalsFor, ensureGoals, track, claimGoal,
+  plotDanger, feedFv, feedName, canFeedFriend, feedFriendPay, friendFed, friendHarvest,
   toysOf, fxOf, luckOf, gachaOf, gachaCost, gachaRoll, gachaExchange, goldPool, cloversOf, pickClover, useToy, prizeName,
   marketOf, marketRate, sellPrice, trainBonus, buffFighter, FISH, JUNK, GOODS, FOSSILS, RODS, SKILL, SLOT_NAME, WEATHER_NAME, fishSlot, bushBerries, pickBerries, fishOf, lootOf, rodOf, skillPets, hasSkill, fossilLuck, fishPool, buyBait, buyRod, selectRod, allPets, giveEmber, emberShare, setTeam, TRAIN_TIER, trainLvOf, trainTier, trainLvUp, castLine, landFish, fishFood, eatFish, cookFish, sellFish, runSkills, growHoursOf,  useSoup, canTrain, startTrain, finishTrain, trainXp, pickFruit, FRESH_KEYS, ITEM_NAME, ELEM, BEATS, elemMult, AREA_ROUTE, ROUTE_CH, battleCharge, battleBond, canBond, expectDamage, bondBoost, rps, RPS, goalText, goalReward, goalNeed, comeHome, trait, traitOf, washCost, sellFruit, expandFarm, expandPrice, useEmber, fixFresh, digest, canAdventure, startAdventure, weatherAt, weatherFx, pickCrave, ensureCrave, markSeen, growTree, dropApple, pickApple, mkFighter, foeFor, damage, finishAdventure, canBreed, breed, addXP };
 Object.assign(API, { EARN_NAME, SPEND_NAME, BADGES, BADGE, statsOf, statAdd, statVal, checkBadges, playTick, weekKey, sumOf }); wrapStats(API);

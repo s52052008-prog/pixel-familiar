@@ -10,7 +10,7 @@ const MAX_ITEMS = 40, KEEP_DAYS = 30;
 const GIFT_OK = { food: 10, seeds: 10, candy: 5, potion: 5, fish: 5, cake: 3, coins: 500, mush: 3, mush_c: 3, mushN: 1 };   // 可以送的東西、一次最多幾個
 const DAILY = [['food', 2], ['seeds', 2], ['candy', 1], ['coins', 30], ['potion', 1]];   // 每日免費小禮物（隨機一種）
 const GNAME = { mush: '🍄 飄香菇', mush_c: '🍢 烤飄香菇', mushN: '✨ 夜光菇', food: '🍎 蘋果', seeds: '🌱 種子', candy: '🍬 糖果', potion: '🧪 回復藥水', fish: '🐟 魚', cake: '🍰 蛋糕', coins: '🪙 金幣' };
-const LIMIT = { pet: 1, water: 1, msg: 5, gift: 3, daily: 1, mate: 3, mateBack: 3, duel: 3, search: 1, pk: 5, mush: 1, call: 1, care: 1 };
+const LIMIT = { feed: 3, harvest: 3, pet: 1, water: 1, msg: 5, gift: 3, daily: 1, mate: 3, mateBack: 3, duel: 3, search: 1, pk: 5, mush: 1, call: 1, care: 1 };
 const SPARK_MS = [3, 7, 14, 30, 50, 100];   // V1.89 好友火花：連續幾天時兩人都拿獎勵
 const AWAY_CALL = 864e5, AWAY_CARE = 12 * 3600e3;   // 朋友多久沒上線才能「叫他回來」、「幫忙照顧」   // 每天對同一個朋友最多幾次
 
@@ -86,11 +86,13 @@ export class Store extends DurableObject {
       CREATE TABLE IF NOT EXISTS calls(f TEXT, t TEXT, at INTEGER, PRIMARY KEY(f,t));
       CREATE TABLE IF NOT EXISTS spark(a TEXT, b TEXT, n INTEGER, last TEXT, da TEXT, db TEXT, PRIMARY KEY(a,b));
       CREATE TABLE IF NOT EXISTS dm(n INTEGER PRIMARY KEY AUTOINCREMENT, t TEXT, f TEXT, text TEXT, at INTEGER, rd INTEGER DEFAULT 0);
+      CREATE TABLE IF NOT EXISTS fv(a TEXT, b TEXT, v INTEGER, PRIMARY KEY(a,b));
       CREATE TABLE IF NOT EXISTS chat(n INTEGER PRIMARY KEY AUTOINCREMENT, f TEXT, text TEXT, at INTEGER, rep INTEGER DEFAULT 0);
       CREATE TABLE IF NOT EXISTS reps(n INTEGER, f TEXT, PRIMARY KEY(n,f));
       CREATE INDEX IF NOT EXISTS dm_t ON dm(t); CREATE INDEX IF NOT EXISTS dm_f ON dm(f);
       CREATE INDEX IF NOT EXISTS inbox_t ON inbox(t); CREATE INDEX IF NOT EXISTS board_t ON board(t);`);
-    for (const c of ['pts INTEGER DEFAULT 1000', 'w INTEGER DEFAULT 0', 'l INTEGER DEFAULT 0']) { try { this.sql.exec('ALTER TABLE users ADD COLUMN ' + c); } catch (_) {} }   // 第二批：對戰積分
+    for (const c of ['pts INTEGER DEFAULT 1000', 'w INTEGER DEFAULT 0', 'l INTEGER DEFAULT 0']) { try { this.sql.exec('ALTER TABLE users ADD COLUMN ' + c); } catch (_) {} }
+    try { this.sql.exec('ALTER TABLE board ADD COLUMN priv INTEGER DEFAULT 0'); } catch (_) {}   // V2.5 悄悄話：只有主人和留言的人看得到   // 第二批：對戰積分
   }
   one(q, ...a) { const r = this.sql.exec(q, ...a).toArray(); return r[0] || null; }
   all(q, ...a) { return this.sql.exec(q, ...a).toArray(); }
@@ -112,6 +114,9 @@ export class Store extends DurableObject {
     let hit = 0; if (r.da === day && r.db === day && r.last !== day) { r.n = r.last === y ? r.n + 1 : 1; r.last = day; hit = r.n; }
     this.sql.exec('INSERT OR REPLACE INTO spark(a,b,n,last,da,db) VALUES(?,?,?,?,?,?)', a, b, r.n, r.last, r.da, r.db); return hit;
   }
+  // V2.5 好友親密度：兩個人共用一個數字（餵食、幫忙收成會變）
+  fvOf(x, y) { const [a, b] = x < y ? [x, y] : [y, x], r = this.one('SELECT v FROM fv WHERE a=? AND b=?', a, b); return r ? r.v : 0; }
+  fvAdd(x, y, d) { const [a, b] = x < y ? [x, y] : [y, x], v = Math.max(-100, Math.min(999, this.fvOf(x, y) + d)); this.sql.exec('INSERT OR REPLACE INTO fv(a,b,v) VALUES(?,?,?)', a, b, v); return v; }
   sparkOf(me, other, now) {
     const [a, b] = me < other ? [me, other] : [other, me], day = twDay(now), y = twDay(now - 864e5), r = this.one('SELECT * FROM spark WHERE a=? AND b=?', a, b);
     if (!r) return { n: 0, me: false, them: false };
@@ -163,13 +168,13 @@ export class Store extends DurableObject {
         this.mail(b.id, c.f, 'callGift', {}); this.mail(c.f, b.id, 'callBack', {}); await this.notify(this.user(c.f), `🎉 ${me.name || '朋友'} 回來了！你們都拿到回歸禮物`, 'call');
       }
       this.sql.exec('DELETE FROM calls WHERE t=?', b.id);
-      const friends = this.all('SELECT u.* FROM friends f JOIN users u ON u.id=f.b WHERE f.a=? ORDER BY u.seen DESC', b.id).map(u => ({ ...this.pub(u), spark: this.sparkOf(b.id, u.id, now) }));
+      const friends = this.all('SELECT u.* FROM friends f JOIN users u ON u.id=f.b WHERE f.a=? ORDER BY u.seen DESC', b.id).map(u => ({ ...this.pub(u), spark: this.sparkOf(b.id, u.id, now), fv: this.fvOf(b.id, u.id) }));
       const reqs = this.all('SELECT u.code, u.name FROM reqs r JOIN users u ON u.id=r.f WHERE r.t=? ORDER BY r.at DESC LIMIT 20', b.id);
       const sent = this.all('SELECT u.code, u.name FROM reqs r JOIN users u ON u.id=r.t WHERE r.f=? ORDER BY r.at DESC LIMIT 20', b.id);
       const inbox = this.all('SELECT i.n, i.kind, i.data, i.at, u.code, u.name FROM inbox i LEFT JOIN users u ON u.id=i.f WHERE i.t=? ORDER BY i.n LIMIT 50', b.id).map(r => ({ ...r, data: JSON.parse(r.data || '{}') }));
       if (inbox.length) this.sql.exec('DELETE FROM inbox WHERE t=? AND n<=?', b.id, inbox[inbox.length - 1].n);
       const steps = this.all('SELECT day, n FROM steps WHERE id=? ORDER BY day', b.id); if (steps.length) this.sql.exec('DELETE FROM steps WHERE id=?', b.id);
-      const board = this.all('SELECT b.text, b.at, u.name, u.code FROM board b LEFT JOIN users u ON u.id=b.f WHERE b.t=? ORDER BY b.n DESC LIMIT 30', b.id);
+      const board = this.all('SELECT b.text, b.at, b.priv, u.name, u.code FROM board b LEFT JOIN users u ON u.id=b.f WHERE b.t=? ORDER BY b.n DESC LIMIT 30', b.id);
       const dmu = this.all('SELECT u.code, COUNT(*) AS n FROM dm d JOIN users u ON u.id=d.f WHERE d.t=? AND d.rd=0 GROUP BY d.f', b.id);   // V1.95 私訊未讀
       return json(req, { ok: true, code: me.code, me: this.pub(this.user(b.id)), friends, reqs, sent, inbox, board, steps, dmu });
     }
@@ -229,9 +234,9 @@ export class Store extends DurableObject {
     }
     if (P === '/remove') { this.sql.exec('DELETE FROM friends WHERE (a=? AND b=?) OR (a=? AND b=?)', b.id, other.id, other.id, b.id); return json(req, { ok: true }); }
     if (P === '/visit') {
-      const board = this.all('SELECT b.text, b.at, u.name FROM board b LEFT JOIN users u ON u.id=b.f WHERE b.t=? ORDER BY b.n DESC LIMIT 20', other.id);
+      const board = this.all('SELECT b.text, b.at, b.priv, u.name FROM board b LEFT JOIN users u ON u.id=b.f WHERE b.t=? AND (b.priv=0 OR b.priv IS NULL OR b.f=?) ORDER BY b.n DESC LIMIT 20', other.id, b.id);   // 悄悄話只有留言的人自己看得到
       const day = twDay(now), used = {}; for (const k of Object.keys(LIMIT)) { const r = this.one('SELECT v FROM lim WHERE k=?', `${k}:${b.id}:${other.id}:${day}`); used[k] = r ? r.v : 0; }
-      return json(req, { ok: true, ...this.pub(other), board, used, limit: LIMIT, spark: this.sparkOf(b.id, other.id, now) });
+      return json(req, { ok: true, ...this.pub(other), board, used, limit: LIMIT, spark: this.sparkOf(b.id, other.id, now), fv: this.fvOf(b.id, other.id) });
     }
     if (P === '/duel') {   // 對戰結果：積分（像西洋棋那樣，打贏比自己強的拿比較多）
       const day = twDay(now); if (!this.bump(`duel:${b.id}:${other.id}:${day}`, LIMIT.duel)) return json(req, { ok: false, msg: '今天跟這位朋友的對戰次數用完了，明天再來吧' });
@@ -255,17 +260,20 @@ export class Store extends DurableObject {
       else if (kind === 'search') { push = `🔍 ${myName} 幫你一起找 ${pn}！又靠近一點了`; msg = `🔍 幫忙找 ${pn}，找到一些線索了！`; }
       else if (kind === 'pet') { push = `✋ ${myName} 來你家摸了摸 ${pn}，牠好開心！`; msg = `✋ 摸了摸 ${pn}，牠很開心！`; }
       else if (kind === 'water') { push = `💧 ${myName} 幫你的田澆了水，作物長快一點了`; msg = '💧 幫忙澆水了！'; }
-      else if (kind === 'msg') { const t = str(b.data && b.data.text, 60).trim(); if (!t) return json(req, { ok: false, msg: '留言是空的' }); data = { text: t }; push = `💌 ${myName}：${t}`; msg = '💌 留言送出了'; }
+      else if (kind === 'msg') { const t = str(b.data && b.data.text, 60).trim(); if (!t) return json(req, { ok: false, msg: '留言是空的' }); data = { text: t, priv: b.data.priv ? 1 : 0 }; push = `${data.priv ? '🔒 悄悄話｜' : '💌 '}${myName}：${t}`; msg = data.priv ? '🔒 悄悄話送出了，只有主人看得到' : '💌 留言送出了'; }
+      else if (kind === 'feed') { const it = str(b.data && b.data.item, 12), nm = str(b.data && b.data.name, 16), d = Math.max(-5, Math.min(5, Math.round(+(b.data && b.data.fv) || 0))); if (!it || !nm) return json(req, { ok: false, msg: '要餵什麼？' }); data = { item: it, name: nm, fv: d }; push = d < 0 ? `🤢 ${myName} 餵了你的 ${pn} 一顆${nm}…` : `🍽️ ${myName} 餵了你的 ${pn} ${nm}！`; msg = ''; }
+      else if (kind === 'harvest') { const i = Math.floor(+(b.data && b.data.i)); if (!(i >= 0 && i < 30)) return json(req, { ok: false, msg: '哪一塊田？' }); data = { i, name: str(b.data.name, 12) }; push = `🧺 ${myName} 幫你收了快爛掉的${data.name || '水果'}，放進背包了！`; msg = ''; }
       else if (kind === 'gift') { const it = b.data && b.data.item, n = Math.floor(+(b.data && b.data.n)); if (!GIFT_OK[it] || !(n >= 1 && n <= GIFT_OK[it])) return json(req, { ok: false, msg: '不能送這個' }); data = { item: it, n }; push = `🎁 ${myName} 送你 ${GNAME[it]} ×${n}！`; msg = `🎁 送出 ${GNAME[it]} ×${n}`; }
       else if (kind === 'daily') { const [it, n] = DAILY[Math.floor(Math.random() * DAILY.length)]; data = { item: it, n, free: 1 }; push = `🎁 ${myName} 送你一份小禮物：${GNAME[it]} ×${n}`; msg = `🎁 送出今天的小禮物：${GNAME[it]} ×${n}`; }
       else if (kind === 'mate' || kind === 'mateBack') { const c = str(b.data && b.data.code, 3000); if (!/^PFM1\./.test(c)) return json(req, { ok: false, msg: '配對碼不對' }); data = { code: c, pet: str(b.data.pet, 16) }; push = kind === 'mate' ? `💞 ${myName} 想讓牠的幻獸跟 ${pn} 配對！` : `💞 ${myName} 答應配對了！打開遊戲完成配對`; msg = kind === 'mate' ? '💞 配對邀請送出了，等對方答應' : '💞 已經答應，對方也會拿到蛋'; }
       if (!this.bump(key, lim)) return json(req, { ok: false, msg: lim === 1 ? '今天已經做過了，明天再來吧' : '今天的次數用完了，明天再來吧' });
-      if (kind === 'msg') { this.sql.exec('INSERT INTO board(t,f,text,at) VALUES(?,?,?,?)', other.id, b.id, data.text, now); this.sql.exec('DELETE FROM board WHERE t=? AND n NOT IN (SELECT n FROM board WHERE t=? ORDER BY n DESC LIMIT 30)', other.id, other.id); }
+      if (kind === 'msg') { this.sql.exec('INSERT INTO board(t,f,text,at,priv) VALUES(?,?,?,?,?)', other.id, b.id, data.text, now, data.priv); this.sql.exec('DELETE FROM board WHERE t=? AND n NOT IN (SELECT n FROM board WHERE t=? ORDER BY n DESC LIMIT 30)', other.id, other.id); }
       if (kind === 'call') { this.sql.exec('INSERT OR REPLACE INTO calls(f,t,at) VALUES(?,?,?)', b.id, other.id, now); await this.notify(other, push, 'call'); return json(req, { ok: true, msg }); }
       this.mail(other.id, b.id, kind, data); await this.notify(other, push, kind);
       const hit = this.sparkTouch(b.id, other.id, now);   // 好友火花
       if (hit && SPARK_MS.includes(hit)) { this.mail(other.id, b.id, 'spark', { n: hit }); this.mail(b.id, other.id, 'spark', { n: hit }); await this.notify(other, `🔥 你和 ${myName} 的好友火花連續 ${hit} 天了！打開遊戲領獎勵`, 'spark'); }
-      return json(req, { ok: true, msg, data, spark: this.sparkOf(b.id, other.id, now), hit });
+      let fv = this.fvOf(b.id, other.id); if (kind === 'feed') fv = this.fvAdd(b.id, other.id, data.fv); else if (kind === 'harvest') fv = this.fvAdd(b.id, other.id, 1);
+      return json(req, { ok: true, msg, data, spark: this.sparkOf(b.id, other.id, now), hit, fv });
     }
     return json(req, { ok: false }, 404);
   }
