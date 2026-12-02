@@ -111,7 +111,8 @@ const CONFIG = {
     kinds: { dodge: { name: '閃避訓練：躲避球', skill: 'dodge' }, rush: { name: '攻擊訓練：沙包連打', skill: 'attack' }, combo: { name: '攻擊訓練：組合拳', skill: 'attack' }, flash: { name: '攻擊訓練：靈光一閃', skill: 'attack' }, zen: { name: '防禦訓練：瀑布打坐', skill: 'defense' } } },
   ult: { power: 2.2, bind: .4, waterHeal: .3, earthIgnore: .5, earthDown: .3, earthTurns: 2, elecTurns: 3, elecChance: .35, metalHit: .8, metalN: 3 },   // V1.96 七系大絕招各有特色
   compost: { price: 800, need: 50, hours: 24 },
-  pond: { cap: 6, max: 12, expand: [300, 500, 800, 1200, 1600, 2000], growH: 6, breedH: [0, 8, 12, 18, 30, 48] },   // V1.95 自己的魚池：一開始 6 格最多 12 格；長大要 6 小時；同種兩隻大魚會生小魚（星越多越久）
+  pond: { cap: 6, max: 12, expand: [300, 500, 800, 1200, 1600, 2000], growH: 6, breedH: [0, 8, 12, 18, 30, 48],
+    coin: { everyH: 4, cap: 12, tiers: [[5, 10], [10, 20], [30, 40]] } },   // V2.5 魚會下金幣：1～2 星銅幣 5～10、3～4 星銀幣 10～20、5 星金幣 30～40；地上最多 12 枚   // V1.95 自己的魚池：一開始 6 格最多 12 格；長大要 6 小時；同種兩隻大魚會生小魚（星越多越久）
   balance: { gapPer: .04, gapMax: .4, bossCap: .3 },
   clinic: { tiers: [[20, 5], [29, 10], [99, 20]], regenHours: 6, sleepX: 2, minFrac: .25, lossCoin: .05, foodHeal: .15 },   /* V1.95 血量會保留：自己慢慢回、吃東西回一點、花錢看醫生馬上回滿；打輸掉 5% 金幣 */   // V1.95 草系大絕招「森羅萬象」40% 機率用藤蔓捆住對手一回合
   stageX: { egg: 1, baby: 1, juvenile: 1, adolescent: 1.1, adult: 1.3, ascended: 1.5 },   // V1.43 進化階段加能力：幼年 ×1.0、成長 ×1.1、成年 ×1.3、高階 ×1.5（星耀覺醒再 ×2）
@@ -533,6 +534,7 @@ function sanitize(o, now = Date.now()) {
   { const C = o.clovers && typeof o.clovers === 'object' ? o.clovers : {}; r.clovers = { day: typeof C.day === 'string' ? C.day.slice(0, 10) : '', list: Array.isArray(C.list) ? C.list.slice(0, 5).filter(q => Array.isArray(q)).map(q => [int(q[0], 60, 8, 120), int(q[1], 90, 60, 108), q[2] ? 1 : 0]) : [] }; }
   { const M = o.market && typeof o.market === 'object' ? o.market : {}; r.market = { day: typeof M.day === 'string' ? M.day.slice(0, 10) : '', sold: {} }; if (M.sold && typeof M.sold === 'object') for (const k of Object.keys(CONFIG.foods)) { const v = int(M.sold[k], 0, 0, 99999); if (v) r.market.sold[k] = v; } }
   { const P = o.pond && typeof o.pond === 'object' ? o.pond : {}, cap = int(P.cap, CONFIG.pond.cap, CONFIG.pond.cap, CONFIG.pond.max); r.pond = { cap, fish: (Array.isArray(P.fish) ? P.fish : []).filter(f => f && FISH[f.k]).slice(0, cap).map(f => ({ k: f.k, at: num(f.at, now, 0, now), b: f.b ? 1 : 0 })), last: {} }; if (P.last && typeof P.last === 'object') for (const k in P.last) if (FISH[k]) r.pond.last[k] = num(P.last[k], 0, 0, now); }   // V1.95 魚池
+  { const P = o.pond && typeof o.pond === 'object' ? o.pond : {}; r.pond.coinAt = num(P.coinAt, 0, 0, now); r.pond.coins = (Array.isArray(P.coins) ? P.coins : []).filter(c => Array.isArray(c)).slice(0, CONFIG.pond.coin.cap).map(c => [Math.max(0, Math.min(1, +c[0] || 0)), int(c[1], 5, 1, 40), int(c[2], 0, 0, 2)]); }   // V2.5 魚池的金幣
   { const L = o.loot && typeof o.loot === 'object' ? o.loot : {}; r.loot = { fossils: {} }; for (const k in GOODS) r.loot[k] = int(L[k], 0, 0, 9999); if (L.fossils && typeof L.fossils === 'object') for (const k in FOSSILS) if (L.fossils[k]) r.loot.fossils[k] = 1; }
   r.bush = { at: o.bush && typeof o.bush === 'object' ? num(o.bush.at, now, 0, now) : now };
   { const S = o.stats && typeof o.stats === 'object' ? o.stats : {}, n0 = v => Math.max(0, Math.floor(+v || 0)), obj = (m, keys) => { const q = {}; if (m && typeof m === 'object') for (const k in m) if (!keys || keys.includes(k)) q[k] = n0(m[k]); return q; };   // V1.84 遊戲紀錄
@@ -695,7 +697,7 @@ function mushEat(st, key, now = Date.now()) {
   return { ok: true, eff: E, love, xp, buff: E.buff || null, cooked };
 }
 function applyTime(st, now = Date.now()) {
-  ensureCrave(st, now); growTree(st, now); pondBreed(st, now);
+  ensureCrave(st, now); growTree(st, now); pondBreed(st, now); pondCoinTick(st, now);
   if (now < st.lastTick) { st.clockWarn = now; return { warn: 'back', hours: 0, events: [] }; }   // 時間倒退：不回溯，記錄警告
   if (st.nestUntil && st.lastTick < st.nestUntil) st.lastTick = Math.min(now, Math.max(st.lastTick, st.nestUntil));   // V1.86.2 在愛的小窩裡：數值暫停
   loveTick(st, now); loungeTick(st, now); mushTick(st, now);
@@ -1277,6 +1279,12 @@ function pondPut(st, key, now = Date.now()) {
 }
 function pondTake(st, i) { const P = pondOf(st), f = P.fish[i]; if (!f) return { ok: false, msg: '?' }; P.fish.splice(i, 1); const F = fishOf(st); F.raw[f.k] = (F.raw[f.k] || 0) + 1; return { ok: true, msg: `撈起${FISH[f.k].name}，放回魚簍了` }; }
 function pondExpand(st) { const P = pondOf(st), C = CONFIG.pond; if (P.cap >= C.max) return { ok: false, msg: '魚池已經最大了' }; const price = C.expand[P.cap - C.cap]; if (st.coins < price) return { ok: false, msg: `擴建要 ${price} 金幣` }; st.coins -= price; P.cap++; return { ok: true, price, msg: `🪣 魚池擴建到 ${P.cap} 格！` }; }
+const coinTier = star => star >= 5 ? 2 : star >= 3 ? 1 : 0;
+function pondCoinTick(st, now = Date.now(), r = Math.random) { const P = pondOf(st), C = CONFIG.pond.coin, step = C.everyH * H; if (!Array.isArray(P.coins)) P.coins = []; if (!P.coinAt || P.coinAt > now) { P.coinAt = now; return 0; }
+  const n = Math.floor((now - P.coinAt) / step); if (n <= 0) return 0; P.coinAt += n * step; let made = 0;
+  for (let k = 0; k < Math.min(n, C.cap); k++) for (const f of P.fish) { if (P.coins.length >= C.cap) break; if (!pondAdult(f, now)) continue; const t = coinTier((FISH[f.k] || {}).star || 1), [a, b] = C.tiers[t]; P.coins.push([Math.round(r() * 1000) / 1000, a + Math.floor(r() * (b - a + 1)), t]); made++; }
+  return made; }
+function pondCoinTake(st, i) { const P = pondOf(st), c = (P.coins || [])[i]; if (!c) return { ok: false }; P.coins.splice(i, 1); st.coins += c[1]; return { ok: true, v: c[1], tier: c[2] }; }
 function pondBreed(st, now = Date.now()) {
   const P = st.pond; if (!P || !Array.isArray(P.fish) || P.fish.length >= P.cap) return [];
   const born = [], cnt = {}; for (const f of P.fish) if (pondAdult(f, now)) cnt[f.k] = (cnt[f.k] || 0) + 1;
@@ -2011,7 +2019,7 @@ const API = { cuddle, pondOf, pondPut, pondTake, pondExpand, pondBreed, pondAdul
   eqStats, eqApply, accUpgrade, eqGift,
   plotState, plant, harvest, water, thirstyPlots, rainWater, isWet, buyComposter, useFert, fertOn, bondGift, spotCond, spotReady, spotWait, visitSpot, spotBless, elOfPet, ownedEls, freeEls, fixEggEl, buySprinkler, buySeed, buyDecor, placeDecor, loungeTick, upgradeLounge, helpSearch, lureFood, mushTick, pickMush, mushSell, mushCook, mushEat, MUSH_KEYS, MUSH_BUFFS, buyItem, useCandy,
   toNextLv, lvBase, piggyRateOf, fosterOut, fosterBack, buyFusionHouse, MAX_LV, foeFighter, releasePet, PET_NAMES, CORE_KINDS, LEFT_NAME, guideStep, guideDo, fosterSwap, whereIs, inNest, loveTick, moveOut, eggReady, lostPets, recallLost, ownedIds, talLv, talentOn, bossTalOn, bossSeen, eliteBonus, hasHeritage, eggPrice, buyEgg, pigLevel, buyPigCore, piggyRate, piggyCap, collectPiggy, placeBed2, canAwaken, awaken, playedRoutes, unplayedRoutes, seedForEl, ascendInfo, taskOf, counterSnap, canAct, addCore, clearCore, isRotten, finishBallGame, snapshotPet, sexOfId, bringOut, sendIn, switchPair, pairCanJoin, pairAdventureCost, pairGain, pairStages, buyLoveNest, lovePartners, canLove, love, isAdult, sanitizePet, denCap, petCount, upgradeDen, moveToDen, swapPet, GOALS, goalsFor, ensureGoals, track, claimGoal,
-  plotDanger, feedFv, feedName, canFeedFriend, feedFriendPay, friendFed, friendHarvest,
+  pondCoinTick, pondCoinTake, plotDanger, feedFv, feedName, canFeedFriend, feedFriendPay, friendFed, friendHarvest,
   toysOf, fxOf, luckOf, gachaOf, gachaCost, gachaRoll, gachaExchange, goldPool, cloversOf, pickClover, useToy, prizeName,
   marketOf, marketRate, sellPrice, trainBonus, buffFighter, FISH, JUNK, GOODS, FOSSILS, RODS, SKILL, SLOT_NAME, WEATHER_NAME, fishSlot, bushBerries, pickBerries, fishOf, lootOf, rodOf, skillPets, hasSkill, fossilLuck, fishPool, buyBait, buyRod, selectRod, allPets, giveEmber, emberShare, setTeam, TRAIN_TIER, trainLvOf, trainTier, trainLvUp, castLine, landFish, fishFood, eatFish, cookFish, sellFish, runSkills, growHoursOf,  useSoup, canTrain, startTrain, finishTrain, trainXp, pickFruit, FRESH_KEYS, ITEM_NAME, ELEM, BEATS, elemMult, AREA_ROUTE, ROUTE_CH, battleCharge, battleBond, canBond, expectDamage, bondBoost, rps, RPS, goalText, goalReward, goalNeed, comeHome, trait, traitOf, washCost, sellFruit, expandFarm, expandPrice, useEmber, fixFresh, digest, canAdventure, startAdventure, weatherAt, weatherFx, pickCrave, ensureCrave, markSeen, growTree, dropApple, pickApple, mkFighter, foeFor, damage, finishAdventure, canBreed, breed, addXP };
 Object.assign(API, { EARN_NAME, SPEND_NAME, BADGES, BADGE, statsOf, statAdd, statVal, checkBadges, playTick, weekKey, sumOf }); wrapStats(API);
