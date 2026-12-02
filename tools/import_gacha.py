@@ -13,6 +13,20 @@ def pieces(path, n):
         sl = objs[j]; c = a[sl].copy(); c[lab[sl] != j + 1, 3] = 0; cy = (sl[0].start + sl[0].stop) / 2; cx = (sl[1].start + sl[1].stop) / 2
         out.append((cy, cx, Image.fromarray(c)))
     return out
+def crisp(im, W, H):
+    """V2.4.2 像素畫縮小：每個新像素取原圖那一塊「最多的顏色」，不混色，邊緣不會糊、不會發黑"""
+    a = np.asarray(im.convert('RGBA')).astype(int); h, w = a.shape[:2]; k = min(W / w, H / h); tw, th = max(1, round(w * k)), max(1, round(h * k))
+    out = np.zeros((th, tw, 4), np.uint8)
+    for y in range(th):
+        for x in range(tw):
+            blk = a[int(y / k):max(int(y / k) + 1, int((y + 1) / k)), int(x / k):max(int(x / k) + 1, int((x + 1) / k))].reshape(-1, 4)
+            op = blk[blk[:, 3] > 128]
+            if len(op) * 2 < len(blk): continue
+            q = (op[:, :3] // 24); keys = q[:, 0] * 10000 + q[:, 1] * 100 + q[:, 2]; v, c = np.unique(keys, return_counts=True); best = v[np.argmax(c)]
+            out[y, x, :3] = op[keys == best, :3].mean(0); out[y, x, 3] = 255
+    m = out[..., 3] > 0; f = ndimage.binary_fill_holes(m) & ~m; out[f, :3] = (226, 214, 250); out[f, 3] = 255; m = m | f   # 玻璃罩（原圖是透明紫色，被當成背景去掉了）補成淡紫玻璃
+    e = m & ~ndimage.binary_erosion(m); out[e, :3] = (42, 23, 10)   # 外框補成一圈完整的深咖啡描邊
+    o = Image.new('RGBA', (W, H)); t = Image.fromarray(out); o.paste(t, ((W - tw) // 2, H - th), t); return o
 def grid(ps, cols):
     ps = sorted(ps, key=lambda p: p[0]); rows = [sorted(ps[i:i + cols], key=lambda p: p[1]) for i in range(0, len(ps), cols)]; return [p[2] for r in rows for p in r]
 def fit(im, W, H, align='bottom', k=None):
@@ -26,6 +40,6 @@ caps = grid(pieces('art/src/gacha_caps.png', 9), 3); sh = Image.new('RGBA', (32 
 for i, im in enumerate(caps):
     row = caps[(i // 3) * 3:(i // 3) * 3 + 3]; k = min(32 / max(x.width for x in row), 32 / max(x.height for x in row)); sh.paste(fit(im, 32, 32, 'center', k), ((i % 3) * 32, (i // 3) * 32))
 sh.save('sprites/toys/caps.png')
-ms = grid(pieces('art/src/gacha_machine.png', 3), 3); sh = Image.new('RGBA', (40 * 3, 44))
-for i, im in enumerate(ms): sh.paste(fit(im, 40, 44), (i * 40, 0))
+ms = grid(pieces('art/src/gacha_machine.png', 3), 3); MW, MH = 32, 36; sh = Image.new('RGBA', (MW * 3, MH))   # V2.4.2 直接做成遊戲裡的大小（1:1 畫，不再縮放）
+for i, im in enumerate(ms): sh.paste(crisp(im, MW, MH), (i * MW, 0))
 sh.save('sprites/toys/machine.png'); print('ok')
