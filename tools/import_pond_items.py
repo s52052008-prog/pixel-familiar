@@ -11,4 +11,6 @@ for nm, im in zip(names, ps):
     if nm in ('poop', 'pearl', 'diamond', 'chest', 'oldbottle'): g['crisp'](im, 16, 16, 'center').save(f'sprites/toys/{nm}.png')
 g['crisp'](ps[6], 18, 12, 'center').save('sprites/items/f_clam.png'); g['crisp'](ps[6], 32, 21, 'center').save('sprites/items/f_clam_b.png')
 sh = Image.new('RGBA', (48, 32)); sh.paste(g['crisp'](ps[4], 24, 16), (0, 0)); sh.paste(g['crisp'](ps[5], 24, 16), (24, 0)); sh.save('sprites/toys/clam_pond.png')   # 池底：關、開（有珍珠）
+# V2.5.2 珍珠、漂流瓶改用 GPT 畫好的真格子圖（art/src/pond_items16.png），每格取色 1:1，不縮圖
+import subprocess; subprocess.run(['python3', 'tools/grid_sample.py', 'art/src/pond_items16.png', 'sprites/toys/', 'pearl', 'oldbottle'], check=True)
 print('ok')

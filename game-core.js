@@ -31,7 +31,7 @@ const CONFIG = {
   daily: { coins: 10, food: 1 },
   gather: { cooldownMin: 2, food: 1 },
   stages: { juvenile: { hours: 4, xp: 150 }, adolescent: { hours: 12, xp: 450 }, adult: { hours: 48, xp: 1200 }, ascended: { hours: 168, xp: 3000 } },   // V1.65 成長經驗門檻 ×1.5   // V1.20：嬰兒期＋門檻提高
-  routeTie: ['tide', 'forest', 'flame', 'earth', 'bird', 'elec', 'metal'],   // 平手時的固定順序（GDD 前三個 + V1.11 新增四個）
+  routeTie: ['tide', 'forest', 'flame', 'earth', 'bird', 'elec', 'metal', 'moon'],   // 平手時的固定順序（GDD 前三個 + V1.11 新增四個）
   bondTiers: [20, 40, 60, 80, 100],   // V1.94 親密度 5 階：熟悉／好朋友／很要好（祕密景點）／摯友／心靈相通
   bondFx: { gift: [['coins', 40], ['seeds2', 1], ['potion', 1], ['berry', 2], ['gem_ruby', 1]], giftW: [.4, .2, .15, .15, .1], cry: .15, cryX: 1.3, bondTap: 5, piggy: .1 },
   /* V1.94 七屬性祕密景點：親密度 60，在特定時段摸牠會帶你去；第一次拿專屬裝飾，之後每 7 天再去一次拿「景點祝福」（能力永久 +1 級，最多 10 級） */
@@ -39,7 +39,8 @@ const CONFIG = {
     flame: { n: '星火營地', acc: 'campscarf', when: '傍晚 5～7 點', stat: '攻擊', each: '攻擊 +2%' }, tide: { n: '月光泉', acc: 'moonclip', when: '晚上 7 點～凌晨 5 點', stat: '血量', each: '血量 +3%' },
     forest: { n: '螢光森林小徑', acc: 'glowwreath', when: '清晨 5～9 點', stat: '回血', each: '每回合回血 +0.3%' }, earth: { n: '水晶洞窟', acc: 'crystalpend', when: '白天，剛打贏冒險的 2 小時內', stat: '防禦', each: '防禦 +2%' },
     bird: { n: '流星崖頂', acc: 'stargoggle', when: '晴朗的夜晚', stat: '速度', each: '速度 +0.5' }, elec: { n: '雨後彩虹橋', acc: 'rainbowtie', when: '雨剛停的時候', stat: '暴擊', each: '暴擊率 +1%' },
-    metal: { n: '午夜鐘樓', acc: 'gearmono', when: '晚上 11 點～凌晨 1 點', stat: '減傷', each: '受到傷害 −1%' } },
+    metal: { n: '午夜鐘樓', acc: 'gearmono', when: '晚上 11 點～凌晨 1 點', stat: '減傷', each: '受到傷害 −1%' },
+    moon: { n: '滿月之丘', acc: 'moonpend', when: '月亮快圓的晚上（農曆十三～十七）', stat: '攻擊和速度', each: '攻擊 +1%、速度 +0.3' } },   // V2.6 月系
   harvestsForOldTree: 10,
   bossStages: { volcano: 15, oldtree: 20, canyon: 25, skypeak: 30, thunder: 35, mine: 40 },
   /* V1.37 高階條件（七屬性一樣）：① 終極素材 3 個（第 10、20、30 關大王各掉一次，依你這隻的屬性）② 專屬任務（長到成年期才出現、從那時開始算）
@@ -47,7 +48,7 @@ const CONFIG = {
   starHeart: { stage: 40, shardRepeat: .3, statX: 2, piggyX: 1.5 },   // 第 40 關大王：每個屬性第一次打贏得到星辰之心＋星辰碎片；之後再打贏 30% 掉碎片
   ascend: { mats: 3, bigBoss: [10, 20, 30], tasks: {
     flame: [['wins', 30]], tide: [['washes', 30]], forest: [['harvests', 30]], earth: [['steps', 60000], ['earthWins', 20]],
-    bird: [['goals', 30]], elec: [['bondUses', 5]], metal: [['cleanups', 40]] } },
+    bird: [['goals', 30]], elec: [['bondUses', 5]], metal: [['cleanups', 40]], moon: [['nightPets', 40]] } },
   newRoutes: { stepsForEarth: 100000, goalsForBird: 30, bondForElec: 5, cleanForMetal: 50, earthEvery: 2000 },
   breed: { cost: 20, cooldownH: 6, minMood: 50, basket: 6, nestHours: 24, eggHours: 6 },   // V1.86.2 兩隻在愛的小窩住一天才生蛋；蛋再暖 6 小時才能孵
   piggy: { base: 2, per: .5, maxLv: 30, capHours: 12, minMood: 30, sleepRate: .5, pairShare: .5,
@@ -85,7 +86,8 @@ const CONFIG = {
     earth: { name: '堅石之軀', w: { crit: .5 }, f: { crit: 1, ult: .35 } },
     bird:  { name: '乘風',     w: { first: .5 }, f: { first: 1, peck: .5 } },
     elec:  { name: '蓄電',     w: { need: 4, mult: 1.3 }, f: { need: 3, mult: 1.6 } },
-    metal: { name: '越打越硬', w: { per: .05, max: 3 }, f: { per: .06, max: 5 } } },
+    metal: { name: '越打越硬', w: { per: .05, max: 3 }, f: { per: .06, max: 5 } },
+    moon:  { name: '月影',     w: { miss: .1 }, f: { miss: .18 } } },   // V2.6 月影：敵人打過來有機會打偏（滿月時再多一半）
   /* V1.86 魔王天賦（第幾關 → 天賦） */
   bossTalX: { 35: ['hoard', 'roar', 'lavafloor'], 40: ['mirror', 'freezemv', 'blizzard'], 60: ['hoard', 'roar', 'lavafloor', 'freezemv', 'blizzard'] },
   btX: { hoard: .02, roar: { chance: .5, cut: .5 }, lavafloor: { every: 3, turns: 2 }, mirror: { chance: .25, part: .5 }, freezemv: .5, blizzard: { every: 4, seconds: 1 } },
@@ -109,7 +111,7 @@ const CONFIG = {
   seedOdds: { normal: [['cranberry', .55], ['blueberry', .3], ['strawberry', .15]], good: [['cranberry', .3], ['blueberry', .4], ['strawberry', .3]], rare: [['cranberry', .2], ['blueberry', .3], ['strawberry', .5]] },   // V1.41 種子都是綜合：蔓越莓／藍莓／草莓
   train: { cost: 20, energy: -15, hunger: -10, clean: -8, minEnergy: 15, base: 10, perLv: 4,   // V1.41 訓練場：每次 20 金幣（器材＋場地費），達成目標才拿到經驗＝10＋等級×4
     kinds: { dodge: { name: '閃避訓練：躲避球', skill: 'dodge' }, rush: { name: '攻擊訓練：沙包連打', skill: 'attack' }, combo: { name: '攻擊訓練：組合拳', skill: 'attack' }, flash: { name: '攻擊訓練：靈光一閃', skill: 'attack' }, zen: { name: '防禦訓練：瀑布打坐', skill: 'defense' } } },
-  ult: { power: 2.2, bind: .4, waterHeal: .3, earthIgnore: .5, earthDown: .3, earthTurns: 2, elecTurns: 3, elecChance: .35, metalHit: .8, metalN: 3 },   // V1.96 七系大絕招各有特色
+  ult: { power: 2.2, bind: .4, waterHeal: .3, earthIgnore: .5, earthDown: .3, earthTurns: 2, elecTurns: 3, elecChance: .35, metalHit: .8, metalN: 3, moonMin: 1.6, moonMax: 2.8, moonBlind: .3, moonTurns: 3 },   // V1.96 七系大絕招各有特色
   compost: { price: 800, need: 50, hours: 24 },
   pond: { cap: 6, max: 12, expand: [300, 500, 800, 1200, 1600, 2000], growH: 6, breedH: [0, 8, 12, 18, 30, 48],
     coin: { everyH: 4, cap: 12, tiers: [[5, 10], [10, 20], [30, 40]] },
@@ -152,6 +154,7 @@ const CONFIG = {
     bird:  { name: '疾之風',   icon: '🌪️', text: '兩隻接下來 2 回合閃避 +50%（猜拳輸了也可能閃開）', turns: 2, dodge: .5 },
     elec:  { name: '雷電麻痺', icon: '⚡', text: '無視防禦打掉敵人 10% 血量，而且一定麻痺 1 回合（王的絕招也會被打斷、延後）', pct: .1 },   // V1.95
     metal: { name: '荊棘鐵甲', icon: '⚙️', text: '下一次被攻擊時，把 60% 的傷害反彈回去', reflect: .6 },
+    moon:  { name: '月光庇護', icon: '🌙', text: '兩隻都回復 15% HP，接下來 2 回合敵人的攻擊有 40% 會打偏', heal: .15, turns: 2, miss: .4 },
     none:  { name: '星光守護', icon: '⭐', text: '回復 20% HP，下一次受到的傷害減半', heal: .2 } },
   combo: { mult: 1.6 },   // 羈絆合擊：兩隻一起衝上去，各打一次 1.6 倍   // V1.55 其他六隻王再強一點
   relics: { repeatDrop: .1, sell: 999, slots: 2, items: {
@@ -221,8 +224,8 @@ const CONFIG = {
   foods: {   // 食物：key＝背包欄位；left＝吃剩的東西（會發臭）；fav＝愛吃的屬性（心情 +10、經驗 +5）。V1.21 依玩家設定
     food:  { name: '蘋果', icon: 'apple', hunger: 10, mood: 0,  energy: 5,  xp: 3, price: 10, left: 'core', fav: [] },
     berry: { name: '莓果', icon: 'berry', hunger: 10, mood: 10, energy: 0,  xp: 3, price: 10, left: null,   fav: [] },
-    fish:  { name: '烤魚', icon: 'fish',  hunger: 20, mood: 0,  energy: 20, xp: 5, price: 20, left: 'fbone', fav: ['tide', 'metal', 'forest'] },
-    meat:  { name: '肉排', icon: 'meat',  hunger: 20, mood: 0,  energy: 20, xp: 5, price: 20, left: 'bone', fav: ['flame', 'elec', 'bird'] },
+    fish:  { name: '烤魚', icon: 'fish',  hunger: 20, mood: 0,  energy: 20, xp: 5, price: 20, left: 'fbone', fav: ['tide', 'metal', 'forest', 'moon'] },
+    meat:  { name: '肉排', icon: 'meat',  hunger: 20, mood: 0,  energy: 20, xp: 5, price: 20, left: 'bone', fav: ['flame', 'elec', 'bird', 'moon'] },
     dragon:  { name: '火龍果', icon: 'dragon',  power: true, hunger: 10, mood: 10, energy: 10, xp: 10, price: 30, left: 'dragon', el: 'flame', fav: [] },
     melonw:  { name: '西瓜',   icon: 'melonw',  power: true, hunger: 10, mood: 10, energy: 10, xp: 10, price: 30, left: 'melonw', el: 'tide', fav: [] },
     melon:   { name: '哈密瓜', icon: 'melon',   power: true, hunger: 10, mood: 10, energy: 10, xp: 10, price: 30, left: 'melon', el: 'forest', fav: [] },
@@ -233,7 +236,7 @@ const CONFIG = {
     cranberry:  { name: '蔓越莓', icon: 'cranberry',  farm: true, hunger: 10, mood: 5,  energy: 5, xp: 3, price: 15, left: null, fav: [] },   // V1.41 家園種出來的（商店不賣）
     blueberry:  { name: '藍莓',   icon: 'blueberry',  farm: true, hunger: 12, mood: 8,  energy: 5, xp: 4, price: 20, left: null, fav: [] },
     strawberry: { name: '草莓',   icon: 'strawberry', farm: true, hunger: 12, mood: 12, energy: 8, xp: 5, price: 30, left: null, fav: [] },
-    cake:  { name: '蛋糕', icon: 'cake',  hunger: 10, mood: 20, energy: 10, xp: 5, price: 25, left: null,   fav: ['flame', 'tide', 'forest', 'earth', 'bird', 'elec', 'metal'] }
+    cake:  { name: '蛋糕', icon: 'cake',  hunger: 10, mood: 20, energy: 10, xp: 5, price: 25, left: null,   fav: ['flame', 'tide', 'forest', 'earth', 'bird', 'elec', 'metal', 'moon'] }
   },
   sellFruit: { food: 15, berry: 15, cranberry: 15, blueberry: 20, strawberry: 30 },
   /* V2.4 扭蛋機、幸運草、好玩道具 */
@@ -272,7 +275,7 @@ const CONFIG = {
     batbow: { slot: 'neck', price: 400, month: 9 }, starglass: { slot: 'face', drop: 'final' }, trumpet: { slot: 'mouth', dex: 'mushAll' }, whistle: { slot: 'mouth', pk: 30 },
     // V1.94 祕密景點專屬：只有那個屬性的幻獸能戴
     campscarf: { slot: 'neck', spot: 'flame', el: 'flame' }, moonclip: { slot: 'head', spot: 'tide', el: 'tide' }, glowwreath: { slot: 'head', spot: 'forest', el: 'forest' }, crystalpend: { slot: 'neck', spot: 'earth', el: 'earth' },
-    stargoggle: { slot: 'face', spot: 'bird', el: 'bird' }, rainbowtie: { slot: 'neck', spot: 'elec', el: 'elec' }, gearmono: { slot: 'face', spot: 'metal', el: 'metal' } },   // V1.90 ⚽ 足球頭帶：PK 踢出全部 10 種球路才拿得到
+    stargoggle: { slot: 'face', spot: 'bird', el: 'bird' }, rainbowtie: { slot: 'neck', spot: 'elec', el: 'elec' }, gearmono: { slot: 'face', spot: 'metal', el: 'metal' }, moonpend: { slot: 'neck', spot: 'moon', el: 'moon' } },   // V1.90 ⚽ 足球頭帶：PK 踢出全部 10 種球路才拿得到
   accDrop: .15,   // 打贏小王：15% 掉一件還沒有的「小王裝飾」（咬玫瑰、海盜眼罩）；最終大王第一次必掉天使光環
   /* V1.88 裝飾＝裝備：每件一個小能力；強化五級（普通灰→優秀綠→精良藍→完美紫→超級金），等級越高越強、會發光 */
   eq: {
@@ -321,7 +324,8 @@ const CONFIG = {
     bird:   { good: '戰鬥容易撿到種子、食量小好餵飽', bad: '體力恢復慢（要多休息）', seedChance: .6, feed: 1.3, energyUp: .7 },
     earth:  { good: '戰鬥容易撿到莓果', bad: '容易髒又洗不乾淨，洗澡水費 5 金幣', berryChance: .6, rate: { clean: 1.3 }, washCost: 5, washGain: .8 },
     metal:  { good: '戰鬥常拿到 1.5 倍金幣', bad: '容易分心，經驗只吸收 7 成', coinChance: .6, coinX: 1.5, xp: .7 },
-    elec:   { good: '攻擊有機會讓對手麻痺一回合', bad: '一直在發電，體力恢復慢', stun: .25, energyUp: .8 }
+    elec:   { good: '攻擊有機會讓對手麻痺一回合', bad: '一直在發電，體力恢復慢', stun: .25, energyUp: .8 },
+    moon:   { good: '晚上（7 點～清晨 5 點）攻擊和戰鬥金幣 +15%，晚上釣魚比較好拉', bad: '白天愛睏，體力恢復慢一點', nightAtk: 1.15, nightCoin: 1.15, nightFish: .05, energyUp: .85 }
   },      // 自己種出來的水果可以賣
   ember: { stage: 10, share: .7, oldCoins: 50 },   // V1.85 經驗火種：只有一個，第一次打倒第 10 關大王拿到；給一隻幻獸帶著，牠沒上場也分到 70% 經驗
   favBonus: { mood: 10, xp: 5 },
@@ -330,11 +334,11 @@ const CONFIG = {
   crave: { fruits: ['food', 'berry', 'dragon', 'melonw', 'melon', 'potato', 'nut', 'coconut', 'banana', 'cranberry', 'blueberry', 'strawberry'], hours: 3, cooldownHours: 3, ownedChance: .5,
     bonus: { hunger: 10, mood: 15, energy: 10, bond: 3, xp: 10 } },     // 剛好餵到想吃的；能力水果另外再加 powerBonus
   /* 進化到高階必備的素材：打贏該屬性區域的 Boss 掉落（第一次必掉，之後 35%） */
-  materials: { flame: '火種源', tide: '波賽頓水晶', forest: '精靈石', earth: '地核項鍊', bird: '彩色羽毛', metal: '古代金幣', elec: 'X元素電池' },
+  materials: { flame: '火種源', tide: '波賽頓水晶', forest: '精靈石', earth: '地核項鍊', bird: '彩色羽毛', metal: '古代金幣', elec: 'X元素電池', moon: '月光石' },
   matDrop: .35
 };
-const ROUTES = ['flame', 'tide', 'forest', 'earth', 'bird', 'elec', 'metal'];
-const ROUTE_EVENT = { flame: 'volcano', tide: 'moonspring', forest: 'oldtree', earth: 'canyon', bird: 'skypeak', elec: 'thunder', metal: 'mine' };
+const ROUTES = ['flame', 'tide', 'forest', 'earth', 'bird', 'elec', 'metal', 'moon'];
+const ROUTE_EVENT = { flame: 'volcano', tide: 'moonspring', forest: 'oldtree', earth: 'canyon', bird: 'skypeak', elec: 'thunder', metal: 'mine', moon: 'fullmoon' };
 const STAGES = ['egg', 'baby', 'juvenile', 'adolescent', 'adult', 'ascended'];
 
 /* ---------------- 小工具 ---------------- */
@@ -351,6 +355,12 @@ function hourIn(ts, tz = CONFIG.tz) {
   try { return +new Intl.DateTimeFormat('en-US', { timeZone: tz, hour: 'numeric', hourCycle: 'h23' }).format(ts); }
   catch (e) { return new Date(ts).getHours(); }
 }
+/* V2.6 月系：晚上（7 點～清晨 5 點）、真實月相（0 新月 → .5 滿月 → 1）、月光亮度 0～1 */
+function isNight(now = Date.now()) { const h = hourIn(now); return h >= 19 || h < 5; }
+function moonPhase(now = Date.now()) { const P = 29.530588853, d = (now - Date.UTC(2000, 0, 6, 18, 14)) / 864e5; return ((d % P) + P) % P / P; }
+function moonLight(now = Date.now()) { return (1 - Math.cos(2 * Math.PI * moonPhase(now))) / 2; }
+function moonName(now = Date.now()) { const p = moonPhase(now); return p < .03 || p > .97 ? '新月' : p < .22 ? '眉月' : p < .28 ? '上弦月' : p < .47 ? '盈凸月' : p < .53 ? '滿月' : p < .72 ? '虧凸月' : p < .78 ? '下弦月' : '殘月'; }
+function moonUltPow(now = Date.now()) { const U = CONFIG.ult; return U.moonMin + (U.moonMax - U.moonMin) * moonLight(now); }
 
 const MAX_LV = 30, XPK = 7.5;   // V1.44 等級上限 Lv.30（練滿）；升級曲線：需要經驗＝7.5×(等級−1)²（原本 8）
 const level = xp => Math.min(MAX_LV, 1 + Math.floor(Math.sqrt(Math.max(0, xp) / XPK)));
@@ -367,17 +377,17 @@ function makeGenome(seed) {
   const G = { seed, rarity, hue, sat: 45 + Math.floor(r() * 30), acc: (hue + 140 + Math.floor(r() * 80)) % 360, bh: (hue + Math.floor(r() * 60) - 30 + 360) % 360,
     rx: 10 + Math.floor(r() * 3), ry: 9 + Math.floor(r() * 3), side: pick(G_SIDE), top: pick(G_TOP), tail: pick(G_TAIL), pattern: pick(G_PAT), eyes: pick(G_EYE), wings: r() < .15 };
   if (rarity >= 2 && G.pattern === 'none') G.pattern = ['spots', 'stripes', 'belly'][Math.floor(r() * 3)];
-  G.el = EL_LIST[Math.floor(rng((seed ^ 0x5bd1e995) >>> 0)() * EL_LIST.length)];   // V1.12：蛋的屬性（另一組亂數，不影響外觀）
+  G.el = EL7[Math.floor(rng((seed ^ 0x5bd1e995) >>> 0)() * EL7.length)];   // V2.6 亂數種子一樣只出 7 系（舊的蛋屬性不變）；月系只能靠問卷、繁殖   // V1.12：蛋的屬性（另一組亂數，不影響外觀）
   return G;
 }
-const EL_LIST = ['flame', 'tide', 'forest', 'earth', 'bird', 'elec', 'metal'];
+const EL7 = ['flame', 'tide', 'forest', 'earth', 'bird', 'elec', 'metal'], EL_LIST = [...EL7, 'moon'];
 const CLASSIC_G = { rarity: 1, hue: 168, sat: 45, acc: 42, bh: 130, rx: 11, ry: 10, side: 'nubs', top: 'none', tail: 'small', pattern: 'none', eyes: 'open', wings: false, el: 'tide' };
 function encodeGenome(G) { return [G.rarity, G.hue, G.sat, G.acc, G.bh, G.rx, G.ry, G_SIDE.indexOf(G.side), G_TOP.indexOf(G.top), G_TAIL.indexOf(G.tail), G_PAT.indexOf(G.pattern), G_EYE.indexOf(G.eyes), G.wings ? 1 : 0, Math.max(0, EL_LIST.indexOf(G.el))].join('.'); }
-const G_LIM = [[1, 3], [0, 359], [30, 90], [0, 359], [0, 359], [9, 13], [8, 12], [0, 5], [0, 5], [0, 5], [0, 4], [0, 1], [0, 1], [0, 6]];
+const G_LIM = [[1, 3], [0, 359], [30, 90], [0, 359], [0, 359], [9, 13], [8, 12], [0, 5], [0, 5], [0, 5], [0, 4], [0, 1], [0, 1], [0, 7]];
 function decodeGenome(c) {
   const a = String(c).split('.').map(Number);
   if ((a.length !== 13 && a.length !== 14) || a.some((v, i) => !Number.isInteger(v) || v < G_LIM[i][0] || v > G_LIM[i][1])) return null;
-  let el = EL_LIST[a[13]]; if (a.length === 13) { let h = 0; for (const ch of String(c)) h = (h * 31 + ch.charCodeAt(0)) >>> 0; el = EL_LIST[h % EL_LIST.length]; }   // V1.11 以前的 13 碼基因：用雜湊決定屬性
+  let el = EL_LIST[a[13]]; if (a.length === 13) { let h = 0; for (const ch of String(c)) h = (h * 31 + ch.charCodeAt(0)) >>> 0; el = EL7[h % EL7.length]; }   // V1.11 以前的 13 碼基因：用雜湊決定屬性
   return { rarity: a[0], hue: a[1], sat: a[2], acc: a[3], bh: a[4], rx: a[5], ry: a[6], side: G_SIDE[a[7]], top: G_TOP[a[8]], tail: G_TAIL[a[9]], pattern: G_PAT[a[10]], eyes: G_EYE[a[11]], wings: !!a[12], el };
 }
 function breedGenome(A, B, r = Math.random) {
@@ -398,7 +408,10 @@ function genomeOfSeed(seed) { return GCACHE[seed] || (GCACHE[seed] = makeGenome(
 /* 玩過的屬性（圖鑑裡孵過的）：新蛋優先給還沒玩過的屬性，7 個都玩過才隨機 */
 function playedRoutes(st) { const s = new Set(); for (const d of st.dex || []) if (d.route) s.add(d.route); if (st.hatched && st.route) s.add(st.route); return [...s]; }
 function unplayedRoutes(st) { const p = playedRoutes(st); const u = EL_LIST.filter(e => !p.includes(e)); return u.length ? u : EL_LIST.slice(); }
-function seedForEl(el, r = Math.random) { for (let i = 0; i < 2000; i++) { const sd = Math.floor(r() * 4294967296) >>> 0; if (genomeOfSeed(sd).el === el) return sd; } return null; }
+function seedForEl(el, r = Math.random) { if (el === 'moon') return null; for (let i = 0; i < 2000; i++) { const sd = Math.floor(r() * 4294967296) >>> 0; if (genomeOfSeed(sd).el === el) return sd; } return null; }
+/* V2.6 指定屬性的新蛋：7 系用亂數種子；月系種子抽不到，改用基因碼（外觀一樣隨機） */
+function eggOfEl(el, r = Math.random) { if (el !== 'moon') { const sd = seedForEl(el, r); return sd === null ? null : { seed: sd, genes: null }; }
+  const G = makeGenome(Math.floor(r() * 4294967296) >>> 0); G.el = 'moon'; return { seed: null, genes: encodeGenome(G) }; }
 function sexOfId(id) { let h = 2166136261; for (const c of String(id)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; } return h % 2 ? 'm' : 'f'; }
 function gidOf(st) { return st.genes ? 'x:' + st.genes : (st.seed === null || st.seed === undefined ? 'classic' : 'g:' + st.seed); }
 function genomeFromId(id) {
@@ -426,14 +439,14 @@ function fresh(now = Date.now()) {
   const S = CONFIG.start;
   return { v: 7, rev: 0, seed: newSeed(), genes: null, sex: null, name: PET_NAMES[Math.floor(Math.random() * PET_NAMES.length)], hatched: false, eggTaps: 0, eggKnown: false, stage: 'egg', route: null,
     xp: 0, coins: S.coins, hunger: S.hunger, mood: S.mood, clean: S.clean, energy: S.energy, bond: 0, sleeping: false,
-    path: { flame: 0, tide: 0, forest: 0, earth: 0, bird: 0, elec: 0, metal: 0 }, bondUses: 0, cleanups: 0,
+    path: { flame: 0, tide: 0, forest: 0, earth: 0, bird: 0, elec: 0, metal: 0, moon: 0 }, bondUses: 0, cleanups: 0,
     care: { petLastRewardAt: 0, bathLastAt: 0, playXpAt: [], gatherAt: 0 },
     inv: Object.assign({ food: S.food, seeds: S.seeds, seeds2: 0, seeds3: 0, seeds4: 0, candy: 0, potion: 1, potion2: 0, soup: 0, ember: 0, shards: 0, hearts: 0, relics: {}, fresh: { food: 0, berry: 0, cranberry: 0, blueberry: 0, strawberry: 0 }, mats: {} }, ...Object.keys(CONFIG.foods).filter(k => k !== 'food').map(k => ({ [k]: 0 }))), harvests: 0, trainLog: { dodge: 0, attack: 0, defense: 0 }, trains: 0,
     plots: Array.from({ length: CONFIG.farm.plots }, () => ({ at: 0 })),
     goals: { date: '', list: [] }, goalLv: 0,
     decor: { owned: ['paper_cream', 'bed_round'], placed: { paper: 'paper_cream', bed: 'bed_round' } }, lounge: { lv: 1, at: 0, decor: { placed: { paper: 'paper_cream' }, pos: {}, flip: {} } }, view: 'yard', digest: [], toiletUses: 0, starveSince: 0, runaway: null, bondRestUntil: 0, ballUses: 0, ballBroken: false,
     cores: [], ball: { best: 0, goals: 0 }, pk: { best: 0, games: 0, goals: 0, kinds: [] }, acc: [], accAdj: {}, accOwned: [], accLv: {}, mush: [], mushChk: 0, mushDex: [], mushBuff: { atk: 0, def: 0 }, mushDays: {}, trip: null, tripDone: null, mushAll: false, goldGlow: 0, goldKnown: false, den: { level: 1 }, roster: [], pair: null, owner: '', loveNest: false, loveAt: 0, piggy: 0, pigCores: [], pigBought: false, relics: [], relicGot: [], eggBuys: 0, foster: [], fusionHouse: false, fosterPaid: false, trials: {}, washes: 0, earthWins: 0, matGot: {}, ascBase: null, awake: false,
-    events: { volcano: false, moonspring: false, oldtree: false, canyon: false, skypeak: false, thunder: false, mine: false },
+    events: { volcano: false, moonspring: false, oldtree: false, canyon: false, skypeak: false, thunder: false, mine: false, fullmoon: false },
     daily: { date: '', adv: 0, gift: false },
     steps: { days: {}, total: 0, rem: 0, forestRem: 0 },
     adv: { stage: 1, wins: 0, losses: 0 },
@@ -523,7 +536,7 @@ function sanitize(o, now = Date.now()) {
     r.relics = Array.isArray(o.relics) ? [...new Set(o.relics.filter(k => RI[k]))].slice(0, CONFIG.relics.slots) : []; r.relicGot = Array.isArray(o.relicGot) ? [...new Set(o.relicGot.filter(n => CONFIG.bosses[n]))] : []; }
   r.piggy = num(o.piggy, 0, 0, 1e5); r.pigCores = Array.isArray(o.pigCores) ? [...new Set(o.pigCores.filter(n => CONFIG.piggy.coreStages.includes(n)))] : []; r.pigBought = o.pigBought === true; r.eggBuys = int(o.eggBuys, 0, 0, 999); r.fosterPaid = o.fosterPaid === true; r.fusionHouse = o.fusionHouse === true;
   r.awake = o.awake === true && r.stage === 'ascended';
-  r.washes = int(o.washes, 0, 0, 1e7); r.earthWins = int(o.earthWins, 0, 0, 1e7);
+  r.washes = int(o.washes, 0, 0, 1e7); r.earthWins = int(o.earthWins, 0, 0, 1e7); r.nightPets = int(o.nightPets, 0, 0, 1e7);
   r.tree = o.tree && typeof o.tree === 'object' ? { n: int(o.tree.n, 0, 0, CONFIG.appleTree.max), ground: int(o.tree.ground, 0, 0, CONFIG.appleTree.max), at: num(o.tree.at, now, 0, now) } : { n: 0, ground: 0, at: now };
   { const F = o.fish && typeof o.fish === 'object' ? o.fish : {}, cnt = m => { const q = {}; if (m && typeof m === 'object') for (const k in m) if ((FISH[k] || JUNK[k]) && Number.isFinite(+m[k]) && +m[k] > 0) q[k] = int(m[k], 0, 0, 9999); return q; };   // V1.83 釣魚
     r.pondBorn = Array.isArray(o.pondBorn) ? o.pondBorn.filter(k => FISH[k]).slice(-6) : [];
@@ -852,7 +865,7 @@ const elOfPet = p => (p && (p.route || genomeFromId(gidOf(p)).el)) || 'tide';
 function spotCond(st, now = Date.now()) { const el = elOfPet(st), h = hourIn(now), W = CONFIG.weatherOn;
   switch (el) { case 'flame': return h >= 17 && h < 19; case 'tide': return h >= 19 || h < 5; case 'forest': return h >= 5 && h < 9;
     case 'earth': return h >= 9 && h < 17 && now - (st.lastWinAt || 0) < 2 * H; case 'bird': return (h >= 19 || h < 5) && (!W || weatherAt(now) === 'clear');
-    case 'elec': return W && !isWet(weatherAt(now)) && isWet(weatherAt(now - CONFIG.weather.slotHours * H)); case 'metal': return h >= 23 || h < 1; }
+    case 'elec': return W && !isWet(weatherAt(now)) && isWet(weatherAt(now - CONFIG.weather.slotHours * H)); case 'metal': return h >= 23 || h < 1; case 'moon': return isNight(now) && moonLight(now) >= .85; }
   return false; }
 function spotWait(st, now = Date.now()) { const S = st.spot; return S && S.last ? Math.max(0, S.last + CONFIG.spots.week * 24 * H - now) : 0; }
 function spotReady(st, now = Date.now()) { if (!st.hatched || st.sleeping || st.runaway || st.bond < CONFIG.spots.bond || spotWait(st, now) > 0) return null; return spotCond(st, now) ? elOfPet(st) : null; }
@@ -860,20 +873,20 @@ function visitSpot(st, now = Date.now(), r = Math.random) {
   const el = spotReady(st, now); if (!el) return { ok: false, msg: '現在不是去祕密景點的時候' };
   const C = CONFIG.spots, K = C[el], S = st.spot || (st.spot = { n: 0, last: 0, bless: 0 }), first = !S.n; S.n++; S.last = now;
   const out = { ok: true, el, name: K.n, first, got: [] };
-  if (first) { if (!st.accOwned.includes(K.acc)) st.accOwned.push(K.acc); out.acc = K.acc; journal(st, now, `${st.name} 帶你去了祕密景點「${K.n}」！`); if (el === 'tide') st.events.moonspring = true;
-    const all = EL_LIST.every(e => st.accOwned.includes(C[e].acc)); if (all && !st.spotAll) { st.spotAll = true; out.all = true; journal(st, now, '七個祕密景點全部去過了！得到稱號「七景旅人」'); } }
+  if (first) { if (!st.accOwned.includes(K.acc)) st.accOwned.push(K.acc); out.acc = K.acc; journal(st, now, `${st.name} 帶你去了祕密景點「${K.n}」！`); if (el === 'tide') st.events.moonspring = true; if (el === 'moon') st.events.fullmoon = true;
+    const all = EL_LIST.every(e => st.accOwned.includes(C[e].acc)); if (all && !st.spotAll) { st.spotAll = true; out.all = true; journal(st, now, '八個祕密景點全部去過了！得到稱號「八景旅人」'); } }
   if (S.bless < C.blessMax) { S.bless++; out.bless = S.bless; }
   if (r() < C.drop) { const x = r(); if (x < .34) { st.inv.shards = (st.inv.shards || 0) + 1; out.got.push(['shards', '星辰碎片']); } else if (x < .67) { st.inv.seeds4 = (st.inv.seeds4 || 0) + 1; out.got.push(['seeds4', '神奇種子']); }
     else { const g = x < .8 ? 'gem_ruby' : x < .92 ? 'gem_sapphire' : 'gem_emerald'; lootOf(st)[g]++; out.got.push([g, GOODS[g].name]); } }
   st.mood = clamp(st.mood + 10); return out; }
 function spotBless(f, p) { const S = p && p.spot, n = S ? Math.min(CONFIG.spots.blessMax, S.bless | 0) : 0; if (!n) return f; switch (elOfPet(p)) {
   case 'flame': f.atk *= 1 + .02 * n; break; case 'tide': f.max = f.hp = Math.round(f.max * (1 + .03 * n)); break; case 'forest': f.regen = (f.regen || 0) + .003 * n; break;
-  case 'earth': f.def *= 1 + .02 * n; break; case 'bird': f.spd += .5 * n; break; case 'elec': f.critUp = (f.critUp || 0) + .01 * n; break; case 'metal': f.dmgCut = (f.dmgCut || 0) + .01 * n; break; } f.spotN = n; return f; }
+  case 'earth': f.def *= 1 + .02 * n; break; case 'bird': f.spd += .5 * n; break; case 'elec': f.critUp = (f.critUp || 0) + .01 * n; break; case 'metal': f.dmgCut = (f.dmgCut || 0) + .01 * n; break; case 'moon': f.atk *= 1 + .01 * n; f.spd += .3 * n; break; } f.spotN = n; return f; }
 /* V1.94 同屬性只能養一隻：現在有的屬性（主角、第二隻、小窩、寄養、蛋籃、愛的小窩裡的蛋） */
 function ownedEls(st) { const s = new Set(); for (const p of [st.hatched ? st : null, st.pair, ...(st.roster || []), ...(st.foster || [])]) if (p && p.hatched !== false) s.add(elOfPet(p));
   for (const e of [...(st.eggs || []), ...(st.loveEgg ? [st.loveEgg] : [])]) { const g = genomeFromId(e.id); if (g && g.el) s.add(g.el); } return [...s]; }
 function freeEls(st) { const o = ownedEls(st); return EL_LIST.filter(e => !o.includes(e)); }
-const FULL_ELS = '七種屬性都養齊了（每種屬性只能養一隻）';
+const FULL_ELS = '八種屬性都養齊了（每種屬性只能養一隻）';
 function pet(st, now = Date.now()) {
   const tm = applyTime(st, now);
   if (!st.hatched) return { ok: false, tm };
@@ -882,6 +895,7 @@ function pet(st, now = Date.now()) {
   if (now - st.care.petLastRewardAt >= C.cooldownMin * MIN) {
     const t0 = bondTier(st.bond);
     st.care.petLastRewardAt = now; if (st.mood >= C.minMood) st.bond = clamp(st.bond + C.bond); else out.lowMood = true; st.mood = clamp(st.mood + C.mood); st.path.tide += C.tide;
+    if (isNight(now)) { st.path.moon = (st.path.moon || 0) + 2; st.nightPets = (st.nightPets || 0) + 1; }   // V2.6 晚上摸摸 → 月系傾向
     out.reward = true; track(st, 'pet', now); const t1 = bondTier(st.bond);
     if (t1 > t0) { out.bondUp = CONFIG.bondTiers[t1 - 1]; journal(st, now, `親密度達到 ${out.bondUp}！`); }
     // V1.94 親密度 40：每天一次，牠會從院子撿東西送你（金幣、優良種子、藥水、莓果、紅寶石隨機一樣）
@@ -905,8 +919,8 @@ function pickRoute(st) {
   const done = r => (st.events[ROUTE_EVENT[r]] ? 1 : 0);
   return [...CONFIG.routeTie].sort((a, b) => (st.path[b] - st.path[a]) || (done(b) - done(a)) || (CONFIG.routeTie.indexOf(a) - CONFIG.routeTie.indexOf(b)))[0];
 }
-const COUNTER_TEXT = { wins: n => `打贏 ${n} 場戰鬥`, washes: n => `幫牠洗澡 ${n} 次`, harvests: n => `收成 ${n} 次`, steps: n => `走 ${n.toLocaleString('en-US')} 步`, earthWins: n => `打贏 ${n} 隻土屬性野生怪`, goals: n => `頂球進 ${n} 球`, bondUses: n => `發動羈絆之力 ${n} 次`, cleanups: n => `清理果核或大便 ${n} 次` };
-function counter(st, k) { return k === 'wins' ? st.adv.wins : k === 'washes' ? (st.washes || 0) : k === 'harvests' ? st.harvests : k === 'steps' ? st.steps.total : k === 'earthWins' ? (st.earthWins || 0) : k === 'goals' ? st.ball.goals : k === 'bondUses' ? st.bondUses : k === 'cleanups' ? st.cleanups : 0; }
+const COUNTER_TEXT = { wins: n => `打贏 ${n} 場戰鬥`, washes: n => `幫牠洗澡 ${n} 次`, harvests: n => `收成 ${n} 次`, steps: n => `走 ${n.toLocaleString('en-US')} 步`, earthWins: n => `打贏 ${n} 隻土屬性野生怪`, goals: n => `頂球進 ${n} 球`, bondUses: n => `發動羈絆之力 ${n} 次`, cleanups: n => `清理果核或大便 ${n} 次`, nightPets: n => `晚上（7 點後）摸摸牠 ${n} 次` };
+function counter(st, k) { return k === 'wins' ? st.adv.wins : k === 'washes' ? (st.washes || 0) : k === 'harvests' ? st.harvests : k === 'steps' ? st.steps.total : k === 'earthWins' ? (st.earthWins || 0) : k === 'goals' ? st.ball.goals : k === 'bondUses' ? st.bondUses : k === 'cleanups' ? st.cleanups : k === 'nightPets' ? (st.nightPets || 0) : 0; }
 function counterSnap(st) { const o = {}; for (const k in COUNTER_TEXT) o[k] = counter(st, k); return o; }
 /* 專屬任務：成年期才出現；從長成成年期那一刻開始算（ascBase＝那時的計數） */
 function taskOf(st, route) {
@@ -923,7 +937,7 @@ function stageReq(st, now) {
   if (!nxt) return null;
   return { next: nxt, hours: S[nxt].hours, xp: S[nxt].xp, ageOk: age >= S[nxt].hours, xpOk: st.xp >= S[nxt].xp, eventOk: nxt !== 'ascended' || specialDone(st, st.route), matOk: nxt !== 'ascended' || ((st.inv.mats || {})[st.route] || 0) + (st.inv.shards || 0) >= CONFIG.ascend.mats, matHave: (st.inv.mats || {})[st.route] || 0, shards: st.inv.shards || 0, mat: nxt === 'ascended' ? CONFIG.materials[st.route] : null, age };
 }
-const ROUTE_CH = { flame: '焰', tide: '潮', forest: '森', earth: '土', bird: '鳥', elec: '電', metal: '金' };
+const ROUTE_CH = { flame: '焰', tide: '潮', forest: '森', earth: '土', bird: '鳥', elec: '電', metal: '金', moon: '月' };
 function checkStages(st, now = Date.now()) {
   const out = [];
   if (st.hatched && st.stage === 'adult' && !st.ascBase) st.ascBase = counterSnap(st);   // 舊存檔已經是成年期：從現在開始算
@@ -943,7 +957,7 @@ function checkStages(st, now = Date.now()) {
 }
 function tendencyHint(st) {
   if (!st.hatched || !st.route) return null;
-  return { flame: '尾巴尖好像暖暖的…', tide: '眼睛像水面一樣閃閃發亮…', forest: '身上有淡淡的青草香…', earth: '腳步越來越穩，身上沾著泥土味…', bird: '常常抬頭看天空，好像想飛…', elec: '摸牠的時候會劈啪一下…', metal: '身體摸起來越來越硬，亮晶晶的…' }[st.route];
+  return { flame: '尾巴尖好像暖暖的…', tide: '眼睛像水面一樣閃閃發亮…', forest: '身上有淡淡的青草香…', earth: '腳步越來越穩，身上沾著泥土味…', bird: '常常抬頭看天空，好像想飛…', elec: '摸牠的時候會劈啪一下…', metal: '身體摸起來越來越硬，亮晶晶的…', moon: '晚上眼睛會發光，常常對著月亮看…' }[st.route];
 }
 
 /* ---------------- 孵化 ---------------- */
@@ -992,9 +1006,9 @@ function comeHome(st, now = Date.now(), self = false) {
 const stepTier = st => Math.floor(st.steps.total / CONFIG.steps.tier);
 
 /* ---------------- 冒險與戰鬥 ---------------- */
-const ELEM = { flame: 'fire', tide: 'water', forest: 'leaf', earth: 'earth', bird: 'bird', elec: 'elec', metal: 'metal' };
+const ELEM = { flame: 'fire', tide: 'water', forest: 'leaf', earth: 'earth', bird: 'bird', elec: 'elec', metal: 'metal', moon: 'moon' };
 /* 屬性相剋：key 剋 陣列裡的屬性（傷害 ×1.5；反過來 ×0.67） */
-const BEATS = { fire: ['leaf', 'metal'], water: ['fire', 'earth'], leaf: ['water', 'earth'], earth: ['fire', 'elec', 'metal'], bird: ['leaf', 'earth'], elec: ['water', 'bird'], metal: ['bird', 'leaf'] };
+const BEATS = { fire: ['leaf', 'metal'], water: ['fire', 'earth'], leaf: ['water', 'earth'], earth: ['fire', 'elec', 'metal'], bird: ['leaf', 'earth'], elec: ['water', 'bird'], metal: ['bird', 'leaf', 'moon'], moon: ['elec', 'water'] };   // V2.6 月剋電、剋水（潮汐）；怕鋼（銀子彈）
 function canAdventure(st, n, now = Date.now()) {
   if (!st.hatched) return '先孵化幻獸才能冒險';
   if (st.runaway) return '牠離家出走了，先把牠找回來吧';
@@ -1014,7 +1028,7 @@ function startAdventure(st, n, now = Date.now()) {
 function mkFighter(name, key, lvl, route, tierN, mood, bond) {
   const k = 1 + .1 * tierN, cond = mood < 30 ? .85 : 1, T = traitOf(route);
   return { name, key, level: lvl, el: ELEM[route] || 'none', max: Math.round((30 + lvl * 6) * k), hp: Math.round((30 + lvl * 6) * k), stunChance: T.stun || 0, stun: 0,
-    atk: (8 + lvl * 2) * k * cond * (T.atk || 1), def: (6 + lvl * 1.5) * k * (T.def || 1), spd: 5 + lvl + tierN, cd: 0, guard: false, endure: bond >= 80 };
+    atk: (8 + lvl * 2) * k * cond * (T.atk || 1) * (T.nightAtk && isNight() ? T.nightAtk : 1), def: (6 + lvl * 1.5) * k * (T.def || 1), spd: 5 + lvl + tierN, cd: 0, guard: false, endure: bond >= 80 };
 }
 /* V1.44 野生怪戰鬥數值（畫面和模擬共用） */
 function foeFighter(n, myLvl, name = '野生怪', key = 'k') {
@@ -1072,7 +1086,7 @@ const AREA_ROUTE = [null, 'tide', 'flame', 'forest', 'earth', 'bird', 'elec', 'm
 function foeFor(n, myLvl = 1) {
   const seed = (Math.imul(n, 2654435761) ^ 0x9e3779b9) >>> 0, G = makeGenome(seed), boss = n % 5 === 0, big = n % 10 === 0;   // 5 關一小王、10 關一大王
   if (boss) G.rarity = 3;
-  const BS = CONFIG.bosses[n], area = AREA_ROUTE[Math.min(AREA_ROUTE.length - 1, Math.floor((n - 1) / 5))], route = BS ? BS.route : area && (seed >>> 8) % 10 < 7 ? area : ROUTES[seed % ROUTES.length], stage = n >= 4 ? 'adult' : (n >= 2 ? 'adolescent' : 'juvenile');
+  const BS = CONFIG.bosses[n], area = AREA_ROUTE[Math.min(AREA_ROUTE.length - 1, Math.floor((n - 1) / 5))], route = BS ? BS.route : area && (seed >>> 8) % 10 < 7 ? area : EL7[seed % EL7.length], stage = n >= 4 ? 'adult' : (n >= 2 ? 'adolescent' : 'juvenile');
   const lvl = boss ? (n <= 5 ? n + 1 : Math.round(4 + n * .6) + (big ? 4 : 2))   // V1.42：小王／大王固定等級，不會跟著你變強（練功就打得贏）
     : n <= 5 ? Math.max(n, Math.round(myLvl) - 2) : Math.max(1, Math.round(4 + n * .6), Math.round(myLvl) - 1);   // 一般野生怪：新手區比你低 2 級；之後跟著你的等級（最低 ≈ 4＋關卡×0.6）   // 新手區（1–5 關）比你低 2 級；之後野生怪跟著你的等級，最低等級 ≈ 4＋關卡×0.6（V1.33 前是關卡數，後期太難）
   const TM = !BS && n > 40 ? CONFIG.towerMon[(seed >>> 4) % CONFIG.towerMon.length] : null;   // V1.95 星之塔小怪
@@ -1155,7 +1169,7 @@ function finishAdventure(st, n, result, full, now = Date.now(), r = Math.random)
     const q = eqStats(st.acc, st.accLv, new Date(now).getMonth());   // V1.88 裝備：學士帽經驗、聖誕帽禮物、金項鍊金幣
     if (full) { const T = trait(st); out.xp = addXP(st, Math.round(xp * (1 + (q.xp || 0)))); if (q.xp) out.eqXp = 1;
       { if (q.gift && r() < q.gift) out.gift = eqGift(st, r); out.eqCoin = q.coin || 0; }
-      out.coins = Math.round((A.coinsMin + Math.floor(r() * (A.coinsMax - A.coinsMin + 1))) * CONFIG.battleLen.reward); if (T.coinX && r() < T.coinChance) { out.coins = Math.round(out.coins * T.coinX); out.coinBonus = true; } if (out.eqCoin) { out.eqCoinN = Math.max(1, Math.round(out.coins * out.eqCoin)); out.coins += out.eqCoinN; } { const L = luckOf(st, now); if (L) { out.luckN = Math.max(1, Math.round(out.coins * L)); out.coins += out.luckN; } } st.coins += out.coins;
+      out.coins = Math.round((A.coinsMin + Math.floor(r() * (A.coinsMax - A.coinsMin + 1))) * CONFIG.battleLen.reward); if (T.coinX && r() < T.coinChance) { out.coins = Math.round(out.coins * T.coinX); out.coinBonus = true; } if (T.nightCoin && isNight(now)) { out.coins = Math.round(out.coins * T.nightCoin); out.nightCoin = true; } if (out.eqCoin) { out.eqCoinN = Math.max(1, Math.round(out.coins * out.eqCoin)); out.coins += out.eqCoinN; } { const L = luckOf(st, now); if (L) { out.luckN = Math.max(1, Math.round(out.coins * L)); out.coins += out.luckN; } } st.coins += out.coins;
       if (T.seedChance && r() < T.seedChance) { st.inv.seeds++; out.bonusSeed = 1; } if (T.berryChance && r() < T.berryChance) { const b = 1 + Math.floor(r() * 2); st.inv.berry = (st.inv.berry || 0) + b; out.berry = b; } st.inv.seeds += A.seeds; out.seeds = A.seeds; st.path.flame += A.flame + CONFIG.battleWin.flame;
       { const fb = foeFor(n); if (fb.boss) { const bc = fb.big ? CONFIG.bossCoins.big : CONFIG.bossCoins.mini; st.coins += bc; out.coins += bc; out.bossCoins = bc; } }
       { const fb = foeFor(n), AC = CONFIG.acc, own = st.accOwned || (st.accOwned = []);   // V1.88 打王掉裝飾
@@ -1219,7 +1233,7 @@ const FOSSILS = { fo_trilobite: '三葉蟲化石', fo_ammonite: '菊石', fo_too
 const RODS = [{ id: 'bamboo', name: '破爛釣竿', price: 0, bar: .20, steady: 0 }, { id: 'carbon', name: '碳纖竿', price: 300, bar: .30, steady: .5 }, { id: 'gold', name: '黃金釣竿', price: 1200, bar: .40, steady: .8 }];   // V1.84 綠框 20／30／40%
 const SKILL = {
   flame: { name: '小當家', icon: '🔥' }, tide: { name: '捕魚', icon: '💧' }, forest: { name: '催熟', icon: '🌿' }, earth: { name: '挖寶', icon: '🪨' },
-  bird: { name: '採集', icon: '🐦' }, elec: { name: '發電', icon: '⚡' }, metal: { name: '回收', icon: '⚙️' },
+  bird: { name: '採集', icon: '🐦' }, elec: { name: '發電', icon: '⚡' }, metal: { name: '回收', icon: '⚙️' }, moon: { name: '守夜', icon: '🌙' },
 };
 function fishSlot(now = Date.now()) { const h = hourIn(now); return h >= 5 && h < 10 ? 'morning' : h < 17 && h >= 10 ? 'day' : h >= 17 && h < 19 ? 'dusk' : 'night'; }
 function fishOf(st) {
@@ -1268,7 +1282,7 @@ function castLine(st, now = Date.now(), r = Math.random, premium = false, power 
   for (const [k, w] of list) { if (x < w) { pick = k; break; } x -= w; }
   const day = dayKey(now); if (F.zap[0] !== day) F.zap = [day, 0];
   const zap = hasSkill(st, 'elec') && F.zap[1] < C.zapPerDay; if (zap) F.zap[1]++;
-  return { ok: true, key: pick, star: FISH[pick] ? FISH[pick].star : 0, heavy: !FISH[pick], mv: FISH[pick] ? FISH[pick].mv : null, power: pw, zap, bar: rodOf(st).bar + (hasSkill(st, 'tide') ? C.tideBar : 0), steady: rodOf(st).steady };
+  return { ok: true, key: pick, star: FISH[pick] ? FISH[pick].star : 0, heavy: !FISH[pick], mv: FISH[pick] ? FISH[pick].mv : null, power: pw, zap, bar: rodOf(st).bar + (hasSkill(st, 'tide') ? C.tideBar : 0) + (st.route === 'moon' && isNight() ? CONFIG.traits.moon.nightFish : 0), steady: rodOf(st).steady };
 }
 /* 收竿：ok＝拉條成功 */
 /* V1.95 魚池：釣到的魚放進來養；同種兩隻長大的魚過一段時間會生小魚 */
@@ -1373,6 +1387,9 @@ function runSkills(st, now = Date.now(), r = Math.random) {
       if (r() < K.amuletChance) { L.amulet++; G('amulet', '做好 1 個小護身符（冒險時擋一次傷害）'); } if (!it.got.length) G('scrap', '今天沒有東西可以回收'); }
     if (p.route === 'flame') { let n = 0; for (const k in F.raw) { const c = F.raw[k] || 0; if (c) { F.cooked[k] = (F.cooked[k] || 0) + c; F.raw[k] = 0; n += c; } } G('grill_fish', n ? `烤好 ${n} 條魚` : '背包沒有生魚，烤了地瓜自己吃 😋');
       let rot = 0; (st.plots || []).forEach((pl, i) => { const q = plotState(st, i, now); if (q && q.rotten) { pl.at = 0; delete pl.g; delete pl.wn; rot++; } }); if (rot) G('ic_fly', `燒掉 ${rot} 塊爛掉的作物`); }
+    if (p.route === 'moon') { pondCoinTick(st, now, r); const P = pondOf(st); let c = 0, n = 0; while ((P.coins || []).length) { const q = pondCoinTake(st, 0, r); n++; if (q.kind === 'c' || q.kind === 'bottle') c += q.v; }   // V2.6 守夜：晚上幫你顧魚池，早上把掉的東西都撿好
+      G('coin', n ? `守了一整晚，撿回魚池的 ${n} 樣東西（金幣 ${c}）` : '守了一整晚，魚池很平靜');
+      const k = r() < .2 ? 'clover4' : 'clover'; giveToy(st, k, 1); G(k === 'clover4' ? 'clover4' : 'clover', `在月光下撿到一株${CONFIG.toys[k].name}`); }
     if (p.route === 'forest') G('ic_el_leaf', `田裡的作物都長快 ${Math.round((K.grow - 1) * 100)}%`);
     out.push(it);
   }
@@ -2037,7 +2054,7 @@ function wrapStats(api) {
 }
 
 const API = { cuddle, pondOf, pondPut, pondTake, pondExpand, pondBreed, pondAdult, clinicCost, bondCost, hpNow, setHp, healHp, clinicPrice, clinic, relicCount, equipRelic, unequipRelic, sellRelic, CONFIG, ROUTES, STAGES, ROUTE_EVENT, EVENT_TEXT, clamp, num, chars, dayKey, hourIn, level, rng, makeGenome, CLASSIC_G, encodeGenome, decodeGenome, breedGenome,
-  G_SIDE, G_TOP, G_TAIL, G_PAT, G_EYE, EL_LIST, genomeOfSeed, gidOf, genomeFromId, okId, formCode, fresh, sanitize, applyTime, ageHours, journal, claimDaily, canGather, gather,
+  G_SIDE, G_TOP, G_TAIL, G_PAT, G_EYE, EL_LIST, EL7, eggOfEl, isNight, moonPhase, moonLight, moonName, moonUltPow, genomeOfSeed, gidOf, genomeFromId, okId, formCode, fresh, sanitize, applyTime, ageHours, journal, claimDaily, canGather, gather,
   act, pet, bondTier, discover, pickRoute, specialDone, stageReq, checkStages, tendencyHint, hatch, creditSteps, stepTier,
   eqStats, eqApply, accUpgrade, eqGift,
   plotState, plant, harvest, water, thirstyPlots, rainWater, isWet, buyComposter, useFert, fertOn, bondGift, spotCond, spotReady, spotWait, visitSpot, spotBless, elOfPet, ownedEls, freeEls, fixEggEl, buySprinkler, buySeed, buyDecor, placeDecor, loungeTick, upgradeLounge, helpSearch, lureFood, mushTick, pickMush, mushSell, mushCook, mushEat, MUSH_KEYS, MUSH_BUFFS, buyItem, useCandy,

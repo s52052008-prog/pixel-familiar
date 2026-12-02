@@ -73,7 +73,7 @@ async def main():
         await p.click('#mbtns .btn:not(.pri)'); await p.wait_for_timeout(500)
         ok('V1.66 跳過會再問一次、第二次跳過才給隨機蛋', '真的不做' in t1 and not await p.is_visible('#modal'), t1)
         await hatch(p, '露米')
-        s = await st(p); ok('孵化並命名、孵化時就有屬性（嬰兒期）', s['hatched'] and s['stage'] == 'baby' and s['name'] == '露米' and s['route'] in ['flame','tide','forest','earth','bird','elec','metal'], s['route'])
+        s = await st(p); ok('孵化並命名、孵化時就有屬性（嬰兒期）', s['hatched'] and s['stage'] == 'baby' and s['name'] == '露米' and s['route'] in ['flame','tide','forest','earth','bird','elec','metal','moon'], s['route'])
         stx = await p.evaluate("document.getElementById('stageText').textContent"); ok('畫面顯示屬性', any(k in stx for k in ['火系','水系','草系','岩系','飛行系','雷系','鋼系']), stx)
         await p.reload(); await p.wait_for_timeout(700); s = await st(p); ok('刷新後保留', s['hatched'] and s['name'] == '露米')
         ok('每日禮物刷新後不重複', s['coins'] == 50, s['coins'])

@@ -95,12 +95,14 @@ def downsample(a, m, box, tw, th, ox, oy):
     return out
 
 
-def quantize(imgs, n=22):
+EXTRA = {'moon': [[246, 206, 72], [214, 158, 40], [255, 236, 150]]}   # 一定要留的顏色（月系額頭的黃色月亮）
+def quantize(imgs, n=22, extra=None):
     """兩張圖共用同一組調色盤，眨眼時顏色不會閃。"""
     stack = np.concatenate([im.reshape(-1, 4) for im in imgs])
     solid = stack[stack[:, 3] > 0][:, :3]
     pal_img = Image.fromarray(solid.reshape(1, -1, 3)).quantize(n, method=Image.Quantize.MEDIANCUT)
     pal = np.array(pal_img.getpalette()[:n * 3]).reshape(-1, 3)
+    if extra: pal = np.concatenate([pal, np.array(extra)])
     res = []
     for im in imgs:
         o = im.copy()
@@ -153,7 +155,7 @@ def process(el):
             imgs.append(downsample(a, m, box, tw, th, (CELL - tw) // 2, GROUND - th))
             sizes.append(f'{tw}x{th}')
         tw, th, bw, bh = sizes, '', '', ''
-        imgs, pal = quantize(imgs)
+        imgs, pal = quantize(imgs, extra=EXTRA.get(el))
         outline_col = min(pal.tolist(), key=lambda c: lum(c))
         imgs = [add_outline(im, outline_col) for im in imgs]
         for eye, im in zip(pair.keys(), imgs):

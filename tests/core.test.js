@@ -343,7 +343,7 @@ t('屬性在蛋裡就決定：孵化就有屬性，長到成年、高階都不�
   for (let i = 0; i < 30; i++) { const s = C.fresh(T0); const el = C.genomeFromId(C.gidOf(s)).el; assert.ok(C.EL_LIST.includes(el)); C.hatch(s, T0); assert.equal(s.route, el);
     s.xp = 1300; s.path.flame = 999; C.checkStages(s, T0 + 50 * H); assert.equal(s.stage, 'adult'); assert.equal(s.route, el); }
 });
-t('7 種屬性的蛋都會出現（分布大致平均）', () => { const c = {}; for (let i = 0; i < 7000; i++) { const el = C.makeGenome(i * 2654435761 >>> 0).el; c[el] = (c[el] || 0) + 1; } for (const el of C.EL_LIST) assert.ok(c[el] > 800 && c[el] < 1200, el + ':' + c[el]); });
+t('7 種屬性的蛋都會出現（分布大致平均）', () => { const c = {}; for (let i = 0; i < 7000; i++) { const el = C.makeGenome(i * 2654435761 >>> 0).el; c[el] = (c[el] || 0) + 1; } for (const el of C.EL7) assert.ok(c[el] > 800 && c[el] < 1200, el + ':' + c[el]); });
 t('加上屬性不會改變舊蛋的外觀', () => { const G = C.makeGenome(12345); assert.equal(G.hue, C.makeGenome(12345).hue); const { el, ...rest } = G; assert.ok(el); assert.ok(!('el' in rest)); });
 t('配對：寶寶繼承爸媽其中一方的屬性（偶爾突變）', () => { const A = Object.assign(C.makeGenome(1), { el: 'elec' }), B = Object.assign(C.makeGenome(2), { el: 'metal' }); let same = 0; for (let i = 0; i < 400; i++) { const g = C.breedGenome(A, B); if (g.el === 'elec' || g.el === 'metal') same++; } assert.ok(same > 370); });
 t('基因碼帶屬性；舊的 13 碼基因也能讀', () => { const G = Object.assign(C.makeGenome(9), { el: 'bird' }); assert.equal(C.decodeGenome(C.encodeGenome(G)).el, 'bird'); const old = C.encodeGenome(G).split('.').slice(0, 13).join('.'); assert.ok(C.EL_LIST.includes(C.decodeGenome(old).el)); });
@@ -396,8 +396,9 @@ t('第 40 關大王：星辰之心＋碎片；碎片可以抵終極素材；星�
   assert.ok(C.sanitize(JSON.parse(JSON.stringify(s)), T0).awake);
 });
 t('新蛋不重複：優先給還沒玩過的屬性', () => { const s = hatched(); s.route = 'flame'; s.dex = [{ id: 'g:1', route: 'tide' }, { id: 'g:2', route: 'bird' }];
-  const u = C.unplayedRoutes(s); assert.ok(!u.includes('flame') && !u.includes('tide') && !u.includes('bird')); assert.equal(u.length, 4);
-  s.dex = C.EL_LIST.map((e, i) => ({ id: 'g:' + i, route: e })); assert.equal(C.unplayedRoutes(s).length, 7); assert.equal(C.genomeOfSeed(C.seedForEl('metal')).el, 'metal'); });
+  const u = C.unplayedRoutes(s); assert.ok(!u.includes('flame') && !u.includes('tide') && !u.includes('bird')); assert.equal(u.length, 5);
+  s.dex = C.EL_LIST.map((e, i) => ({ id: 'g:' + i, route: e })); assert.equal(C.unplayedRoutes(s).length, 8); assert.equal(C.genomeOfSeed(C.seedForEl('metal')).el, 'metal');
+  const m = C.eggOfEl('moon'); assert.equal(m.seed, null); assert.equal(C.genomeFromId('x:' + m.genes).el, 'moon'); });
 t('星星糖 500 金幣，吃了直接升 1 級', () => { const s = hatched(); s.coins = 700; s.xp = 50; const L = C.level(50); assert.ok(C.buyItem(s, 'candy').ok); assert.equal(s.coins, 200);
   const r = C.useCandy(s, T0); assert.ok(r.ok); assert.equal(C.level(s.xp), L + 1); assert.equal(s.xp, Math.ceil(7.5 * L * L)); });
 t('第二張床：已擁有的床可以擺在右邊，存檔保留；買彈力球會換掉爆掉的球', () => { const s = hatched(); assert.ok(C.placeBed2(s, 'bed_round').ok); assert.equal(s.decor.placed.bed2, 'bed_round');
@@ -645,7 +646,7 @@ t('V1.94 祕密景點：親密度 60、對的時段才去；第一次拿專屬�
 });
 t('V1.94 同屬性只能養一隻：生蛋一定是還沒有的屬性；七種都有就不能買蛋', () => {
   const s = hatched(); s.route = 'flame'; s.roster = ['tide', 'forest', 'earth', 'bird', 'elec'].map(e => Object.assign(C.sanitizePet(Object.assign({}, s, { route: e, seed: C.seedForEl(e) }), T0)));
-  assert.deepEqual(C.freeEls(s), ['metal']); const G = C.makeGenome(C.seedForEl('flame')); C.fixEggEl(s, G); assert.equal(G.el, 'metal');
+  assert.deepEqual(C.freeEls(s), ['metal', 'moon']); s.roster.push(C.sanitizePet(Object.assign({}, s, { route: 'moon', seed: null, genes: C.eggOfEl('moon').genes }), T0)); assert.deepEqual(C.freeEls(s), ['metal']); const G = C.makeGenome(C.seedForEl('flame')); C.fixEggEl(s, G); assert.equal(G.el, 'metal');
   s.coins = 99999; s.roster.push(C.sanitizePet(Object.assign({}, s, { route: 'metal', seed: C.seedForEl('metal') }), T0)); assert.equal(C.freeEls(s).length, 0); assert.ok(!C.buyEgg(s).ok);
 });
 t('V1.94 親密度 40 每日小禮物、100 存錢筒 +10%', () => { const s = hatched(); s.bond = 45; s.mood = 90; s.daily.date = C.dayKey(T0); s.care.petLastRewardAt = 0; const r = C.pet(s, T0); assert.ok(r.gift && r.gift.name);
@@ -668,6 +669,16 @@ t('V1.95 血量保留、看醫生、打輸掉錢', () => { const now = Date.now(
 t('V1.95 長大食量變大', () => { C.CONFIG.appetite.baby = AP_BABY; const now = Date.now(), mk = stg => { const st = C.sanitize({ hatched: true, stage: stg, hunger: 100, route: 'flame', lastTick: now - 3600e3 }, now - 3600e3); st.stage = stg; st.lastTick = now - 3600e3; st.hunger = 100; C.applyTime(st, now); return 100 - st.hunger; }; const b = mk('baby'), a = mk('adult'), z = mk('ascended'); assert(Math.abs(a / b - 1.4 / .8) < .05 && Math.abs(z / b - 2) < .05, [b, a, z].join(',')); });
 
 t('V1.95 魚池：放魚、生小魚、撈回、擴建', () => { const now = Date.now(), st = C.sanitize({ hatched: true, coins: 1000 }, now); st.fish.raw = { f_creek: 2 }; assert(C.pondPut(st, 'f_creek', now).ok && C.pondPut(st, 'f_creek', now).ok && !C.pondPut(st, 'f_creek', now).ok); assert(C.pondBreed(st, now + 7 * 3600e3).length === 0); assert(C.pondBreed(st, now + 8.1 * 3600e3).length === 1 && st.pond.fish.length === 3 && st.pond.fish[2].b === 1); assert(C.pondTake(st, 0).ok && st.fish.raw.f_creek === 1); assert(C.pondExpand(st).ok && st.pond.cap === 7 && st.coins === 700); const z = C.sanitize(JSON.parse(JSON.stringify(st)), now + 9 * 3600e3); assert(z.pond.cap === 7 && z.pond.fish.length === 2); });
+
+t('V2.6 月系：夜晚判斷、月相、晚上摸摸加月系傾向、守夜撿魚池、月剋電、鋼剋月', () => {
+  const nightT = Date.parse('2026-12-02T14:00:00Z'), dayT = Date.parse('2026-12-02T04:00:00Z');   // 台北 22:00、12:00
+  assert.ok(C.isNight(nightT)); assert.ok(!C.isNight(dayT));
+  assert.equal(C.moonName(Date.parse('2026-11-24T12:00:00Z')), '滿月'); assert.ok(C.moonUltPow(Date.parse('2026-11-24T12:00:00Z')) > C.moonUltPow(Date.parse('2026-12-09T00:00:00Z')));
+  const s = hatched(); s.care.petLastRewardAt = 0; const p0 = s.path.moon || 0; C.pet(s, nightT); assert.ok(s.path.moon > p0); assert.equal(s.nightPets, 1);
+  const s2 = hatched(); s2.care.petLastRewardAt = 0; C.pet(s2, dayT); assert.ok(!(s2.path.moon > 0));
+  assert.ok(C.BEATS.moon.includes('elec')); assert.ok(C.BEATS.metal.includes('moon'));
+  const a = C.sanitize(JSON.parse(JSON.stringify(Object.assign(hatched(), { route: 'moon', nightPets: 3 }))), T0); assert.equal(a.route, 'moon'); assert.equal(a.nightPets, 3);
+});
 
 console.log(`\n${pass}/${pass + fail} passed`);
 process.exit(fail ? 1 : 0);
