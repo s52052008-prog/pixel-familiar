@@ -700,7 +700,7 @@ body.psheet #npMore{display:none}
    幻獸日記 Pixel Familiar — V1.3
    單一檔案：遊戲邏輯 + 程式化 16-bit 像素 sprite sheet 產生器
    ========================================================= */
-const VERSION='2.4.1';
+const VERSION='2.4.2';
 const SAVE_KEY='pixel-familiar-save',BACKUP_KEY='pixel-familiar-save-backup',LEGACY_KEY='pixel-familiar-v1',TIP_KEY='pixel-familiar-tip-closed';
 const W=128,H=112,CELL=48,PET_X=40,PET_Y=56;           // 場景邏輯解析度與角色格位置
 const $=id=>document.getElementById(id);
@@ -5541,7 +5541,7 @@ function diaryDialog(){const J=s.journal.slice().reverse();openModal('📔 日�
    V2.4 扭蛋機、幸運草、好玩道具
    ========================================================= */
 const TOY_K=['clover','clover4','bubbler','dye','mushS','mushB','firework','umbrella','notecandy','bottle','hourglass','gcoin'],TOYIM={};
-for(const n of[...TOY_K,'caps','machine']){const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;c.getContext('2d').drawImage(im,0,0);TOYIM[n]=c;if(TOY_K.includes(n)){UIIMG['toy_'+n]=c;document.querySelectorAll(`canvas.picon[data-icon="toy_${n}"]`).forEach(cv=>paintIcon(cv,'toy_'+n))}};im.src=SP(`sprites/toys/${n}.png`)}
+for(const n of[...TOY_K,'caps','machine','clover_s','clover4_s','bubbler_s','umbrella_s']){const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;c.getContext('2d').drawImage(im,0,0);TOYIM[n]=c;if(TOY_K.includes(n)){UIIMG['toy_'+n]=c;document.querySelectorAll(`canvas.picon[data-icon="toy_${n}"]`).forEach(cv=>paintIcon(cv,'toy_'+n))}};im.src=SP(`sprites/toys/${n}.png`)}
 
 const GACHA={anim:0,t0:0};
 const GACHA_ROOM=[18,107],GMW=32,GMH=36;   // V2.4.2 扭蛋機圖直接做成遊戲大小，1:1 畫，不再縮放
@@ -5550,7 +5550,7 @@ function drawGacha(now){if(curView()!=='room'||VISIT.on||!s.hatched)return;const
  if(!GACHA.anim&&PC.gachaCost(s,Date.now())===0&&Math.floor(now/600)%2){ctx.fillStyle='#ffe066';ctx.font='bold 7px sans-serif';ctx.textAlign='center';ctx.fillText('免費！',ax,ay-GMH-1);ctx.textAlign='left'}}
 function gachaTap(x,y){if(curView()!=='room'||!s.hatched||VISIT.on||ARR.on)return false;const[ax,ay]=GACHA_ROOM;if(!(x>=ax-GMW/2&&x<=ax+GMW/2&&y>=ay-GMH&&y<=ay+1))return false;sfx('tap');gachaDialog();return true}
 /* 幸運草：院子草地每天長 1～3 株 */
-function drawClovers(now){if(curView()!=='yard'||VISIT.on||!s.hatched)return;const L=PC.cloversOf(s,Date.now()).list;L.forEach(([x,y,four],i)=>{const im=TOYIM[four?'clover4':'clover'];if(!im)return;const w=four?10:8,bob=Math.round(Math.sin(now/500+i)*.6);ctx.drawImage(im,Math.round(x-w/2),y-w+bob,w,w)})}
+function drawClovers(now){if(curView()!=='yard'||VISIT.on||!s.hatched)return;const L=PC.cloversOf(s,Date.now()).list;L.forEach(([x,y,four],i)=>{const im=TOYIM[four?'clover4_s':'clover_s'];if(!im)return;const w=im.width,bob=Math.round(Math.sin(now/500+i)*.6);ctx.drawImage(im,Math.round(x-w/2),y-w+bob)})}
 function cloverTap(x,y){if(curView()!=='yard'||!s.hatched||VISIT.on)return false;const L=PC.cloversOf(s,Date.now()).list;for(let i=0;i<L.length;i++){const[cx,cy]=L[i];if(Math.abs(x-cx)<=7&&y>=cy-10&&y<=cy+3){const r=PC.pickClover(s,i,Date.now());if(r.ok){sfx('coin');spawn('star',5,{x:cx,y:cy-4,vy:-14,life:.7});toast(r.msg,2600);save()}return true}}return false}
 /* 寵物外觀：染色、大小 */
 const DYE_NAME=['粉紅','薄荷','金色','彩虹'];
@@ -5566,7 +5566,7 @@ function petSizeK(){const Z=(s.fx||{}).size;return Z&&Z.until>Date.now()?Z.k:1}
 /* 泡泡、煙火、唱歌、雨傘 */
 const FW=[];
 function drawToyFx(now,PX,LIFT){if(!s.hatched||VISIT.on)return;const X=s.fx||{},t=Date.now(),yard=curView()==='yard';
- if(X.bubble>t&&yard){const bx=36,by=106,B=TOYIM.bubbler;if(B)ctx.drawImage(B,bx-7,by-12,14,14);if(Math.random()<.1)TOYBUB.push({x:bx+5,y:by-9,vx:6+Math.random()*12,vy:-4-Math.random()*6,r:1+Math.random()*2.2,t0:now});
+ if(X.bubble>t&&yard){const bx=36,by=106,B=TOYIM.bubbler_s;if(B)ctx.drawImage(B,bx-7,by-12);if(Math.random()<.1)TOYBUB.push({x:bx+5,y:by-9,vx:6+Math.random()*12,vy:-4-Math.random()*6,r:1+Math.random()*2.2,t0:now});
   if(!mode&&!toyBusy()&&Math.random()<.004){petTarget=20+Math.random()*80;setTimeout(()=>{if(!mode)playAnim('play')},900)}}
  if(X.fire>t&&yard){if(Math.random()<.05)FW.push({x:20+Math.random()*88,y:10+Math.random()*26,t0:now,c:['#ff6a8a','#ffd34a','#7ad8ff','#b07aff','#7aff9a'][Math.floor(Math.random()*5)]});
   if(phase()!=='night'){ctx.fillStyle='rgba(20,20,60,.18)';ctx.fillRect(0,0,W,50)}}
@@ -5574,7 +5574,7 @@ function drawToyFx(now,PX,LIFT){if(!s.hatched||VISIT.on)return;const X=s.fx||{},
  if(X.fire>t&&yard&&!mode&&Math.random()<.01)playAnim('happy');
  if(X.sing>t){if(Math.random()<.06)TOYNOTE.push({x:PX+24+(Math.random()*16-8),y:PET_Y+LIFT+8,t0:now,c:['#ff7ab0','#ffd34a','#7ad8ff'][Math.floor(Math.random()*3)]})}
  drawBubbles(now);ctx.font='bold 9px sans-serif';for(let i=TOYNOTE.length-1;i>=0;i--){const q=TOYNOTE[i],e=(now-q.t0)/1000;if(e>1.8){TOYNOTE.splice(i,1);continue}ctx.globalAlpha=1-e/1.8;ctx.fillStyle=q.c;ctx.fillText(i%2?'♪':'♫',q.x+Math.sin(e*5)*3,q.y-e*16);ctx.globalAlpha=1}
- if(X.umbrella&&yard&&(weather()==='rain'||weather()==='storm')&&TOYIM.umbrella){const U=TOYIM.umbrella,k=petSizeK();ctx.save();ctx.translate(PX+30,PET_Y+LIFT+48-46*k);ctx.rotate(-.35);ctx.scale(-1,1);ctx.drawImage(U,-8,-12,16,20);ctx.restore();ctx.fillStyle='#ffd34a';ctx.beginPath();ctx.ellipse(PX+24,PET_Y+LIFT+48-44*k,17*k,5,0,Math.PI,0);ctx.fill();ctx.fillStyle='#c89a20';ctx.fillRect(Math.round(PX+24-17*k),Math.round(PET_Y+LIFT+48-44*k),Math.round(34*k),1)}}
+ if(X.umbrella&&yard&&(weather()==='rain'||weather()==='storm')&&(TOYIM.umbrella_s||TOYIM.umbrella)){const U=TOYIM.umbrella_s||TOYIM.umbrella,k=petSizeK();ctx.save();ctx.translate(PX+30,PET_Y+LIFT+48-46*k);ctx.rotate(-.35);ctx.scale(-1,1);ctx.drawImage(U,-8,-12);ctx.restore();ctx.fillStyle='#ffd34a';ctx.beginPath();ctx.ellipse(PX+24,PET_Y+LIFT+48-44*k,17*k,5,0,Math.PI,0);ctx.fill();ctx.fillStyle='#c89a20';ctx.fillRect(Math.round(PX+24-17*k),Math.round(PET_Y+LIFT+48-44*k),Math.round(34*k),1)}}
 const TOYNOTE=[],TOYBUB=[];
 function drawBubbles(now){for(let i=TOYBUB.length-1;i>=0;i--){const b=TOYBUB[i],e=(now-b.t0)/1000;if(e>3.2){TOYBUB.splice(i,1);continue}const x=b.x+b.vx*e+Math.sin(e*3+i)*2,y=b.y+b.vy*e;const pop=Math.abs(x-(petX+24))<8*petSizeK()&&y>PET_Y+10&&y<PET_Y+44;if(pop&&e>.6){spawn('star',2,{x,y,vy:-6,life:.35,spread:2});TOYBUB.splice(i,1);continue}
  ctx.globalAlpha=Math.min(1,(3.2-e)*1.5)*.85;ctx.strokeStyle=['#9fe6ff','#ffb8e8','#fff4a0'][i%3];ctx.lineWidth=1;ctx.beginPath();ctx.arc(Math.round(x)+.5,Math.round(y)+.5,b.r,0,Math.PI*2);ctx.stroke();ctx.fillStyle='#ffffff';ctx.fillRect(Math.round(x-b.r*.4),Math.round(y-b.r*.5),1,1);ctx.globalAlpha=1}}
