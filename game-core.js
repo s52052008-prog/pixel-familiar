@@ -154,7 +154,7 @@ const CONFIG = {
     bird:  { name: '疾之風',   icon: '🌪️', text: '兩隻接下來 2 回合閃避 +50%（猜拳輸了也可能閃開）', turns: 2, dodge: .5 },
     elec:  { name: '雷電麻痺', icon: '⚡', text: '無視防禦打掉敵人 10% 血量，而且一定麻痺 1 回合（王的絕招也會被打斷、延後）', pct: .1 },   // V1.95
     metal: { name: '荊棘鐵甲', icon: '⚙️', text: '下一次被攻擊時，把 60% 的傷害反彈回去', reflect: .6 },
-    moon:  { name: '月光庇護', icon: '🌙', text: '兩隻都回復 15% HP，接下來 2 回合敵人的攻擊有 40% 會打偏', heal: .15, turns: 2, miss: .4 },
+    moon:  { name: '月影替身', icon: '🌙', text: '兩隻身邊各出現一個影子替身：下一次被攻擊（連王的大絕招）一定打在影子上，影子破掉時反咬敵人一口（3 回合內有效）', turns: 3, bite: .8 },
     none:  { name: '星光守護', icon: '⭐', text: '回復 20% HP，下一次受到的傷害減半', heal: .2 } },
   combo: { mult: 1.6 },   // 羈絆合擊：兩隻一起衝上去，各打一次 1.6 倍   // V1.55 其他六隻王再強一點
   relics: { repeatDrop: .1, sell: 999, slots: 2, items: {
@@ -1118,6 +1118,7 @@ function bondBoost(taps) {
 function damage(a, d, special, r = Math.random, boost = 1) {
   const pow = (special ? (a.el === 'none' ? 1.15 : 1.3) * (1 + (a.spUp || 0)) : 1) * (a.charged ? CONFIG.chargeMult : 1) * boost; a.charged = false;
   const mult = elemMult(a, d, special);
+  if (d.shadeT > 0) { d.shadeT = 0; return { dmg: 0, mult, crit: false, endured: false, revived: false, reflect: Math.max(1, Math.round(d.shadeBite || 1)), amulet: false, sprouted: false, haloed: false, shaded: true }; }   // V2.6 月影替身：這一下打在影子上，影子反咬
   let dmg = Math.max(1, Math.round(a.atk * pow * (a.atk / (a.atk + d.def)) * 1.6 * mult * (.85 + r() * .3)));
   if (a.scared) dmg = Math.max(1, Math.round(dmg * (1 - a.scared)));   // V1.88 被雪茄嚇到：第一回合打小力
   if (a.eqAim) dmg = Math.round(dmg * (1 + a.eqAim / 2));   // 單片眼鏡：看穿弱點

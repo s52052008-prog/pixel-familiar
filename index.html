@@ -2550,7 +2550,7 @@ const ABIL={   // [圖示, 種類, 名稱, 效果, 解鎖：r＝有屬性、a＝
  bird:[['bird_badge','屬性特性','風之心','優：戰鬥容易撿到種子、食量小好餵飽／缺：體力恢復慢','r'],['bird_tal1','戰鬥天賦（少年）','乘風','第一回合有機會先動手','a'],['bird_tal2','戰鬥天賦（成年）','乘風','第一回合一定先動手；閃開攻擊後會順勢再啄一下','d'],['bird_ctr','反擊技','疾之風','兩隻接下來兩回合很容易閃開攻擊','d'],['bird_sp','屬性技','羽針','屬性攻擊，用完要等幾回合才能再用','r'],['bird_ult','大絕招','颶風','每場一次的超強攻擊','r'],['bird_life','生活技能','採集','每天撿回蘋果、莓果、金幣、藥水，偶爾有能力水果或稀有種子','d']],
  elec:[['elec_badge','屬性特性','雷之心','優：攻擊有機會讓對手麻痺／缺：一直在發電，體力恢復慢','r'],['elec_tal1','戰鬥天賦（少年）','蓄電','被打幾次後，下一擊會帶一點電','a'],['elec_tal2','戰鬥天賦（成年）','蓄電','每次被打就累積電力，存滿後下一擊帶著閃電放出去，打特別痛','d'],['elec_ctr','反擊技','雷電麻痺','敵人兩回合內很容易動不了，王的絕招也會被打斷、延後','d'],['elec_sp','屬性技','雷之光','屬性攻擊，用完要等幾回合才能再用','r'],['elec_ult','大絕招','轟雷','每場一次的超強攻擊','r'],['elec_life','生活技能','發電','每天發電賺金幣，當天前幾竿電魚保證釣到','d']],
  metal:[['metal_badge','屬性特性','鋼之心','優：戰鬥常拿到更多金幣／缺：容易分心，經驗吸收比較少','r'],['metal_tal1','戰鬥天賦（少年）','越打越硬','挨打時防禦慢慢變硬，能硬的程度比較少','a'],['metal_tal2','戰鬥天賦（成年）','越打越硬','每挨一下防禦就硬一點，戰鬥後半段很難打穿','d'],['metal_ctr','反擊技','荊棘鐵甲','下一次被攻擊時，把大部分傷害反彈回去','d'],['metal_sp','屬性技','鋼鐵斬擊','屬性攻擊，用完要等幾回合才能再用','r'],['metal_ult','大絕招','千刃斬擊','每場一次的超強攻擊','r'],['metal_life','生活技能','回收','把釣到的破銅爛鐵變成廢鐵賣錢，常常做出小護身符','d']],
- moon:[['moon_badge','屬性特性','月之心','優：晚上（7 點～清晨 5 點）攻擊和戰鬥金幣 +15%、晚上釣魚比較好拉／缺：白天愛睏，體力恢復慢一點','r'],['moon_tal1','戰鬥天賦（少年）','月影','敵人打過來偶爾會打偏；月亮越圓越容易','a'],['moon_tal2','戰鬥天賦（成年）','月影','敵人打過來常常打偏；滿月的晚上幾乎碰不到牠','d'],['moon_ctr','反擊技','月光庇護','兩隻都回一點血，接下來 2 回合敵人常常打偏','d'],['moon_sp','屬性技','月牙斬','屬性攻擊，剋電和水','r'],['moon_ult','大絕招','月光嚎叫','威力看今天真實的月相：滿月最強；還會讓敵人 3 回合看不清楚、常常打偏','r'],['moon_life','生活技能','守夜','晚上幫你顧魚池：每天把魚池掉的金幣和寶物撿回來，還會撿到幸運草','d']]};
+ moon:[['moon_badge','屬性特性','月之心','優：晚上（7 點～清晨 5 點）攻擊和戰鬥金幣 +15%、晚上釣魚比較好拉／缺：白天愛睏，體力恢復慢一點','r'],['moon_tal1','戰鬥天賦（少年）','月影','敵人打過來偶爾會打偏；月亮越圓越容易','a'],['moon_tal2','戰鬥天賦（成年）','月影','敵人打過來常常打偏；滿月的晚上幾乎碰不到牠','d'],['moon_ctr','反擊技','月影替身','兩隻身邊各出現一個影子：下一次被打（連王的大絕招）一定打在影子上，影子破掉時反咬敵人一口','d'],['moon_sp','屬性技','月牙斬','屬性攻擊，剋電和水','r'],['moon_ult','大絕招','月蝕','小狼一嚎，月亮被吃掉、天地一片黑。威力看今天真實的月相（滿月最強）；敵人 3 回合看不清楚、常常打偏','r'],['moon_life','生活技能','守夜','晚上幫你顧魚池：每天把魚池掉的金幣和寶物撿回來，還會撿到幸運草','d']]};
 const BOSS_INFO={   // 天賦、絕招：[圖示, 名稱, 效果, 破解提示]
  5:{tal:[['b_mossshell','苔石鎧甲','屬性技和大絕招打在牠身上只剩一點點，衝撞照常打得進去','乖乖用衝撞打，不是每次都放大招最好']],ult:['b_mossregen','苔蘚再生','血剩一半時發動，接下來幾回合每回合回血','趁牠回血時全力攻擊']},
  10:{tal:[['b_lavabody','熔岩之軀','用衝撞直接撞牠，自己會被燙到','多用屬性技'],['b_rhinoburn','灼燒','被牠撞到會點燃，持續掉血','帶水系去（不會被點燃）；火焰護盾或萬靈藥可以滅火']],ult:['b_rhinocharge','熔岩衝鋒','先預告一回合，下一回合撞出超痛的一擊，一定點燃','看到預告就按防禦']},
@@ -3264,7 +3264,7 @@ let BAG_TAB='all';function shopDialog(tab,bagOnly=tab==='bag',bt){navMark(bagOnl
    ========================================================= */
 const EL_NAME={dragon:'🐲龍',fire:'🔥火',water:'💧水',leaf:'🌿草',earth:'🪨岩',bird:'🐦飛行',elec:'⚡雷',metal:'⚙️鋼',moon:'🌙月',none:'⭐無'};
 const ULT_TIP={fire:'兩隻都燒',leaf:'可能捆住',water:'吸血回復',earth:'破甲',bird:'吹散＋先手',elec:'感電 3 回合',metal:'連砍三刀',moon:'看月相＋讓敵人看不清'};
-const ULT_NAME={fire:'烈焰風暴',water:'怒濤',leaf:'森羅萬象',earth:'山崩',bird:'颶風',elec:'轟雷',metal:'千刃斬擊',moon:'月光嚎叫',none:'流星雨'};
+const ULT_NAME={fire:'烈焰風暴',water:'怒濤',leaf:'森羅萬象',earth:'山崩',bird:'颶風',elec:'轟雷',metal:'千刃斬擊',moon:'月蝕',none:'流星雨'};
 const SP_NAME={fire:'噴射火焰',water:'超濃水砲',leaf:'飛葉',earth:'碎岩',bird:'羽針',elec:'雷之光',metal:'鋼鐵斬擊',moon:'月牙斬',none:'星星衝撞'},SP_ICON={fire:'fire',water:'bubble',leaf:'leaf',earth:'rock',bird:'feather',elec:'bolt',metal:'shard',moon:'star',none:'star'};
 const AREAS=['青草原','迷霧湖','火山口','古森林','大地峽谷','天空之巔','雷雲山','鋼鐵礦坑','星之塔'];
 function areaName(n){return AREAS[Math.min(8,Math.floor((n-1)/5))]+' '+(n>40?n-40:((n-1)%5)+1)}
@@ -3454,7 +3454,7 @@ Object.assign(BPOS,{foe:[94,50+OY],me:[B.me2?22:34,82+OY],me2:[60,82+OY]})}
 const BULT_FX={moss:{icon:'🌿',col:'#5fe08a',ic:'leaf'},charge:{icon:'🌋',col:'#ff6a2a',ic:'rock'},wall:{icon:'🛡️',col:'#f0e6c8',ic:'shard'},curse:{icon:'🔮',col:'#b070ff',ic:'star'},doom:{icon:'💀',col:'#ff4060',ic:'spark'},rebirth:{icon:'🔥',col:'#ffb030',ic:'fire'},breath:{icon:'🐲',col:'#ff5a2a',ic:'fire'},zero:{icon:'❄️',col:'#7fe0ff',ic:'bubble'}};
 let bannerT=0;function bossBanner(txt,col,sub=''){const b=$('bBanner');b.innerHTML=txt+(sub?`<small>${sub}</small>`:'');b.style.color=col;b.classList.remove('hidden');b.style.animation='none';void b.offsetWidth;b.style.animation='';clearTimeout(bannerT);bannerT=setTimeout(()=>b.classList.add('hidden'),sub?2600:1700)}
 function bossFlash(col,ms=600){B.tint={col,until:performance.now()+ms};B.shake=performance.now()+Math.min(ms,500)}
-async function bossHit(f,d,mult,ic,msg){const ds=sideOf(d),[tx,ty]=BPOS[ds];blog(msg);if(d.ultRes){mult*=1-d.ultRes;setTimeout(()=>tpop(d,'堅石！','#d8b890'),300)}B.fx.foe.anim='jump';B.fx.foe.t0=performance.now();await sleep(250);
+async function bossHit(f,d,mult,ic,msg){if(d.shadeT>0){setTimeout(()=>{tpop(d,'替身！','#c8b8ff');blog(`👥 ${f.name} 的攻擊打在 ${d.name} 的影子上！`)},300);SHADEPOP.push({x:Math.max(11,vPos(sideOf(d))[0]-20),y:vPos(sideOf(d))[1]+6,t0:performance.now()})}const ds=sideOf(d),[tx,ty]=BPOS[ds];blog(msg);if(d.ultRes){mult*=1-d.ultRes;setTimeout(()=>tpop(d,'堅石！','#d8b890'),300)}B.fx.foe.anim='jump';B.fx.foe.t0=performance.now();await sleep(250);
  const r=PC.damage(f,d,false,Math.random,mult);{const g={fire:'burn',bubble:'splash',shard:'splash',rock:'burn'}[ic];if(g)B.anim={g,x:tx,y:ty+12,t0:performance.now()}}if(r.reflect){f.hp=Math.max(0,f.hp-r.reflect);setTimeout(()=>blog(`⚙️ 反彈 ${r.reflect} 點傷害給 ${f.name}！`),900)}B.fx[ds].flash=performance.now()+600;bossFlash(f.ult.col);buzz(80);sfx('crack');spawn(ic,12,{x:tx,y:ty,vy:-24,jx:36,life:1,spread:20},bparts);bUI();
  await sleep(500);blog(`${msg}\n造成 ${r.dmg} 點傷害！`);if(r.endured){await sleep(700);blog(`💗 ${d.name} 想起和你的羈絆，撐住了！`)}if(r.revived){await sleep(700);blog(`🪶 不死鳥羽毛發光！${d.name} 浴火重生，HP 回到 ${d.hp}！`);B.fx[ds].faint=0}await sleep(700);await afterHit(f,d,'boss',r,'foe')}
 const breathTargets=d=>{const L=[B.me,B.me2].filter(t=>t&&t.hp>0&&!t.out);return L.length?L:[d]};
@@ -3543,7 +3543,34 @@ const CTRFX={
  elec(a,side){const f=vPos(side),t=vPos('foe');return vfx(900,(c,p,now)=>{if(p<.5)pbolt(c,f[0]+8,f[1]-4,t[0],t[1],Math.floor(now/40),2);vhit(c,'elec',t[0],t[1],(p-.25)/.75,1.1)})},
  metal(a,side){const[x,y]=vPos(side);return vfx(900,(c,p,now)=>{const g=vEase(vCl(p/.3));for(let i=0;i<8;i++){const a=i/8*Math.PI*2,r0=10,r1=10+9*g,x0=x+Math.cos(a)*r0,y0=y+Math.sin(a)*r0*.8,x1=x+Math.cos(a)*r1,y1=y+Math.sin(a)*r1*.8;pline(c,x0,y0,x1,y1,3,'#4a5868');pline(c,x0,y0,x1,y1,1,'#e0e8f0');c.fillStyle='#ffffff';c.fillRect(Math.round(x1),Math.round(y1),1,1)}if(p>.3)vhit(c,'metal',x,y,(p-.3)/.7,1)})},
  none(a,side){const[x,y]=vPos(side);return vfx(900,(c,p,now)=>{c.globalAlpha=.3*Math.sin(Math.PI*p);pdisc(c,x,y,18,'#fff3a0');c.globalAlpha=1;for(let i=0;i<5;i++){const a=i/5*Math.PI*2+now/200;vimg(c,'star',x+Math.cos(a)*18,y+Math.sin(a)*9,now/100,.6)}})}};
-SPFX.moon=(f,t)=>SPFX.bird(f,t);ULTFX.moon=(f,t)=>{if(B)B.tint={col:'#6a5ac8',until:performance.now()+1200};return(ULTFX.none||ULTFX.bird)(f,t)};CTRFX.moon=(a,side)=>(CTRFX.none)(a,side);   // V2.6 月系先借用風／星光特效，染成月光紫
+/* ===== V2.6 月系特效（全部用程式點像素，不用縮圖） ===== */
+// 像素月牙：R 半徑，sh＝缺口圓的位移（0＝新月全黑，2R＝滿月），ang＝缺口方向
+function pmoon(c,x,y,R,sh,ang,lit='#ffe070',hi='#fff6c0',dark=null){x=Math.round(x);y=Math.round(y);const r=Math.ceil(R),ox=Math.cos(ang)*sh,oy=Math.sin(ang)*sh;
+ for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++){const d=Math.hypot(i,j);if(d>R)continue;const inS=Math.hypot(i-ox,j-oy)<=R;if(inS){if(dark){c.fillStyle=dark;c.fillRect(x+i,y+j,1,1)}continue}
+  c.fillStyle=(i+j<-R*.6)?hi:(d>R-1.2?'#c89a20':lit);c.fillRect(x+i,y+j,1,1)}}
+// 今天真實月相的月亮（上弦右亮、下弦左亮）
+function pmoonToday(c,x,y,R,dark){const p=PC.moonPhase(),wax=p<.5,k=wax?p/.5:(1-p)/.5;pmoon(c,x,y,R,2*R*k,wax?Math.PI:0,'#ffe070','#fff6c0',dark)}
+const SHADEPOP=[];
+// 影子替身：站在寵物身後（左邊），紫色半透明狼影＋亮紫輪廓＋黃眼睛
+function pshade(c,x,y,h,al,now){const sx=Math.max(11,x-20),top=y+16-h;for(let j=0;j<h;j++){const ww=Math.round(8*Math.sin((j+1)/(h+1)*Math.PI)+2);c.globalAlpha=al*.7;c.fillStyle='#4a2a8a';c.fillRect(sx-ww,y+16-j,ww*2,1);c.globalAlpha=al;c.fillStyle='#b8a0ff';c.fillRect(sx-ww,y+16-j,1,1);c.fillRect(sx+ww-1,y+16-j,1,1)}
+ if(h>14){c.globalAlpha=al;c.fillStyle='#4a2a8a';c.fillRect(sx-6,top-3,3,4);c.fillRect(sx+3,top-3,3,4);c.fillStyle='#ffe070';c.fillRect(sx-3,top+5,2,1);c.fillRect(sx+2,top+5,2,1)}c.globalAlpha=1}   // 影子替身被打破的瞬間
+SPFX.moon=(f,t)=>{const[sx,sy]=vMouth(f,t),[ex,ey]=t,R=3+Math.round(3*PC.moonLight()),dir=ex>=sx?1:-1;   // 月牙斬：月牙越圓刀光越大
+ return vfx(760,(c,p,now)=>{const u=vEase(vCl((p-.12)/.5));if(p<.12){pdisc(c,sx,sy,1+p*20,'#fff6c0');return}
+  if(u<1){for(let k=4;k>=0;k--){const q=Math.max(0,u-k*.06),x=vLerp(sx,ex,q),y=vLerp(sy,ey,q)-Math.sin(q*Math.PI)*10;c.globalAlpha=k?(.5-k*.1):1;pmoon(c,x,y,R+1,R*.9,now/60*dir,k?'#8a6ad8':'#ffe070',k?'#b8a0ff':'#fff6c0')}c.globalAlpha=1}
+  else{const q=vCl((p-.62)/.38);vFlash(c,'#fff6e0',.35*(1-q));for(let i=0;i<6;i++){const a=i/6*Math.PI*2+q,rr=4+q*14;pdisc(c,ex+Math.cos(a)*rr,ey+Math.sin(a)*rr*.7,q<.6?1:0,i%2?'#ffe070':'#c8b8ff')}vhit(c,'bird',ex,ey,q,1)}})};
+ULTFX.moon=(f,t)=>{const[ex,ey]=t,[mx,my]=vMouth(f,t),R=11;   // 月蝕：天暗下來 → 今天的月亮被黑影吃掉 → 狼嚎聲波 → 黑光打在敵人身上
+ return vfx(2000,(c,p,now)=>{const dk=vCl(p/.15)*(1-vCl((p-.88)/.12));vFlash(c,'#0a0620',.6*dk);
+  const mx0=64,my0=18,eat=vEase(vCl((p-.18)/.35));c.globalAlpha=dk;pmoonToday(c,mx0,my0,R,'#2a2440');
+  if(eat>0){const bx=vLerp(mx0-2*R-2,mx0,eat);pdisc(c,bx,my0,R,'#0a0620');if(eat>=1){c.globalAlpha=dk*(.6+.3*Math.sin(now/90));for(let i=0;i<24;i++){const a=i/24*Math.PI*2;c.fillStyle=i%2?'#ffe070':'#c8b8ff';c.fillRect(Math.round(mx0+Math.cos(a)*(R+1)),Math.round(my0+Math.sin(a)*(R+1)),1,1)}}}
+  c.globalAlpha=1;const hw=vCl((p-.3)/.4);if(hw>0&&hw<1)for(let k=0;k<3;k++){const q=(hw*1.5-k*.25);if(q<=0||q>=1)continue;const rr=4+q*30;c.globalAlpha=(1-q)*.9;c.strokeStyle='#c8b8ff';c.lineWidth=1;c.beginPath();c.arc(mx,my,rr,-Math.PI/3,Math.PI/3);c.stroke();c.beginPath();c.arc(mx,my,rr,Math.PI*2/3,Math.PI*4/3);c.stroke()}c.globalAlpha=1;
+  const bm=vCl((p-.62)/.22);if(bm>0&&p<.92){const w=6*(1-Math.abs(bm-.5)*1.4);pline(c,mx0,my0+R,ex,ey,Math.max(1,w+2),'#2a1850');pline(c,mx0,my0+R,ex,ey,Math.max(1,w),'#6a4ab8');pline(c,mx0,my0+R,ex,ey,1,'#e8dcff')}
+  if(p>.7)vhit(c,'bird',ex,ey,(p-.7)/.25,1.3)})};
+CTRFX.moon=(a,side)=>{const T=teamPos();return vfx(1100,(c,p,now)=>{const g=vEase(vCl(p/.5));T.forEach(([x,y])=>{pshade(c,x,y,Math.round(24*g),.9,now);   // 影子從地上長出來
+  for(let i=0;i<5;i++){const q=((now/700)+i/5)%1;c.globalAlpha=(1-q)*.9;c.fillStyle='#e0d4ff';c.fillRect(Math.round(Math.max(11,x-20)-8+i*4),Math.round(y+16-q*26),1,1)}c.globalAlpha=1})})};
+// 戰鬥中持續的狀態：我方身後的影子替身、敵人頭上的「看不清」紫霧、影子破掉的碎片
+function moonStatusDraw(c,now){if(!B)return;for(const w of['me','me2']){const t=B[w];if(!t||t.hp<=0||!(t.shadeT>0))continue;const[x,y]=vPos(w);pshade(c,x,y+Math.round(Math.sin(now/300)),24,.55+.15*Math.sin(now/250),now)}
+ for(const w of['foe','foe2']){const t=B[w];if(!t||t.hp<=0||!(t.blindT>0))continue;const[x,y]=vPos(w);for(let i=0;i<5;i++){const a=now/500+i*1.3,px=x+Math.cos(a)*9,py=y-4+Math.sin(a*1.7)*2;c.globalAlpha=.55;pdisc(c,px,py,2,'#6a4ab8');c.globalAlpha=.8;c.fillStyle='#c8b8ff';c.fillRect(Math.round(px),Math.round(py)-1,1,1)}c.globalAlpha=1}
+ for(let i=SHADEPOP.length-1;i>=0;i--){const e=SHADEPOP[i],q=(now-e.t0)/600;if(q>=1){SHADEPOP.splice(i,1);continue}for(let k=0;k<10;k++){const a=k/10*Math.PI*2,rr=3+q*16;c.globalAlpha=1-q;c.fillStyle=k%2?'#2a1850':'#8a6ad8';c.fillRect(Math.round(e.x+Math.cos(a)*rr),Math.round(e.y+Math.sin(a)*rr*.7),2,2)}c.globalAlpha=1}}
 function counterFx(a,side){const k=CTRFX[a.el]?a.el:'none';return CTRFX[k](a,side)}
 /* 魔王的專屬絕招 */
 const BOSSFX={
@@ -3598,7 +3625,7 @@ function ignite(t,turns){if(!t||t.hp<=0||isEl(t,'water')||isEl(t,'fire')||(t.bur
 function frostOn(t){if(!t||isEl(t,'fire'))return false;t.frost=true;return true}
 const talP=(t,el)=>CONFIG.talents[el][t.talLv===2?'f':'w'];
 /* V2.6 月系：被打的那隻打偏的機率＝月影天賦（月亮越圓越高，滿月 ×1.5）＋月光庇護＋攻擊方被嚎叫照到 */
-function moonMiss(a,d){let m=0;if(d.tal==='moon')m+=talP(d,'moon').miss*(1+.5*PC.moonLight());if(d.moonT>0)m+=CONFIG.counter.moon.miss;if(a&&a.blindT>0)m+=CONFIG.ult.moonBlind;return m}
+function moonMiss(a,d){let m=0;if(d.tal==='moon')m+=talP(d,'moon').miss*(1+.5*PC.moonLight());if(a&&a.blindT>0)m+=CONFIG.ult.moonBlind;return m}
 /* 打中之後：天賦、魔王天賦、狀態 */
 async function afterHit(a,d,mv,r,side){const K=CONFIG.bt,has=(f,k)=>!!(f&&f.bt&&f.bt.includes(k));let hit=false;
  if(has(a,'reap')&&r.dmg>0&&a.hp>0){const h=Math.min(a.max-a.hp,Math.round(r.dmg*K.reap.drain));if(h>0){a.hp+=h;tpop(a,'吸血','#ff5a6a');blog(`🩸 靈魂收割：${a.name} 吸走了 ${h} HP`);hit=true}}
@@ -3662,10 +3689,10 @@ async function doMove(a,d,mv,side,boost=1){
   if(mine&&mv==='tackle'&&B.lavaR===B.round&&[B.foe,B.foe2].some(f=>f&&f.hp>0&&f.bt&&f.bt.includes('lavafloor'))){if(ignite(a,X.lavafloor.turns))blog(`🌋 ${a.name} 踩到熔岩地面，被燙傷了！`)}
   if(mine&&d.bt&&d.bt.includes('freezemv')&&(mv==='tackle'||mv==='special')){if(a.lastMv===mv){boost*=X.freezemv;tpop(d,'冰封！','#bfefff');blog(`🧊 冰封招式：${d.name} 早就看穿這招了，威力減半！換一招打吧`)}a.lastMv=mv}}
  if(a===B.me&&(mv==='tackle'||mv==='special')&&s.bond>=80&&Math.random()<PC.CONFIG.bondFx.cry){boost*=PC.CONFIG.bondFx.cryX;blog(`📣 ${a.name}：「為了${ownerName()}！」攻擊加強了！`);sfx('evolve')}   // V1.94 親密度 80：為你吶喊
- const{dmg,mult,crit,endured,revived,reflect,amulet,sprouted,haloed}=PC.damage(a,d,sp,Math.random,boost);if(defHalf){d.def=defHalf;defHalf=0}if(crit&&!side.startsWith('foe'))PC.statAdd(s,'crit');if(crit)d._crit=performance.now();if(amulet&&s.loot){s.loot.amulet=Math.max(0,s.loot.amulet-1);save();setTimeout(()=>blog(`🧿 小護身符擋下一半的傷害，碎掉了…`),300)}D.flash=performance.now()+500;buzz(mv==='bond'||mv==='ult'?60:20);if(mv==='ult'){flashUntil=performance.now()+400}
+ const{dmg,mult,crit,endured,revived,reflect,amulet,sprouted,haloed,shaded}=PC.damage(a,d,sp,Math.random,boost);if(shaded){tpop(d,'替身！','#c8b8ff');blog(`👥 ${a.name} 打中的是 ${d.name} 的影子！影子破掉，反咬了 ${a.name} 一口`);SHADEPOP.push({x:Math.max(11,vPos(sideOf(d))[0]-20),y:vPos(sideOf(d))[1]+6,t0:performance.now()})}if(defHalf){d.def=defHalf;defHalf=0}if(crit&&!side.startsWith('foe'))PC.statAdd(s,'crit');if(crit)d._crit=performance.now();if(amulet&&s.loot){s.loot.amulet=Math.max(0,s.loot.amulet-1);save();setTimeout(()=>blog(`🧿 小護身符擋下一半的傷害，碎掉了…`),300)}D.flash=performance.now()+500;buzz(mv==='bond'||mv==='ult'?60:20);if(mv==='ult'){flashUntil=performance.now()+400}
  const tx=BPOS[dside][0],ty=BPOS[dside][1];{const g=sp&&{fire:'burn',water:'splash',elec:'zap'}[a.el];if(g)B.anim={g,x:tx,y:ty+12,t0:performance.now()}}spawn(mv==='bond'?'heart':sp?SP_ICON[a.el]:'spark',mv==='bond'||mv==='ult'?12:sp?6:3,{x:tx,y:ty,vy:-20,jx:30,life:.8,spread:16},bparts);sfx(sp&&EL_SND[a.el]?EL_SND[a.el]:(crit||mv==='ult'||mv==='bond')?'punchBig':'punch');if(mv==='ult'||mv==='bond')setTimeout(()=>sfx('boom'),120);bUI();
  await sleep(450);blog(`${crit?'會心一擊！':''}造成 ${dmg} 點傷害${mult>1?'，效果絕佳！':mult<1?'，效果不太好…':''}`);await sleep(750);
- if(mv==='ult'&&a.el==='moon'){const U2=CONFIG.ult;for(const f of(side.startsWith('foe')?[B.me,B.me2]:[B.foe,B.foe2]))if(f&&f.hp>0&&!f.out){f.blindT=U2.moonTurns;tpop(f,'看不清楚！','#c8b8ff')}blog(`🌙 今晚是${PC.moonName()}（月光 ${Math.round(PC.moonLight()*100)}%），嚎叫的威力 ×${PC.moonUltPow().toFixed(1)}！敵人被月光照得睜不開眼，接下來 ${U2.moonTurns} 回合常常打偏`)}
+ if(mv==='ult'&&a.el==='moon'){const U2=CONFIG.ult;for(const f of(side.startsWith('foe')?[B.me,B.me2]:[B.foe,B.foe2]))if(f&&f.hp>0&&!f.out){f.blindT=U2.moonTurns;tpop(f,'看不清楚！','#c8b8ff')}blog(`🌑 月蝕！今天是${PC.moonName()}（月光 ${Math.round(PC.moonLight()*100)}%），威力 ×${PC.moonUltPow().toFixed(1)}！天地一片黑，敵人接下來 ${U2.moonTurns} 回合看不清楚、常常打偏`)}
  if(mv==='ult'&&a.el==='leaf'&&d.hp>0&&!d.out&&Math.random()<CONFIG.ult.bind){d.stun=1;d.stunBy='bind';tpop(d,'捆住了！','#8aff6a');spawn('leaf',10,{x:BPOS[dside][0],y:BPOS[dside][1],vy:-10,jx:30,life:1,spread:16},bparts);blog(`🌿 藤蔓把 ${d.name} 緊緊捆住了，下一回合動不了！`);bUI();await sleep(800)}   // V1.95 森羅萬象
   if(ultMine&&d.hp>0&&!d.out){   // V1.96 其他五系大絕招的特色
   if(a.el==='metal'){for(let k=2;k<=U.metalN&&d.hp>0&&!d.out;k++){fxImpact(vPos(dside),'metal');const r3=PC.damage(a,d,true,Math.random,boost);tpop(d,(r3.crit?'會心 ':'')+'-'+r3.dmg,'#e8eef8');D.flash=performance.now()+300;sfx(r3.crit?'punchBig':'punch');blog(`⚙️ 第 ${k} 刀！${r3.crit?'會心一擊！':''}造成 ${r3.dmg} 點傷害`);bUI();await sleep(480)}}
@@ -3724,7 +3751,7 @@ async function doCounter(a,side){const K=CONFIG.counter[a.el]||CONFIG.counter.no
  else if(el==='elec'){const fs=[B.foe,B.foe2].filter(f=>f&&f.hp>0),d=fs.find(f=>f===B[B.tgt])||fs[0];   // V1.95 無視防禦打 10% 血量＋一定麻痺 1 回合
   if(d){const dmg=Math.max(1,Math.round(d.max*K.pct)),ds=sideOf(d);d.hp=Math.max(0,d.hp-dmg);d.stun=1;tpop(d,'-'+dmg,'#ffe14a');B.fx[ds].flash=performance.now()+600;B.shake=performance.now()+300;sfx('crack');spawn('bolt',12,{x:BPOS[ds][0],y:BPOS[ds][1],vy:-12,jx:30,life:1,spread:16},bparts);
    blog(`⚡ 雷電麻痺！電流無視防禦，打掉 ${d.name} ${dmg} 點血（10%）！\n${d.hp>0?`${d.name} 全身麻痺，下一回合動不了！${d.ultState==='warned'?'（絕招被打斷，延後了！）':''}`:''}`)}}
- else if(el==='moon'){for(const t of team){const h=Math.min(t.max-t.hp,Math.round(t.max*K.heal));t.hp+=h;t.moonT=K.turns;const[tx,ty]=BPOS[sideOf(t)];spawn('star',8,{x:tx,y:ty,vy:-14,jx:24,life:1.2,spread:18},bparts)}blog(`🌙 月光庇護！兩隻都回復 ${Math.round(K.heal*100)}% HP，接下來 ${K.turns} 回合敵人的攻擊有 ${Math.round(K.miss*100)}% 會打偏`)}
+ else if(el==='moon'){for(const t of team){t.shadeT=K.turns;t.shadeBite=a.atk*K.bite}blog(`🌙 月影替身！兩隻身邊都站著一個影子，下一次被打會打在影子上，影子還會反咬一口（${K.turns} 回合內有效）`)}
  else if(el==='metal'){a.counterRefl=K.reflect;spawn('shard',12,{x,y,vy:-16,jx:30,life:1.1,spread:20},bparts);blog(`⚙️ 荊棘鐵甲！下一次被打時，會把 ${Math.round(K.reflect*100)}% 的傷害反彈回去`)}
  else{const h=Math.min(a.max-a.hp,Math.round(a.max*K.heal));a.hp+=h;a.halfNext=true;spawn('star',10,{x,y,vy:-16,jx:30,life:1.1,spread:20},bparts);blog(`⭐ 星光守護！回復 ${h} HP，下一次受到的傷害減半`)}
  bUI();await sleep(1100)}
@@ -3783,7 +3810,7 @@ async function onMove(mv){if(!B||B.over||(mv!=='frozen'&&B.busy))return;unlockAu
   await doMove(a,d,m,side,side==='me'?boost:1);if(d.hp<=0)B.fx[sideOf(d)].faint=performance.now();if(foesDead())break;
   if(!isFoe&&d.hp>0&&['tackle','special','bond','ult'].includes(m)&&a.stunChance&&Math.random()<a.stunChance){d.stun=1;blog(`⚡ 電流竄過！${d.name} 麻痺了，下一回合不能動！`);spawn('bolt',4,{x:94,y:44,vy:-10,jx:20,life:.8,spread:12},bparts);sfx('wake');bUI();await sleep(800)}}
  me.cd=Math.max(0,me.cd-1);foe.cd=Math.max(0,foe.cd-1);if(B.foe2)B.foe2.cd=Math.max(0,B.foe2.cd-1);if(B.me2)B.me2.cd=Math.max(0,B.me2.cd-1);
- for(const t of[me,B.me2,B.foe,B.foe2])if(t&&t.blindT>0)t.blindT--;for(const t of[me,B.me2])if(t){t.roundCut=0;if(t.windT>0)t.windT--;if(t.moonT>0)t.moonT--;if(t.leafT>0&&t.hp>0&&foe.hp>0){t.leafT--;const h=Math.min(t.max-t.hp,Math.round(t.max*CONFIG.counter.leaf.heal));if(h>0){t.hp+=h;spawn('leaf',4,{x:BPOS[sideOf(t)][0],y:BPOS[sideOf(t)][1],vy:-12,jx:20,life:.9,spread:14},bparts);blog(`🌿 森林守護：${t.name} 回復 ${h} HP`);bUI();await sleep(600)}}}
+ for(const t of[me,B.me2,B.foe,B.foe2])if(t&&t.blindT>0)t.blindT--;for(const t of[me,B.me2])if(t){t.roundCut=0;if(t.windT>0)t.windT--;if(t.shadeT>0){t.shadeT--;if(!t.shadeT&&t.hp>0)blog(`🌙 ${t.name} 身邊的影子慢慢散掉了`)}if(t.leafT>0&&t.hp>0&&foe.hp>0){t.leafT--;const h=Math.min(t.max-t.hp,Math.round(t.max*CONFIG.counter.leaf.heal));if(h>0){t.hp+=h;spawn('leaf',4,{x:BPOS[sideOf(t)][0],y:BPOS[sideOf(t)][1],vy:-12,jx:20,life:.9,spread:14},bparts);blog(`🌿 森林守護：${t.name} 回復 ${h} HP`);bUI();await sleep(600)}}}
  await roundEnd();
  await bossTick();
  if(foe.hp>0&&me.hp>0&&me.mushRegen&&me.hp<me.max){const h=Math.min(me.max-me.hp,Math.max(1,Math.round(me.max*me.mushRegen)));me.hp+=h;tpop(me,'+'+h,'#7af07a');blog(`🍄 靈芝的力量：${me.name} 回復 ${h} HP`);bUI();await sleep(600)}
@@ -3916,7 +3943,7 @@ function drawBattle0(now){if(!B)return;const c=bctx;c.save();if(B.shake>now&&!rm
   if(P&&f&&f.hp>0&&!(B.fx[who]&&B.fx[who].faint)){const red=who.startsWith('foe'),bob=Math.round(Math.abs(Math.sin(now/180))*3),x=P[0],y=P[1]-8-bob;
    c.fillStyle='#1a0e04';c.fillRect(x-5,y-1,11,2);c.fillRect(x-4,y+1,9,2);c.fillRect(x-3,y+3,7,2);c.fillRect(x-2,y+5,5,1);c.fillRect(x-1,y+6,3,1);
    c.fillStyle=red?'#ff5a4a':'#ffd34a';c.fillRect(x-4,y,9,1);c.fillRect(x-3,y+1,7,2);c.fillRect(x-2,y+3,5,2);c.fillRect(x-1,y+5,3,1);c.fillStyle=red?'#ffb0a0':'#fff3b0';c.fillRect(x-3,y,3,1)}}
- drawVfx(c,now);
+ drawVfx(c,now);moonStatusDraw(c,now);
  if(B.anim){const e=now-B.anim.t0,fi=Math.floor(e/140);if(fi>3)B.anim=null;else{const im=FXA[B.anim.g+Math.min(2,fi)];if(im){const k=1.6;c.globalAlpha=fi>2?.5:1;c.drawImage(im,Math.round(B.anim.x-im.width*k/2),Math.round(B.anim.y-im.height*k+6),Math.round(im.width*k),Math.round(im.height*k));c.globalAlpha=1}}}
  {const f=B.foe,t=now/1000;   // 王的絕招狀態特效
   if(f.wallT>0&&f.hp>0){c.globalAlpha=.55+.2*Math.sin(t*6);c.strokeStyle='#f0e6c8';c.lineWidth=2;c.beginPath();c.ellipse(94,44+OY,24,24,0,0,Math.PI*2);c.stroke();c.strokeStyle='#a89870';c.lineWidth=1;c.beginPath();c.ellipse(94,44+OY,21,21,0,0,Math.PI*2);c.stroke();c.globalAlpha=1}
@@ -4622,7 +4649,7 @@ let GREET_AT=0;function bondGreet(){if(!s||!s.hatched||s.sleeping||B||mode||s.ru
  const b=PC.bondTier(s.bond),O=ownerName();say(b>=5?`${O}！我一直在等你～💞`:b>=3?`${O}，你來了！好想你～`:`${O}～你來啦！`,{log:false})}
 setTimeout(bondGreet,1800);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(bondGreet,1200)});
 const TOURS=[
- {id:'v260',t:'新屬性：🌙 月系小狼',new:['🌙 第 8 種屬性「月系」：黑色小狼，額頭有黃色新月、四隻白腳','🦉 夜貓子專屬：性格測驗選「晚睡、喜歡晚上」就有機會拿到月系的蛋（新買的蛋也可能是）','🌃 晚上 7 點～清晨 5 點：攻擊、戰鬥金幣 +15%，晚上釣魚比較好拉；晚上摸摸牠會越來越像月系','🌕 大絕招「月光嚎叫」看真實的月相：滿月最強，還會讓敵人看不清楚、常常打偏','🐺 成年後的生活技能「守夜」：每天把魚池掉的東西撿回來，順便撿一株幸運草','⚔️ 月剋電、水；怕鋼','📝 性格測驗多了 2 題，有些題目也多了「以上都不是我」'],steps:[
+ {id:'v260',t:'新屬性：🌙 月系小狼',new:['🌙 第 8 種屬性「月系」：黑色小狼，額頭有黃色新月、四隻白腳','🦉 夜貓子專屬：性格測驗選「晚睡、喜歡晚上」就有機會拿到月系的蛋（新買的蛋也可能是）','🌃 晚上 7 點～清晨 5 點：攻擊、戰鬥金幣 +15%，晚上釣魚比較好拉；晚上摸摸牠會越來越像月系','🌑 大絕招「月蝕」看真實的月相：滿月最強，還會讓敵人看不清楚、常常打偏','👥 反擊技「月影替身」：下一次被打一定打在影子上，影子還會反咬','🐺 成年後的生活技能「守夜」：每天把魚池掉的東西撿回來，順便撿一株幸運草','⚔️ 月剋電、水；怕鋼','📝 性格測驗多了 2 題，有些題目也多了「以上都不是我」'],steps:[
   {open:()=>closeModal(),wait:300,sel:'#bCodex',t:'🌙 月系小狼',d:'夜深人靜時最有精神的朋友，這隻就是你的！今晚是'+PC.moonName()+'，月亮越圓，月系的大絕招越強。',opt:1}]},
  {id:'v250',t:'拜訪朋友更好玩',new:['🐟💰 魚池的魚會下金幣、種子、寶箱、漂流瓶，點一下撿','🫧 新魚「大珍珠蚌」放魚池會產珍珠','🍽️ 從背包拿東西餵朋友的寵物（星星糖會升級、毒菇會扣親密度🙈）','🧺 朋友田裡快爛的水果可以幫忙收','🌱🐟 拜訪時左右可以看朋友的農場、魚池','⬅ 拜訪完可以回上一家','🔒 留言可以選「只給主人看」','🏆 排行榜可以選展示哪一隻','🎀 裝扮調整放最上面，可以歪、前後、看牠動起來'],steps:[
   {open:()=>closeModal(),wait:300,sel:'#bMate',t:'🍽️ 拜訪朋友',d:'到朋友家可以「餵牠」：從你的背包挑東西，朋友上線會知道你餵了什麼。好吃的加好友親密度，星星糖讓牠升一級；毒菇會扣親密度喔 🙈',opt:1}]},

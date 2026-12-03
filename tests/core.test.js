@@ -680,5 +680,11 @@ t('V2.6 月系：夜晚判斷、月相、晚上摸摸加月系傾向、守夜撿
   const a = C.sanitize(JSON.parse(JSON.stringify(Object.assign(hatched(), { route: 'moon', nightPets: 3 }))), T0); assert.equal(a.route, 'moon'); assert.equal(a.nightPets, 3);
 });
 
+t('V2.6 月影替身：下一下（連王）一定打在影子上，影子反咬', () => {
+  const a = { atk: 50, def: 10, el: 'fire', level: 10, hp: 100, max: 100 }, d = { atk: 30, def: 10, el: 'moon', level: 10, hp: 80, max: 80, shadeT: 3, shadeBite: 24 };
+  const r = C.damage(a, d, true, () => .5, 3); assert.equal(r.dmg, 0); assert.ok(r.shaded); assert.equal(r.reflect, 24); assert.equal(d.hp, 80); assert.equal(d.shadeT, 0);
+  const r2 = C.damage(a, d, false, () => .5); assert.ok(r2.dmg > 0); assert.ok(!r2.shaded);
+});
+
 console.log(`\n${pass}/${pass + fail} passed`);
 process.exit(fail ? 1 : 0);
