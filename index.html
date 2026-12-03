@@ -1230,7 +1230,7 @@ const YARD_ANCHOR={fire:[118,103],gen:[9,84],den:[24,67],nest:[74,69],tree1:[58,
 const YARD_BOX={fire:[111,88,125,103],gen:[3,69,15,84],tree1:[44,39,72,67],tree2:[86,29,122,67],bush:[105,56,127,72],nest:[61,45,87,69],path:[16,64,74,108],pond:[92,75,120,85],comp:[99,60,117,80]};
 const yardOf=id=>{const v=(s&&s.yard&&s.yard[id])||[0,0,1,0];return v.length>3?v:[...v,0]};
 const yP=(id,x,y)=>{const[ax,ay]=YARD_ANCHOR[id],[dx,dy,k,f]=yardOf(id);return[ax+dx+(x-ax)*k*(f?-1:1),ay+dy+(y-ay)*k]};
-function yBox(id){let b=id==='den'?(()=>{const sp=DSPR['den'+(s.den.level||1)];if(!sp)return DEN_BOX[(s.den.level||1)-1];const[x,y]=denXY(sp);return[x,y,x+sp.width,67]})():id==='plots'?plotsBox():YARD_BOX[id];
+function yBox(id){let b=id==='den'?(()=>{const sp=denSp(s.den.level||1);if(!sp)return DEN_BOX[(s.den.level||1)-1];const[x,y]=denXY(sp);return[x,y,x+sp.width,67]})():id==='plots'?plotsBox():YARD_BOX[id];
  const a=yP(id,b[0],b[1]),c2=yP(id,b[2],b[3]);return[Math.min(a[0],c2[0]),a[1],Math.max(a[0],c2[0]),c2[1]]}
 const pondP=()=>{const[x,y]=yP('pond',POND.x,POND.y);return{x,y}};
 const POND={x:106,y:80};
@@ -1340,17 +1340,18 @@ function makeBg(ph,lvl=1,wx){
  OBJ.sort((a,b)=>(YARD_ANCHOR[a[0]][1]+yardOf(a[0])[1])-(YARD_ANCHOR[b[0]][1]+yardOf(b[0])[1]));for(const[id,fn]of OBJ)XF(id,fn);
  return cv}
 /* ---------------- 小窩（4 個等級） ---------------- */
-const DEN_BOX=[[2,42,44,68],[2,36,44,68],[2,30,44,70],[0,2,46,70],[0,2,46,70],[0,2,46,70],[0,2,46,70]];const DEN_DARK={};
+const DEN_BOX=[[2,42,44,68],[2,36,44,68],[2,30,44,70],[0,2,46,70],[0,2,46,70],[0,2,46,70],[0,2,46,70],[0,2,46,70]];const DEN_DARK={};
 const denXY=sp=>[Math.max(0,24-Math.round(sp.width/2)),67-sp.height];   // V1.47 小窩底部切齊地平線（草地從 y=66 開始）
-function denBox(lvl){const sp=DSPR['den'+lvl];let b;if(!sp)b=DEN_BOX[lvl-1];else{const[x,y]=denXY(sp);b=[x,y+2,x+sp.width,68]}const a=yP('den',b[0],b[1]),c2=yP('den',b[2],b[3]);return[a[0],a[1],c2[0],c2[1]]}   // x1,y1,x2,y2：點這裡打開小窩
+function denSp(l){return DSPR['den'+l]||(l>7?DSPR.den7:null)}   // V2.6 第 8 級（月光樹屋）的圖還沒來之前先用星光樹屋
+function denBox(lvl){const sp=denSp(lvl);let b;if(!sp)b=DEN_BOX[lvl-1];else{const[x,y]=denXY(sp);b=[x,y+2,x+sp.width,68]}const a=yP('den',b[0],b[1]),c2=yP('den',b[2],b[3]);return[a[0],a[1],c2[0],c2[1]]}   // x1,y1,x2,y2：點這裡打開小窩
 /* V1.83 晚上屋裡開燈：變暗的圖上，窗戶（亮的暖色、玻璃色）改成發光的黃色，再加一圈光暈 */
-const WIN={den3:[[24,13,31,20]],den4:[[18,16,26,26]],den5:[[19,11,28,19],[10,27,34,34]],den6:[[21,15,30,24],[22,34,29,41]],den7:[[24,16,32,23],[24,34,34,44],[12,34,21,43]],nest_home:[[9,8,17,15]]};
+const WIN={den3:[[24,13,31,20]],den4:[[18,16,26,26]],den5:[[19,11,28,19],[10,27,34,34]],den6:[[21,15,30,24],[22,34,29,41]],den7:[[24,16,32,23],[24,34,34,44],[12,34,21,43]],den8:[[24,16,32,23],[24,34,34,44],[12,34,21,43]],nest_home:[[9,8,17,15]]};
 function litNight(sp,name){const o=tintCanvas(sp,'rgba(20,24,60,.38)'),R=WIN[name];if(!R)return o;const W0=sp.width,H0=sp.height;let src;try{src=sp.getContext('2d').getImageData(0,0,W0,H0)}catch(e){return o}
  const ox=o.getContext('2d'),out=ox.getImageData(0,0,W0,H0),d=src.data,e=out.data;
  for(const[x0,y0,x1,y1]of R)for(let y=Math.max(0,y0);y<Math.min(H0,y1);y++)for(let x=Math.max(0,x0);x<Math.min(W0,x1);x++){const i=(y*W0+x)*4;if(d[i+3]<200)continue;const r=d[i],g=d[i+1],b=d[i+2],lum=.3*r+.59*g+.11*b;
   if(lum>140&&!(g>r+25)){e[i]=255;e[i+1]=lum>210?232:200;e[i+2]=lum>210?140:90}}
  ox.putImageData(out,0,0);ox.globalCompositeOperation='lighter';for(const[x0,y0,x1,y1]of R){const cx=(x0+x1)/2,cy=(y0+y1)/2,rr=Math.max(x1-x0,y1-y0)*.9,g=ox.createRadialGradient(cx,cy,0,cx,cy,rr);g.addColorStop(0,'rgba(255,190,80,.35)');g.addColorStop(1,'rgba(255,170,60,0)');ox.fillStyle=g;ox.beginPath();ox.arc(cx,cy,rr,0,Math.PI*2);ox.fill()}return o}
-function drawDen(c,lvl,dark){const sp=DSPR['den'+lvl];if(sp){const[x,y]=denXY(sp);c.drawImage(dark?(DEN_DARK[lvl]||(DEN_DARK[lvl]=litNight(sp,'den'+lvl))):sp,x,y);return}   // V1.46 手繪小窩（sprites/items/den1～7.png）
+function drawDen(c,lvl,dark){const sp=denSp(lvl);if(sp){const[x,y]=denXY(sp);c.drawImage(dark?(DEN_DARK[lvl]||(DEN_DARK[lvl]=litNight(sp,'den'+lvl))):sp,x,y);return}   // V1.46 手繪小窩（sprites/items/den1～7.png）
 const g=grid(W,H),R=(x,y,w,h,col)=>{for(let j=0;j<h;j++)for(let i=0;i<w;i++)px(g,x+i,y+j,col)};
  const lit=dark?'#ffe07a':'#bfe6f5',litHi=dark?'#fff6c0':'#e8f8ff';
  const hash=(x,y)=>((x*73856093)^(y*19349663))>>>0;
@@ -3550,7 +3551,15 @@ function pmoon(c,x,y,R,sh,ang,lit='#ffe070',hi='#fff6c0',dark=null){x=Math.round
   c.fillStyle=(i+j<-R*.6)?hi:(d>R-1.2?'#c89a20':lit);c.fillRect(x+i,y+j,1,1)}}
 // 今天真實月相的月亮（上弦右亮、下弦左亮）
 function pmoonToday(c,x,y,R,dark){const p=PC.moonPhase(),wax=p<.5,k=wax?p/.5:(1-p)/.5;pmoon(c,x,y,R,2*R*k,wax?Math.PI:0,'#ffe070','#fff6c0',dark)}
-const SHADEPOP=[];
+const SHADEPOP=[],SHCV=document.createElement('canvas');
+/* V2.6 月影替身：把寵物這一格染成深紫剪影＋亮紫描邊＋眼睛位置發黃光，站在身後偏左一點、輕輕飄 */
+function drawShade(c,S,sx,dx,yy,flip,now,at){const g=vCl((now-at)/520);if(g<=0)return;SHCV.width=CELL+2;SHCV.height=CELL+2;const h=SHCV.getContext('2d');h.imageSmoothingEnabled=false;
+ h.clearRect(0,0,CELL+2,CELL+2);for(const[ox,oy]of[[0,1],[2,1],[1,0],[1,2]])h.drawImage(S.cv,sx,0,CELL,CELL,ox,oy,CELL,CELL);h.globalCompositeOperation='source-in';h.fillStyle='#c8b4ff';h.fillRect(0,0,CELL+2,CELL+2);
+ h.globalCompositeOperation='source-over';const t=document.createElement('canvas');t.width=CELL;t.height=CELL;const tc=t.getContext('2d');tc.drawImage(S.cv,sx,0,CELL,CELL,0,0,CELL,CELL);tc.globalCompositeOperation='source-in';
+ const gr=tc.createLinearGradient(0,0,0,CELL);gr.addColorStop(0,'#5a3aa8');gr.addColorStop(1,'#1e1040');tc.fillStyle=gr;tc.fillRect(0,0,CELL,CELL);h.drawImage(t,1,1);
+ let A=null;try{A=accAnchor(S,Math.round(sx/CELL))}catch(e){}if(A&&A.ey){h.fillStyle='#ffe070';const ex=A.ex0!=null?A.ex0:A.cx-3,ex1=A.ex1!=null?A.ex1:A.cx+3;h.fillRect(1+Math.round(ex),1+Math.round(A.ey),1,1);h.fillRect(1+Math.round(ex1),1+Math.round(A.ey),1,1)}
+ const bob=Math.round(Math.sin(now/320)),off=-11,top=Math.round((CELL+2)*(1-g));c.save();c.globalAlpha*=.78;
+ if(flip){c.translate(dx+CELL+off+1,0);c.scale(-1,1);c.drawImage(SHCV,0,top,CELL+2,CELL+2-top,0,yy-3+bob+top,CELL+2,CELL+2-top)}else c.drawImage(SHCV,0,top,CELL+2,CELL+2-top,dx+off-1,yy-3+bob+top,CELL+2,CELL+2-top);c.restore()}
 // 影子替身：站在寵物身後（左邊），紫色半透明狼影＋亮紫輪廓＋黃眼睛
 function pshade(c,x,y,h,al,now){const sx=Math.max(11,x-20),top=y+16-h;for(let j=0;j<h;j++){const ww=Math.round(8*Math.sin((j+1)/(h+1)*Math.PI)+2);c.globalAlpha=al*.7;c.fillStyle='#4a2a8a';c.fillRect(sx-ww,y+16-j,ww*2,1);c.globalAlpha=al;c.fillStyle='#b8a0ff';c.fillRect(sx-ww,y+16-j,1,1);c.fillRect(sx+ww-1,y+16-j,1,1)}
  if(h>14){c.globalAlpha=al;c.fillStyle='#4a2a8a';c.fillRect(sx-6,top-3,3,4);c.fillRect(sx+3,top-3,3,4);c.fillStyle='#ffe070';c.fillRect(sx-3,top+5,2,1);c.fillRect(sx+2,top+5,2,1)}c.globalAlpha=1}   // 影子替身被打破的瞬間
@@ -3565,10 +3574,10 @@ ULTFX.moon=(f,t)=>{const[ex,ey]=t,[mx,my]=vMouth(f,t),R=11;   // 月蝕：天暗
   c.globalAlpha=1;const hw=vCl((p-.3)/.4);if(hw>0&&hw<1)for(let k=0;k<3;k++){const q=(hw*1.5-k*.25);if(q<=0||q>=1)continue;const rr=4+q*30;c.globalAlpha=(1-q)*.9;c.strokeStyle='#c8b8ff';c.lineWidth=1;c.beginPath();c.arc(mx,my,rr,-Math.PI/3,Math.PI/3);c.stroke();c.beginPath();c.arc(mx,my,rr,Math.PI*2/3,Math.PI*4/3);c.stroke()}c.globalAlpha=1;
   const bm=vCl((p-.62)/.22);if(bm>0&&p<.92){const w=6*(1-Math.abs(bm-.5)*1.4);pline(c,mx0,my0+R,ex,ey,Math.max(1,w+2),'#2a1850');pline(c,mx0,my0+R,ex,ey,Math.max(1,w),'#6a4ab8');pline(c,mx0,my0+R,ex,ey,1,'#e8dcff')}
   if(p>.7)vhit(c,'bird',ex,ey,(p-.7)/.25,1.3)})};
-CTRFX.moon=(a,side)=>{const T=teamPos();return vfx(1100,(c,p,now)=>{const g=vEase(vCl(p/.5));T.forEach(([x,y])=>{pshade(c,x,y,Math.round(24*g),.9,now);   // 影子從地上長出來
+CTRFX.moon=(a,side)=>{const T=teamPos();return vfx(1100,(c,p,now)=>{const g=vEase(vCl(p/.5));T.forEach(([x,y])=>{c.globalAlpha=.5*(1-g);c.fillStyle='#4a2a8a';c.beginPath();c.ellipse(x-11,y+20,14*g,3,0,0,Math.PI*2);c.fill();c.globalAlpha=1;   // 地上冒出紫色影子圈，剪影本身畫在寵物那裡
   for(let i=0;i<5;i++){const q=((now/700)+i/5)%1;c.globalAlpha=(1-q)*.9;c.fillStyle='#e0d4ff';c.fillRect(Math.round(Math.max(11,x-20)-8+i*4),Math.round(y+16-q*26),1,1)}c.globalAlpha=1})})};
 // 戰鬥中持續的狀態：我方身後的影子替身、敵人頭上的「看不清」紫霧、影子破掉的碎片
-function moonStatusDraw(c,now){if(!B)return;for(const w of['me','me2']){const t=B[w];if(!t||t.hp<=0||!(t.shadeT>0))continue;const[x,y]=vPos(w);pshade(c,x,y+Math.round(Math.sin(now/300)),24,.55+.15*Math.sin(now/250),now)}
+function moonStatusDraw(c,now){if(!B)return;for(const w of['me','me2']){const t=B[w];if(!t||t.hp<=0||!(t.shadeT>0))continue;}
  for(const w of['foe','foe2']){const t=B[w];if(!t||t.hp<=0||!(t.blindT>0))continue;const[x,y]=vPos(w);for(let i=0;i<5;i++){const a=now/500+i*1.3,px=x+Math.cos(a)*9,py=y-4+Math.sin(a*1.7)*2;c.globalAlpha=.55;pdisc(c,px,py,2,'#6a4ab8');c.globalAlpha=.8;c.fillStyle='#c8b8ff';c.fillRect(Math.round(px),Math.round(py)-1,1,1)}c.globalAlpha=1}
  for(let i=SHADEPOP.length-1;i>=0;i--){const e=SHADEPOP[i],q=(now-e.t0)/600;if(q>=1){SHADEPOP.splice(i,1);continue}for(let k=0;k<10;k++){const a=k/10*Math.PI*2,rr=3+q*16;c.globalAlpha=1-q;c.fillStyle=k%2?'#2a1850':'#8a6ad8';c.fillRect(Math.round(e.x+Math.cos(a)*rr),Math.round(e.y+Math.sin(a)*rr*.7),2,2)}c.globalAlpha=1}}
 function counterFx(a,side){const k=CTRFX[a.el]?a.el:'none';return CTRFX[k](a,side)}
@@ -3751,7 +3760,7 @@ async function doCounter(a,side){const K=CONFIG.counter[a.el]||CONFIG.counter.no
  else if(el==='elec'){const fs=[B.foe,B.foe2].filter(f=>f&&f.hp>0),d=fs.find(f=>f===B[B.tgt])||fs[0];   // V1.95 無視防禦打 10% 血量＋一定麻痺 1 回合
   if(d){const dmg=Math.max(1,Math.round(d.max*K.pct)),ds=sideOf(d);d.hp=Math.max(0,d.hp-dmg);d.stun=1;tpop(d,'-'+dmg,'#ffe14a');B.fx[ds].flash=performance.now()+600;B.shake=performance.now()+300;sfx('crack');spawn('bolt',12,{x:BPOS[ds][0],y:BPOS[ds][1],vy:-12,jx:30,life:1,spread:16},bparts);
    blog(`⚡ 雷電麻痺！電流無視防禦，打掉 ${d.name} ${dmg} 點血（10%）！\n${d.hp>0?`${d.name} 全身麻痺，下一回合動不了！${d.ultState==='warned'?'（絕招被打斷，延後了！）':''}`:''}`)}}
- else if(el==='moon'){for(const t of team){t.shadeT=K.turns;t.shadeBite=a.atk*K.bite}blog(`🌙 月影替身！兩隻身邊都站著一個影子，下一次被打會打在影子上，影子還會反咬一口（${K.turns} 回合內有效）`)}
+ else if(el==='moon'){for(const t of team){t.shadeT=K.turns;t.shadeBite=a.atk*K.bite;t.shadeAt=performance.now()}blog(`🌙 月影替身！兩隻身邊都站著一個影子，下一次被打會打在影子上，影子還會反咬一口（${K.turns} 回合內有效）`)}
  else if(el==='metal'){a.counterRefl=K.reflect;spawn('shard',12,{x,y,vy:-16,jx:30,life:1.1,spread:20},bparts);blog(`⚙️ 荊棘鐵甲！下一次被打時，會把 ${Math.round(K.reflect*100)}% 的傷害反彈回去`)}
  else{const h=Math.min(a.max-a.hp,Math.round(a.max*K.heal));a.hp+=h;a.halfNext=true;spawn('star',10,{x,y,vy:-16,jx:30,life:1.1,spread:20},bparts);blog(`⭐ 星光守護！回復 ${h} HP，下一次受到的傷害減半`)}
  bUI();await sleep(1100)}
@@ -3918,6 +3927,7 @@ function drawBattle0(now){if(!B)return;const c=bctx;c.save();if(B.shake>now&&!rm
   c.save();c.translate(Math.round(cx-CELL*k/2),Math.round(base-CELL*k));c.scale(k,k);c.globalAlpha=fade;
   const yy=FX.dy+(FX.faint?Math.min(8,(now-FX.faint)/60):0);
   if(f.aura&&f.hp>0)drawAura(c,S,S.idx[fr],FX.dx,yy,side==='me',f.aura,now);
+  if(f.shadeT>0&&f.hp>0)drawShade(c,S,sx,FX.dx,yy,side==='me',now,f.shadeAt||0);   // V2.6 月影替身：身後的影子
   const EQ=f.eqAcc&&src===S.cv;if(EQ)drawAcc(c,S,S.idx[fr],FX.dx,yy,CELL,side==='me',f.eqAcc,f.eqAdj,'back',s.accLv);   // V1.88 戰鬥時也戴著裝備
   if(side==='me'){c.save();c.translate(FX.dx+CELL,0);c.scale(-1,1);c.drawImage(src,sx,0,CELL,CELL,0,yy,CELL,CELL);c.restore()}   // 我方轉身面向敵人
   else c.drawImage(src,sx,0,CELL,CELL,FX.dx,yy,CELL,CELL);
@@ -4649,7 +4659,7 @@ let GREET_AT=0;function bondGreet(){if(!s||!s.hatched||s.sleeping||B||mode||s.ru
  const b=PC.bondTier(s.bond),O=ownerName();say(b>=5?`${O}！我一直在等你～💞`:b>=3?`${O}，你來了！好想你～`:`${O}～你來啦！`,{log:false})}
 setTimeout(bondGreet,1800);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(bondGreet,1200)});
 const TOURS=[
- {id:'v260',t:'新屬性：🌙 月系小狼',new:['🌙 第 8 種屬性「月系」：黑色小狼，額頭有黃色新月、四隻白腳','🦉 夜貓子專屬：性格測驗選「晚睡、喜歡晚上」就有機會拿到月系的蛋（新買的蛋也可能是）','🌃 晚上 7 點～清晨 5 點：攻擊、戰鬥金幣 +15%，晚上釣魚比較好拉；晚上摸摸牠會越來越像月系','🌑 大絕招「月蝕」看真實的月相：滿月最強，還會讓敵人看不清楚、常常打偏','👥 反擊技「月影替身」：下一次被打一定打在影子上，影子還會反咬','🐺 成年後的生活技能「守夜」：每天把魚池掉的東西撿回來，順便撿一株幸運草','⚔️ 月剋電、水；怕鋼','📝 性格測驗多了 2 題，有些題目也多了「以上都不是我」'],steps:[
+ {id:'v260',t:'新屬性：🌙 月系小狼',new:['🌙 第 8 種屬性「月系」：黑色小狼，額頭有黃色新月、四隻白腳','🦉 夜貓子專屬：性格測驗選「晚睡、喜歡晚上」就有機會拿到月系的蛋（新買的蛋也可能是）','🌃 晚上 7 點～清晨 5 點：攻擊、戰鬥金幣 +15%，晚上釣魚比較好拉；晚上摸摸牠會越來越像月系','🌑 大絕招「月蝕」看真實的月相：滿月最強，還會讓敵人看不清楚、常常打偏','👥 反擊技「月影替身」：下一次被打一定打在影子上，影子還會反咬','🐺 成年後的生活技能「守夜」：每天把魚池掉的東西撿回來，順便撿一株幸運草','⚔️ 月剋電、水；怕鋼','🏠 小窩可以升到第 8 級「月光樹屋」，八種屬性都住得下','📝 性格測驗多了 2 題，有些題目也多了「以上都不是我」'],steps:[
   {open:()=>closeModal(),wait:300,sel:'#bCodex',t:'🌙 月系小狼',d:'夜深人靜時最有精神的朋友，這隻就是你的！今晚是'+PC.moonName()+'，月亮越圓，月系的大絕招越強。',opt:1}]},
  {id:'v250',t:'拜訪朋友更好玩',new:['🐟💰 魚池的魚會下金幣、種子、寶箱、漂流瓶，點一下撿','🫧 新魚「大珍珠蚌」放魚池會產珍珠','🍽️ 從背包拿東西餵朋友的寵物（星星糖會升級、毒菇會扣親密度🙈）','🧺 朋友田裡快爛的水果可以幫忙收','🌱🐟 拜訪時左右可以看朋友的農場、魚池','⬅ 拜訪完可以回上一家','🔒 留言可以選「只給主人看」','🏆 排行榜可以選展示哪一隻','🎀 裝扮調整放最上面，可以歪、前後、看牠動起來'],steps:[
   {open:()=>closeModal(),wait:300,sel:'#bMate',t:'🍽️ 拜訪朋友',d:'到朋友家可以「餵牠」：從你的背包挑東西，朋友上線會知道你餵了什麼。好吃的加好友親密度，星星糖讓牠升一級；毒菇會扣親密度喔 🙈',opt:1}]},
