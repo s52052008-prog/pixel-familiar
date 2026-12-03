@@ -11,3 +11,6 @@ e = Image.open(T + 'egg.png'); o = Image.new('RGBA', (48, 48)); o.paste(e, (6, 4
 for k in ['badge', 'tal1', 'tal2', 'ctr', 'sp', 'ult', 'life']: shutil.copy(T + k + '.png', f'sprites/sk/moon_{k}.png')
 shutil.copy(T + 'ic.png', 'sprites/items/ic_el_moon.png'); shutil.copy(T + 'pend.png', 'sprites/acc/moonpend.png')
 for k in ['poop', 'pearl', 'diamond', 'chest', 'oldbottle', 'seeds']: shutil.copy(T + 'pd_' + k + '.png', f'sprites/toys/{k}_pd.png')
+sample('art/src/den8.png', T, ['den8'], join=30, spec=[(60, 68)])
+import numpy as np
+im = Image.open(T + 'den8.png'); a = np.asarray(im); ys, xs = np.where(a[..., 3] > 0); im.crop((xs.min(), ys.min(), xs.max() + 1, ys.max() + 1)).save('sprites/items/den8.png')
