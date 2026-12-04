@@ -179,6 +179,7 @@ const CONFIG = {
   bond: { seconds: 3, steps: [[0, 1], [40, 1.5], [60, 2], [80, 3], [95, 4], [110, 5]], cost: 10, restHours: 2 },   // V1.94.1 3 秒連打（認真按大約 100 下）：40／60／80／95／110 下＝1.5／2／3／4／5 倍（中間按比例），最高 5 倍   // 羈絆之力：2 秒內連打；20 下 2.2 倍、22 下 2.5、25 下 2.7、28 下以上 3 倍（中間按比例）。要花 10 金幣買加油棒，之後 2 小時要休息不能冒險
   ballGame: { lives: 3, max: 99, goalCap: 5, coinEvery: 3, coinMax: 10, xpPer: 3, xpMax: 30 },   // V1.64 每進一球 +3 經驗（一場最多 30）   // 頂球：3 條命一直玩到漏接 3 次；每 3 球 1 金幣（最多 10）；冒險路線最多算 5 球
   den: [ { name: '草叢小窩', cap: 1, cost: 0 }, { name: '稻草窩', cap: 2, cost: 120 }, { name: '樹根洞窟', cap: 3, cost: 300 }, { name: '大樹屋', cap: 4, cost: 600 }, { name: '燈籠樹屋', cap: 5, cost: 1000 }, { name: '旗幟樹屋', cap: 6, cost: 1500 }, { name: '星光樹屋', cap: 7, cost: 2200 }, { name: '月光樹屋', cap: 8, cost: 3000 } ],   // V1.45 每個屬性一隻；V2.6 月系加入，最多 8 隻                            // 商店零食「星星糖」
+  lobbyMax: 4,   // V2.7 大廳最多同時放幾隻
   lounge: [ { name: '基本款', xpH: 0, cost: 0 }, { name: '大容量款', xpH: 3, cost: 400 }, { name: '豪華營養款', xpH: 6, cost: 1200 } ],   // V1.86.7 休息室的自動投餵機＋飲水機：免費，升級後休息的寵物每小時慢慢長經驗
   decorSlots: ['paper', 'wall', 'window', 'hang', 'lamp', 'plant', 'bed', 'cushion', 'tower', 'seat', 'shelf', 'desk', 'tank', 'xmas', 'xtree', 'rug', 'toy', 'toilet'],
   decor: {                                                                      // 房間家具：純裝飾，不影響數值
@@ -444,7 +445,7 @@ function fresh(now = Date.now()) {
     inv: Object.assign({ food: S.food, seeds: S.seeds, seeds2: 0, seeds3: 0, seeds4: 0, candy: 0, potion: 1, potion2: 0, soup: 0, ember: 0, shards: 0, hearts: 0, relics: {}, fresh: { food: 0, berry: 0, cranberry: 0, blueberry: 0, strawberry: 0 }, mats: {} }, ...Object.keys(CONFIG.foods).filter(k => k !== 'food').map(k => ({ [k]: 0 }))), harvests: 0, trainLog: { dodge: 0, attack: 0, defense: 0 }, trains: 0,
     plots: Array.from({ length: CONFIG.farm.plots }, () => ({ at: 0 })),
     goals: { date: '', list: [] }, goalLv: 0,
-    decor: { owned: ['paper_cream', 'bed_round'], placed: { paper: 'paper_cream', bed: 'bed_round' } }, lounge: { lv: 1, at: 0, decor: { placed: { paper: 'paper_cream' }, pos: {}, flip: {} } }, view: 'yard', digest: [], toiletUses: 0, starveSince: 0, runaway: null, bondRestUntil: 0, ballUses: 0, ballBroken: false,
+    decor: { owned: ['paper_cream', 'bed_round'], placed: { paper: 'paper_cream', bed: 'bed_round' } }, lounge: { lv: 1, at: 0, decor: { placed: { paper: 'paper_cream' }, pos: {}, flip: {} }, guests: null }, rooms: {}, lroom: null, view: 'yard', digest: [], toiletUses: 0, starveSince: 0, runaway: null, bondRestUntil: 0, ballUses: 0, ballBroken: false,
     cores: [], ball: { best: 0, goals: 0 }, pk: { best: 0, games: 0, goals: 0, kinds: [] }, acc: [], accAdj: {}, accOwned: [], accLv: {}, mush: [], mushChk: 0, mushDex: [], mushBuff: { atk: 0, def: 0 }, mushDays: {}, trip: null, tripDone: null, mushAll: false, goldGlow: 0, goldKnown: false, den: { level: 1 }, roster: [], pair: null, owner: '', loveNest: false, loveAt: 0, piggy: 0, pigCores: [], pigBought: false, relics: [], relicGot: [], eggBuys: 0, foster: [], fusionHouse: false, fosterPaid: false, trials: {}, washes: 0, earthWins: 0, matGot: {}, ascBase: null, awake: false,
     events: { volcano: false, moonspring: false, oldtree: false, canyon: false, skypeak: false, thunder: false, mine: false, fullmoon: false },
     daily: { date: '', adv: 0, gift: false },
@@ -510,7 +511,16 @@ function sanitize(o, now = Date.now()) {
     r.lounge = { lv: int(lo.lv, 1, 1, CONFIG.lounge.length), at: num(lo.at, now, 0, 9e15), decor: { placed: { paper: 'paper_cream' }, pos: {}, flip: {} } };
     if (ld.placed && typeof ld.placed === 'object') for (const sl of [...CONFIG.decorSlots, 'bed2']) { const id = ld.placed[sl], it = CONFIG.decor[id]; if (it && (it.slot === sl || (sl === 'bed2' && it.slot === 'bed')) && r.decor.owned.includes(id)) r.lounge.decor.placed[sl] = id; }
     if (ld.pos && typeof ld.pos === 'object') for (const k of K) { const v = ld.pos[k]; if (Array.isArray(v) && v.length === 2 && v.every(n => Number.isFinite(n) && Math.abs(n) <= 200)) r.lounge.decor.pos[k] = [Math.round(v[0]), Math.round(v[1])]; }
-    if (ld.flip && typeof ld.flip === 'object') for (const k of K) if (ld.flip[k]) r.lounge.decor.flip[k] = 1; }   // V1.86.7 休息室：自己的家具擺法＋投餵機等級
+    if (ld.flip && typeof ld.flip === 'object') for (const k of K) if (ld.flip[k]) r.lounge.decor.flip[k] = 1;   // V1.86.7 休息室：自己的家具擺法＋投餵機等級
+    const one = (d, base) => { const out = { placed: { ...base }, pos: {}, flip: {} }; d = d && typeof d === 'object' ? d : {};
+      if (d.placed && typeof d.placed === 'object') for (const sl of [...CONFIG.decorSlots, 'bed2']) { const id = d.placed[sl], it = CONFIG.decor[id]; if (sl !== 'paper' && it && (it.slot === sl || (sl === 'bed2' && it.slot === 'bed')) && r.decor.owned.includes(id)) out.placed[sl] = id; }
+      if (d.pos && typeof d.pos === 'object') for (const k of K) { const v = d.pos[k]; if (Array.isArray(v) && v.length === 2 && v.every(n => Number.isFinite(n) && Math.abs(n) <= 200)) out.pos[k] = [Math.round(v[0]), Math.round(v[1])]; }
+      if (d.flip && typeof d.flip === 'object') for (const k of K) if (d.flip[k]) out.flip[k] = 1; return out; };
+    // V2.7 屬性房間：每隻住小窩的寵物一間（照基因碼記），各自擺家具；大廳（休息室）只放挑出來的幾隻
+    r.rooms = {}; const ro = o.rooms && typeof o.rooms === 'object' ? o.rooms : {};
+    for (const id of Object.keys(ro).slice(0, 16)) if (/^(g:\d{1,12}|x:[A-Za-z0-9._-]{1,80}|classic)$/.test(id)) r.rooms[id] = one(ro[id], {});
+    r.lounge.guests = Array.isArray(lo.guests) ? [...new Set(lo.guests.filter(x => typeof x === 'string' && x.length <= 90))].slice(0, CONFIG.lobbyMax) : null;
+    r.lroom = typeof o.lroom === 'string' && o.lroom.length <= 90 ? o.lroom : null; }
   r.view = ['room', 'lounge', 'farm'].includes(o.view) ? o.view : 'yard';
   r.digest = Array.isArray(o.digest) ? o.digest.map(Number).filter(Number.isFinite).slice(0, 10) : [];
   r.toiletUses = int(o.toiletUses, 0, 0, 1e7); r.starveSince = num(o.starveSince, 0, 0, 9e15); r.runaway = o.runaway && typeof o.runaway === 'object' ? { at: num(o.runaway.at, 0, 0, 9e15), got: int(o.runaway.got, 0, 0, 1e7), lure: /^\d{4}-\d\d-\d\d$/.test(o.runaway.lure || '') ? o.runaway.lure : '' } : null; r.bondRestUntil = num(o.bondRestUntil, 0, 0, 9e15); r.ballUses = int(o.ballUses, 0, 0, CONFIG.ballLife - 1); r.ballBroken = o.ballBroken === true;
