@@ -4777,7 +4777,7 @@ const JW=(()=>{if(!window.Intl||!Intl.Segmenter)return null;const seg=new Intl.S
 /* V1.99 版面設定：每個人可以自己調；LY_DEF 是大家的預設（冠宏調好後貼上來） */
 const LY_DEF={};
 const LY_BLK=[['header','標題、金幣','#app>header',1],['msg','訊息框','#msgSlot',1],['stage','遊戲畫面','#stagearea',0],['info','寵物資料','#infoSlot',1],['stats','飽食等四條','#stats',1],['acts','照顧按鈕','#app>.actions',0],['tools','功能按鈕','#app>nav.toolbar',0]];
-const LY_BASE={scene:100,btn:0,msg:0,fs:100,gap:5,cols:5,actIcon:false,toolIcon:false,order:LY_BLK.map(b=>b[0]),hide:[],acts:null,tools:null,toolHide:[]};
+const LY_BASE={scene:100,btn:0,msg:76,fs:130,gap:3,cols:5,actIcon:false,toolIcon:false,order:['header','stage','msg','info','stats','acts','tools'],hide:[],acts:['feed','play','wash','bCompanion','sleep'],tools:['bAdv','bTrain','bFarm','bFish','bShop','bGoals','bCodex','bMate','bSteps','bMenu'],toolHide:[]};   // V2.6.2 預設版面＝冠宏調好的版面（訊息框在遊戲畫面下面、字放大）
 function lyGet(){let u=null;try{u=JSON.parse(localStorage.getItem('pf-layout')||'null')}catch(e){}return Object.assign({},LY_BASE,LY_DEF,u||{})}
 let LY=null;
 function lyKey(b){return b.dataset.act||b.id}
