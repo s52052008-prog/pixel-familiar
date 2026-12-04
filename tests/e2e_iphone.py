@@ -20,8 +20,14 @@ async def newpage(br, dev, init=None):
     if init: await p.add_init_script(init)
     await p.goto(URL); await p.wait_for_timeout(700); return ctx, p
 async def hatch(p, name='小露'):
-    for i in range(5): await tap(p); await p.wait_for_timeout(450)
-    await p.wait_for_selector('#nameIn', timeout=5000); await p.fill('#nameIn', name); await p.click('#mbtns .pri'); await p.wait_for_timeout(1200)
+    for i in range(12):   # 蛋旁邊剛好長了蘑菇時，有幾下會點到蘑菇：點到出現取名字為止
+        if await p.locator('#nameIn').is_visible() or await p.evaluate('PF.state.hatched'): break
+        await tap(p, 64, 80 if i < 5 else 74); await p.wait_for_timeout(450)
+        if i >= 4 and await p.evaluate('PF.state.eggTaps') >= 5: await p.wait_for_timeout(900)
+    try: await p.wait_for_selector('#nameIn', timeout=5000)
+    except Exception:
+        await p.screenshot(path='/tmp/hatch_fail.png'); print('HATCH-STATE', await p.evaluate('JSON.stringify({st:PF.state.stage,taps:PF.state.eggTaps,view:PF.state.view,modal:!document.getElementById("modal").classList.contains("hidden"),title:(document.querySelector("#sheet h2")||{}).textContent})')); raise
+    await p.fill('#nameIn', name); await p.click('#mbtns .pri'); await p.wait_for_timeout(1200)
 async def scene_xy(p, x, y):
     await p.wait_for_timeout(400); await p.locator('#scene').scroll_into_view_if_needed(); b = await p.locator('#scene').bounding_box(); return b['x'] + x / 128 * b['width'], b['y'] + y / 112 * b['height']
 async def do_feed(p, x=96, y=70):
@@ -74,7 +80,7 @@ async def main():
         ok('V1.66 跳過會再問一次、第二次跳過才給隨機蛋', '真的不做' in t1 and not await p.is_visible('#modal'), t1)
         await hatch(p, '露米')
         s = await st(p); ok('孵化並命名、孵化時就有屬性（嬰兒期）', s['hatched'] and s['stage'] == 'baby' and s['name'] == '露米' and s['route'] in ['flame','tide','forest','earth','bird','elec','metal','moon'], s['route'])
-        stx = await p.evaluate("document.getElementById('stageText').textContent"); ok('畫面顯示屬性', any(k in stx for k in ['火系','水系','草系','岩系','飛行系','雷系','鋼系']), stx)
+        stx = await p.evaluate("document.getElementById('stageText').textContent"); ok('畫面顯示屬性', any(k in stx for k in ['火系','水系','草系','岩系','飛行系','雷系','鋼系','月系']), stx)
         await p.reload(); await p.wait_for_timeout(700); s = await st(p); ok('刷新後保留', s['hatched'] and s['name'] == '露米')
         ok('每日禮物刷新後不重複', s['coins'] == 50, s['coins'])
         # ---------- 2. 照顧行為 ----------
@@ -102,8 +108,9 @@ async def main():
         ok('V1.55 洗澡沒有冷卻：剛洗完、重新整理後髒了就能再洗', await p.evaluate("PF.mode") == 'wash', await p.evaluate("PF.mode"))
         await p.click('[data-act=wash]'); await p.wait_for_timeout(300)
         await p.wait_for_timeout(800)
-        b0 = (await st(p))['bond']; await tap(p); await p.wait_for_timeout(1200); b1 = (await st(p))['bond']
-        await p.reload(); await p.wait_for_timeout(700); await tap(p); await p.wait_for_timeout(1200); b2 = (await st(p))['bond']
+        px = await p.evaluate('Math.round(petX+24)'); py = await p.evaluate('PET_Y+30')   # 點寵物本身（旁邊長蘑菇時不會點歪）
+        b0 = (await st(p))['bond']; await tap(p, px, py); await p.wait_for_timeout(1200); b1 = (await st(p))['bond']
+        await p.reload(); await p.wait_for_timeout(700); await tap(p, px, py); await p.wait_for_timeout(1200); b2 = (await st(p))['bond']
         ok('撫摸 30 分鐘一次收益：重新整理後不能再拿', b1 == b0 + 2 and b2 == b1, (b0, b1, b2))
         await p.screenshot(path=f'{OUT}/04_pet.png')
         # 果核發臭
