@@ -1491,8 +1491,10 @@ const UIK=n=>`url(${SP(`sprites/uik/${n}.png`)})`;
 #npEdit{width:44px;height:44px;margin:-9px -7px;flex:none;background:${UIK('ib_edit')} center/26px 26px no-repeat!important;border:0!important;font-size:0!important;image-rendering:pixelated;box-shadow:none!important}#npEdit:active{background:${UIK('ib_edit_p')} center/26px 26px no-repeat!important}
 #npEq{background:none!important;border:9px solid transparent!important;border-image:${UIK('wood')} 9 fill / 9px stretch!important;color:#fff3dc!important;font-size:13px!important;padding:0 2px!important;display:inline-flex;align-items:center;gap:3px;image-rendering:pixelated;box-shadow:none!important}
 #npEq img{width:20px;height:20px;image-rendering:pixelated}
+/* V2.8 名字旁三個按鈕（改名、裝備、資料）統一：同樣的木頭按鈕、同樣高度、同樣字 */#npEdit,#npMore{background:none!important;border:9px solid transparent!important;border-image:${UIK('wood')} 9 fill / 9px stretch!important;color:#fff3dc!important;font:inherit;font-size:13px!important;font-weight:800;padding:0 2px!important;align-items:center;justify-content:center;gap:3px;image-rendering:pixelated;box-shadow:none!important;border-radius:0!important;text-shadow:0 1px 0 #2a170a,1px 0 0 #2a170a,-1px 0 0 #2a170a}#npEdit{display:inline-flex;width:auto!important;min-width:38px!important}#npEq,#npEdit,#npMore{white-space:nowrap!important;flex-wrap:nowrap!important;height:44px!important;min-height:44px!important;min-width:44px!important;margin:-9px 0 -9px 4px!important;box-sizing:border-box;vertical-align:middle}
 .xpbar,#stats .bar{background:#fff3d8!important;border:2px solid #2a170a!important;box-shadow:inset 0 0 0 1px #c8913a!important;border-radius:3px!important;overflow:hidden}
 .xpbar>i,#stats .bar>i{background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.25) 0 5px,transparent 5px 10px)!important;border-radius:0!important;box-shadow:inset 0 2px 0 rgba(255,255,255,.35),inset 0 -2px 0 rgba(0,0,0,.15)!important}
+/* V2.8 狀態條：條很細時亮邊和暗邊會把顏色蓋掉，改成實心＋淡斜紋，條加粗一點 */#stats .bar{height:9px!important}#stats .bar>i{box-shadow:inset 0 1px 0 rgba(255,255,255,.3)!important;background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.14) 0 4px,transparent 4px 8px)!important}
 header h1{background:${UIK('title')} center/100% 100% no-repeat;image-rendering:pixelated;width:200px;height:48px;display:flex!important;align-items:center;justify-content:center;padding-top:8px;color:#4a2a10!important;text-shadow:none!important;font-size:19px!important;margin:0!important}
 header h1 .hleaf{display:none!important}header .ver{text-align:center;color:#e8c890!important}
 header .coin{background:none!important;border:9px solid transparent!important;border-image:${UIK('wood')} 9 fill / 9px stretch!important;box-shadow:none!important;color:#fff3dc!important;padding:0 4px!important;min-height:44px;image-rendering:pixelated;text-shadow:0 1px 0 #2a170a,1px 0 0 #2a170a,-1px 0 0 #2a170a,0 -1px 0 #2a170a}
@@ -2322,7 +2324,7 @@ function dailyCheck(){const r=PC.claimDaily(s,Date.now());if(!r)return;save();re
 /* =========================================================
    介面更新
    ========================================================= */
-const STATS=[['hunger','飽食','apple','#f19a6a'],['mood','心情','heart','#f18fae'],['clean','清潔','tub','#73c9e6'],['energy','體力','bolt','#f2cc6e']];
+const STATS=[['hunger','飽食','apple','#f0703a'],['mood','心情','heart','#ec5a8e'],['clean','清潔','tub','#2fa8dc'],['energy','體力','bolt','#f0a000']];   // V2.8 顏色加深，比較看得清楚
 function buildStats(){$('stats').innerHTML=STATS.map(([k,l,ic,c])=>`<div class="stat" id="st-${k}"><div class="sh"><canvas class="picon" data-icon="${ic}" data-s="2"></canvas><span class="sl">${l}</span><span class="v" id="sv-${k}"></span></div><div class="bar"><i id="sb-${k}" style="background:${c}"></i></div></div>`).join('')}
 function dayCount(){return Math.floor((Date.now()-s.hatchedAt)/86400000)+1}
 /* V1.86 主畫面資訊：親密度條＋下一個目標 */
