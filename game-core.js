@@ -504,18 +504,21 @@ function sanitize(o, now = Date.now()) {
   if (Array.isArray(dc.owned)) r.decor.owned = [...new Set(['paper_cream', 'bed_round', ...dc.owned.filter(id => CONFIG.decor[id])])];
   if (dc.placed && typeof dc.placed === 'object') { r.decor.placed = { paper: 'paper_cream' }; for (const sl of CONFIG.decorSlots) { const id = dc.placed[sl]; if (id && CONFIG.decor[id] && CONFIG.decor[id].slot === sl && r.decor.owned.includes(id)) r.decor.placed[sl] = id; } }
   if (!(Number(o.v) >= 7) && !r.decor.placed.bed) r.decor.placed.bed = 'bed_round';
-  r.decor.pos = {}; if (dc.pos && typeof dc.pos === 'object') for (const k of ['wall', 'window', 'cushion', 'tower', 'toilet', 'toy', 'dresser', 'plant', 'rug', 'bed', 'bed2', 'pig']) { const v = dc.pos[k]; if (Array.isArray(v) && v.length === 2 && v.every(n => Number.isFinite(n) && Math.abs(n) <= 200)) r.decor.pos[k] = [Math.round(v[0]), Math.round(v[1])]; }
-  r.decor.flip = {}; if (dc.flip && typeof dc.flip === 'object') for (const k of ['wall', 'window', 'cushion', 'tower', 'toilet', 'toy', 'dresser', 'plant', 'rug', 'bed', 'bed2', 'pig']) if (dc.flip[k]) r.decor.flip[k] = 1;   // V1.83 家具鏡像   // V1.51 自由佈置的家具位置
+  const PK = [...CONFIG.decorSlots.filter(k => k !== 'paper'), 'dresser', 'bed2', 'pig', 'feeder', 'water', 'gacha'];   // V2.8 所有家具的位置都存（以前吊燈、書櫃等等重新整理後會跑回原位）
+  const hideOf = h => { const o2 = {}; if (h && typeof h === 'object') for (const k of ['dresser', 'gacha']) if (h[k] === 1 || h[k] === 0) o2[k] = h[k]; else if (h[k]) o2[k] = 1; return o2; };
+  r.decor.hide = hideOf(dc.hide);
+  r.decor.pos = {}; if (dc.pos && typeof dc.pos === 'object') for (const k of PK) { const v = dc.pos[k]; if (Array.isArray(v) && v.length === 2 && v.every(n => Number.isFinite(n) && Math.abs(n) <= 200)) r.decor.pos[k] = [Math.round(v[0]), Math.round(v[1])]; }
+  r.decor.flip = {}; if (dc.flip && typeof dc.flip === 'object') for (const k of PK) if (dc.flip[k]) r.decor.flip[k] = 1;   // V1.83 家具鏡像   // V1.51 自由佈置的家具位置
   { const b2 = dc.placed && dc.placed.bed2; if (b2 && CONFIG.decor[b2] && CONFIG.decor[b2].slot === 'bed' && r.decor.owned.includes(b2)) r.decor.placed.bed2 = b2; }   // 右邊第二張床   // 舊存檔：送一張小圓床
-  { const lo = o.lounge && typeof o.lounge === 'object' ? o.lounge : {}, ld = lo.decor && typeof lo.decor === 'object' ? lo.decor : {}, K = ['wall', 'window', 'cushion', 'tower', 'toilet', 'toy', 'dresser', 'plant', 'rug', 'bed', 'bed2', 'feeder', 'water'];
+  { const lo = o.lounge && typeof o.lounge === 'object' ? o.lounge : {}, ld = lo.decor && typeof lo.decor === 'object' ? lo.decor : {}, K = PK;
     r.lounge = { lv: int(lo.lv, 1, 1, CONFIG.lounge.length), at: num(lo.at, now, 0, 9e15), decor: { placed: { paper: 'paper_cream' }, pos: {}, flip: {} } };
     if (ld.placed && typeof ld.placed === 'object') for (const sl of [...CONFIG.decorSlots, 'bed2']) { const id = ld.placed[sl], it = CONFIG.decor[id]; if (it && (it.slot === sl || (sl === 'bed2' && it.slot === 'bed')) && r.decor.owned.includes(id)) r.lounge.decor.placed[sl] = id; }
     if (ld.pos && typeof ld.pos === 'object') for (const k of K) { const v = ld.pos[k]; if (Array.isArray(v) && v.length === 2 && v.every(n => Number.isFinite(n) && Math.abs(n) <= 200)) r.lounge.decor.pos[k] = [Math.round(v[0]), Math.round(v[1])]; }
-    if (ld.flip && typeof ld.flip === 'object') for (const k of K) if (ld.flip[k]) r.lounge.decor.flip[k] = 1;   // V1.86.7 休息室：自己的家具擺法＋投餵機等級
+    if (ld.flip && typeof ld.flip === 'object') for (const k of K) if (ld.flip[k]) r.lounge.decor.flip[k] = 1; r.lounge.decor.hide = hideOf(ld.hide);   // V1.86.7 休息室：自己的家具擺法＋投餵機等級
     const one = (d, base) => { const out = { placed: { ...base }, pos: {}, flip: {} }; d = d && typeof d === 'object' ? d : {};
       if (d.placed && typeof d.placed === 'object') for (const sl of [...CONFIG.decorSlots, 'bed2']) { const id = d.placed[sl], it = CONFIG.decor[id]; if (sl !== 'paper' && it && (it.slot === sl || (sl === 'bed2' && it.slot === 'bed')) && r.decor.owned.includes(id)) out.placed[sl] = id; }
       if (d.pos && typeof d.pos === 'object') for (const k of K) { const v = d.pos[k]; if (Array.isArray(v) && v.length === 2 && v.every(n => Number.isFinite(n) && Math.abs(n) <= 200)) out.pos[k] = [Math.round(v[0]), Math.round(v[1])]; }
-      if (d.flip && typeof d.flip === 'object') for (const k of K) if (d.flip[k]) out.flip[k] = 1; return out; };
+      if (d.flip && typeof d.flip === 'object') for (const k of K) if (d.flip[k]) out.flip[k] = 1; out.hide = hideOf(d.hide); return out; };
     // V2.7 屬性房間：每隻住小窩的寵物一間（照基因碼記），各自擺家具；大廳（休息室）只放挑出來的幾隻
     r.rooms = {}; const ro = o.rooms && typeof o.rooms === 'object' ? o.rooms : {};
     for (const id of Object.keys(ro).slice(0, 16)) if (/^(g:\d{1,12}|x:[A-Za-z0-9._-]{1,80}|classic)$/.test(id)) r.rooms[id] = one(ro[id], {});
@@ -1489,17 +1492,18 @@ function buySeed(st) {
 }
 
 /* ---------------- 商店與房間裝飾 ---------------- */
-function buyDecor(st, id) {
+function buyDecor(st, id, where) {
   const it = CONFIG.decor[id]; if (!it) return { ok: false, msg: '沒有這個商品' };
   if (st.decor.owned.includes(id)) return { ok: false, msg: '已經擁有了' };
   if (st.coins < it.price) return { ok: false, msg: `金幣不足（需要 ${it.price}）` };
-  st.coins -= it.price; st.decor.owned.push(id); st.decor.placed[it.slot] = id;
+  st.coins -= it.price; st.decor.owned.push(id); if (where && where !== 'room' && it.slot !== 'paper') placeDecor(st, id, where); else st.decor.placed[it.slot] = id;   // V2.8 在佈置模式買的家具，直接擺在現在這間
   if (id === 'toy_ball') { st.ballBroken = false; st.ballUses = 0; return { ok: true, msg: '買了「彈力球」！院子和房間都可以拿來玩' }; }
   return { ok: true, msg: `買了「${it.name}」，已經擺進房間！` };
 }
 function placeDecor(st, id, where) {
   const it = CONFIG.decor[id]; if (!it || !st.decor.owned.includes(id)) return { ok: false, msg: '還沒有這個家具' };
-  const P = where === 'lounge' && it.slot !== 'paper' ? st.lounge.decor.placed : st.decor.placed;   // 壁紙兩邊同步   // V1.86.7 休息室有自己的擺法（家具共用）
+  const rid = typeof where === 'string' && where.startsWith('room:') ? where.slice(5) : null; if (rid && it.slot !== 'paper') { st.rooms = st.rooms || {}; st.rooms[rid] = st.rooms[rid] || { placed: {}, pos: {}, flip: {} }; }
+  const P = rid && it.slot !== 'paper' ? st.rooms[rid].placed : where === 'lounge' && it.slot !== 'paper' ? st.lounge.decor.placed : st.decor.placed;   // V2.8 寵物自己的房間：room:<基因碼>   // 壁紙兩邊同步   // V1.86.7 休息室有自己的擺法（家具共用）
   if (P[it.slot] === id) { if (it.slot === 'paper') return { ok: false, msg: '壁紙不能拿掉，可以換別的' }; delete P[it.slot]; return { ok: true, msg: `收起「${it.name}」` }; }
   P[it.slot] = id; return { ok: true, msg: `擺上「${it.name}」` };
 }
