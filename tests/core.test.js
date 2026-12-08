@@ -8,7 +8,7 @@ const H = 3600000, MIN = 60000;
 let pass = 0, fail = 0;
 function t(name, fn) { try { fn(); pass++; console.log('PASS ' + name); } catch (e) { fail++; console.log('FAIL ' + name + ' — ' + e.message); } }
 const T0 = Date.parse('2026-11-16T02:00:00Z');           // 台北 10:00
-function hatched(now = T0) { const s = C.fresh(now); C.hatch(s, now); s.name = '測試'; s.route = null; s.crave = { kind: 'none', until: 1e15 }; return s; }   // 屬性特性另外測：預設不帶屬性，數值才固定
+function hatched(now = T0) { const s = C.fresh(now); C.hatch(s, now); s.name = '測試'; s.route = null; s.crave = { kind: 'none', until: 1e15 }; delete s.decor.placed.bed; return s; }   // V2.9 床有效果，基本數值測試先收掉床；屬性特性另外測：預設不帶屬性，數值才固定
 C.CONFIG.weatherOn = false;   // 天氣另外測
 C.CONFIG.runaway.off = false;   // V1.92 遊戲裡先關掉離家出走；舊的離家出走測試照樣跑
 const PLANT0 = C.plant, FE = C.CONFIG.farm.energy; C.CONFIG.farm.energy = [0, 0, 0, 0];   // V1.90 澆水、體力另外測：舊測試當作種下就澆好、不花體力
@@ -285,7 +285,7 @@ t('離線時大便：一回來就算發臭的時間（最多 12 小時）', () =
 // 回窩睡覺
 t('外面不能睡覺，小窩裡可以', () => { const s = hatched(); assert.equal(C.act(s, 'sleep', T0).code, 'outside'); assert.ok(C.canAct(s, 'sleep', T0)); s.view = 'room'; assert.ok(C.act(s, 'sleep', T0).ok); assert.equal(C.canAct(s, 'sleep', T0), null); });
 t('新存檔與舊存檔都有小圓床', () => { assert.equal(C.fresh(T0).decor.placed.bed, 'bed_round'); assert.equal(C.sanitize({ v: 6, decor: { owned: ['paper_cream'], placed: { paper: 'paper_cream' } } }, T0).decor.placed.bed, 'bed_round');
-  const s = hatched(); C.placeDecor(s, 'bed_round'); assert.equal(C.sanitize(JSON.parse(JSON.stringify(s)), T0).decor.placed.bed, undefined); });
+  const s = hatched(); s.decor.placed.bed = 'bed_round'; C.placeDecor(s, 'bed_round'); assert.equal(C.sanitize(JSON.parse(JSON.stringify(s)), T0).decor.placed.bed, undefined); });
 // 戰鬥擴充
 t('藥水：開局 1 瓶、商店 40 金幣；超級藥水 100', () => { const s = hatched(); assert.equal(s.inv.potion, 1); C.buyItem(s, 'potion'); assert.equal(s.inv.potion, 2); assert.equal(s.coins, 10); s.coins = 100; assert.ok(C.buyItem(s, 'potion2').ok); assert.equal(s.inv.potion2, 1); assert.equal(s.coins, 0); });
 t('V1.72 雞湯 120 金幣：飽食 +10、心情 +20、體力 +20，消除羈絆之力的休息', () => { const s = hatched(); s.coins = 300; assert.ok(C.buyItem(s, 'soup').ok); assert.equal(s.coins, 180); s.hunger = 50; s.mood = 50; s.energy = 50; s.bondRestUntil = T0 + 3600000; assert.ok(C.canAdventure(s, 1, T0)); const r = C.useSoup(s, T0); assert.ok(r.ok && r.rest); assert.equal(s.inv.soup, 0); assert.equal(C.canAdventure(s, 1, T0), null); assert.equal(Math.round(s.hunger), 60); assert.equal(Math.round(s.mood), 70); assert.equal(Math.round(s.energy), 70); C.buyItem(s, 'soup'); assert.ok(C.useSoup(s, T0).ok); });
@@ -685,6 +685,28 @@ t('V2.6 月影替身：下一下（連王）一定打在影子上，影子反咬
   const r = C.damage(a, d, true, () => .5, 3); assert.equal(r.dmg, 0); assert.ok(r.shaded); assert.equal(r.reflect, 24); assert.equal(d.hp, 80); assert.equal(d.shadeT, 0);
   const r2 = C.damage(a, d, false, () => .5); assert.ok(r2.dmg > 0); assert.ok(!r2.shaded);
 });
+
+// V2.9 家具效果、能力水果、種子回收器
+t('V2.9 床：醒著體力每小時多回 4、睡覺回快 20%；玩具心情多 5；書櫃經驗 +5%', () => { const a = hatched(); a.energy = 20; C.applyTime(a, T0 + H); const b = hatched(); b.decor.placed.bed = 'bed_round'; b.energy = 20; C.applyTime(b, T0 + H); assert.equal(b.energy - a.energy, 4);
+  const z = hatched(); z.decor.placed.bed = 'bed_round'; z.view = 'room'; z.energy = 10; C.act(z, 'sleep', T0); C.applyTime(z, T0 + 2 * H); assert.equal(z.energy, 70);
+  const m1 = hatched(), m2 = hatched(); m2.decor.placed.rug = 'rug_red'; m2.decor.placed.tank = 'tank_bowl'; m1.mood = m2.mood = 80; C.applyTime(m1, T0 + 2 * H); C.applyTime(m2, T0 + 2 * H); assert.ok(m2.mood > m1.mood);
+  const x = hatched(); x.decor.placed.shelf = 'shelf_book'; const x0 = x.xp; C.addXP(x, 100); assert.equal(x.xp - x0, Math.round(100 * C.CONFIG.xpGain * 1.05)); });
+t('V2.9 魚缸每天產魚便便、盆栽有機會掉種子（第一次只記日子）', () => { const s = hatched(); s.decor.placed.tank = 'tank_bowl'; s.decor.placed.plant = 'plant_pot'; assert.equal(C.decorDaily(s, T0), null); const p0 = s.inv.poop || 0, s0 = s.inv.seeds;
+  const r = C.decorDaily(s, T0 + 24 * H, () => 0); assert.ok(r.poop >= 1); assert.equal(s.inv.poop, p0 + r.poop); assert.equal(s.inv.seeds2, 1); assert.equal(C.decorDaily(s, T0 + 24 * H), null); });
+t('V2.9 能力水果：各自效果、同屬性加倍＋經驗、賣 60', () => { const s = hatched(); s.route = 'flame'; s.hunger = 10; s.inv.dragon = 2; const r = C.act(s, 'feed', T0, 'dragon'); assert.ok(r.fruitFx.own); assert.equal(s.fbuff.atk, .3);
+  const w = hatched(); w.route = 'flame'; w.hunger = 10; w.clean = 20; w.inv.melonw = 1; C.act(w, 'feed', T0, 'melonw'); assert.equal(w.clean, 50); assert.equal(w.fbuff.heal, .15);
+  const c = hatched(); c.hunger = 10; c.inv.coconut = 1; C.act(c, 'feed', T0, 'coconut'); assert.equal(C.coinFx(c, T0), .2); assert.equal(C.sellPrice(c, 'dragon', false, T0), 60);
+  const g = hatched(); g.route = 'moon'; g.hunger = 10; g.inv.mgrape = 1; C.act(g, 'feed', T0, 'mgrape'); assert.equal(g.fbuff.miss, 2); const q = C.sanitize(JSON.parse(JSON.stringify(g)), T0); assert.equal(q.fbuff.miss, 2); });
+t('V2.9 種子回收器：能力水果果皮 40% 變專屬種子，種了一定長那種水果', () => { const s = hatched(); s.coins = 800; assert.ok(C.buyRecycler(s).ok); const R0 = Math.random; Math.random = () => 0;
+  C.addCore(s, 60, T0, 'yard', 'dragon'); const o = C.clearCore(s, s.cores.length - 1, T0); Math.random = R0; assert.equal(o.esd, 'dragon'); assert.equal(s.inv.esd.dragon, 1);
+  s.energy = 100; const p = C.plant(s, 0, T0, () => 0, 'esd:dragon'); assert.ok(p.ok, p.msg); assert.equal(s.plots[0].k, 'dragon'); assert.equal(s.inv.esd.dragon, undefined); });
+
+t('V2.9 送禮：背包、寶石、專屬種子、裝飾家具（買一份，有了換半價金幣）、神秘禮盒', () => { const a = hatched(), b = hatched(); a.coins = 2000; a.inv.diamond = 2; a.inv.esd = { dragon: 1 };
+  assert.ok(C.giftTake(a, 'diamond', 1)); assert.equal(a.inv.diamond, 1); C.giftGive(b, 'diamond', 1); assert.equal(b.inv.diamond, 1);
+  assert.ok(C.giftTake(a, 'esd:dragon', 1)); assert.equal(C.giftHave(a, 'esd:dragon'), 0); C.giftGive(b, 'esd:dragon', 1); assert.equal(b.inv.esd.dragon, 1);
+  assert.equal(C.giftKind('acc:halo'), null); assert.ok(C.giftTake(a, 'acc:glasses', 1)); assert.equal(a.coins, 1600); assert.ok(!C.giftGive(b, 'acc:glasses', 1).dup); assert.equal(C.giftGive(b, 'acc:glasses', 1).dup, 200);
+  assert.ok(C.giftTake(a, 'dec:tank_bowl', 1)); C.giftGive(b, 'dec:tank_bowl', 1); assert.ok(b.decor.owned.includes('tank_bowl'));
+  assert.ok(C.giftTake(a, 'box', 1)); const g = C.giftGive(b, 'box', 1, () => 0); assert.equal(g.got[0][0], 'seeds4'); assert.equal(b.inv.seeds4, 1); assert.equal(C.giftGive(b, 'hack', 1), null); });
 
 console.log(`\n${pass}/${pass + fail} passed`);
 process.exit(fail ? 1 : 0);

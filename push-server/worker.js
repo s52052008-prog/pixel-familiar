@@ -8,6 +8,9 @@ const ORIGINS = ['https://s52052008-prog.github.io', 'http://localhost:8790'];
 const SUB = 'https://s52052008-prog.github.io/pixel-familiar/';
 const MAX_ITEMS = 40, KEEP_DAYS = 30;
 const GIFT_OK = { food: 10, seeds: 10, candy: 5, potion: 5, fish: 5, cake: 3, coins: 500, mush: 3, mush_c: 3, mushN: 1 };   // 可以送的東西、一次最多幾個
+const GIFT_RE = /^(?:[a-z][a-z0-9_]{1,15}|(?:loot|toy|esd|acc|dec):[a-zA-Z0-9_]{2,24})$/;   // V2.9 更多禮物：收的人那邊再檢查一次，一次最多 10 個
+const giftMax = it => GIFT_OK[it] || (GIFT_RE.test(it) ? (it === 'box' || it.startsWith('acc:') || it.startsWith('dec:') ? 3 : 10) : 0);
+const giftName = (it, nm) => GNAME[it] || (String(nm || '').replace(/[<>&"']/g, '').slice(0, 20) || '🎁 禮物');
 const DAILY = [['food', 2], ['seeds', 2], ['candy', 1], ['coins', 30], ['potion', 1]];   // 每日免費小禮物（隨機一種）
 const GNAME = { mush: '🍄 飄香菇', mush_c: '🍢 烤飄香菇', mushN: '✨ 夜光菇', food: '🍎 蘋果', seeds: '🌱 種子', candy: '🍬 糖果', potion: '🧪 回復藥水', fish: '🐟 魚', cake: '🍰 蛋糕', coins: '🪙 金幣' };
 const LIMIT = { feed: 3, harvest: 3, pet: 1, water: 1, msg: 5, gift: 3, daily: 1, mate: 3, mateBack: 3, duel: 3, search: 1, pk: 5, mush: 1, call: 1, care: 1 };
@@ -263,7 +266,7 @@ export class Store extends DurableObject {
       else if (kind === 'msg') { const t = str(b.data && b.data.text, 60).trim(); if (!t) return json(req, { ok: false, msg: '留言是空的' }); data = { text: t, priv: b.data.priv ? 1 : 0 }; push = `${data.priv ? '🔒 悄悄話｜' : '💌 '}${myName}：${t}`; msg = data.priv ? '🔒 悄悄話送出了，只有主人看得到' : '💌 留言送出了'; }
       else if (kind === 'feed') { const it = str(b.data && b.data.item, 12), nm = str(b.data && b.data.name, 16), d = Math.max(-5, Math.min(5, Math.round(+(b.data && b.data.fv) || 0))); if (!it || !nm) return json(req, { ok: false, msg: '要餵什麼？' }); data = { item: it, name: nm, fv: d }; push = d < 0 ? `🤢 ${myName} 餵了你的 ${pn} 一顆${nm}…` : `🍽️ ${myName} 餵了你的 ${pn} ${nm}！`; msg = ''; }
       else if (kind === 'harvest') { const i = Math.floor(+(b.data && b.data.i)); if (!(i >= 0 && i < 30)) return json(req, { ok: false, msg: '哪一塊田？' }); data = { i, name: str(b.data.name, 12) }; push = `🧺 ${myName} 幫你收了快爛掉的${data.name || '水果'}，放進背包了！`; msg = ''; }
-      else if (kind === 'gift') { const it = b.data && b.data.item, n = Math.floor(+(b.data && b.data.n)); if (!GIFT_OK[it] || !(n >= 1 && n <= GIFT_OK[it])) return json(req, { ok: false, msg: '不能送這個' }); data = { item: it, n }; push = `🎁 ${myName} 送你 ${GNAME[it]} ×${n}！`; msg = `🎁 送出 ${GNAME[it]} ×${n}`; }
+      else if (kind === 'gift') { const it = String(b.data && b.data.item || ''), n = Math.floor(+(b.data && b.data.n)), gm = giftMax(it), gn = giftName(it, b.data && b.data.nm); if (!gm || !(n >= 1 && n <= gm)) return json(req, { ok: false, msg: '不能送這個' }); data = { item: it, n, nm: gn }; push = `🎁 ${myName} 送你 ${gn} ×${n}！`; msg = `🎁 送出 ${gn} ×${n}`; }
       else if (kind === 'daily') { const [it, n] = DAILY[Math.floor(Math.random() * DAILY.length)]; data = { item: it, n, free: 1 }; push = `🎁 ${myName} 送你一份小禮物：${GNAME[it]} ×${n}`; msg = `🎁 送出今天的小禮物：${GNAME[it]} ×${n}`; }
       else if (kind === 'mate' || kind === 'mateBack') { const c = str(b.data && b.data.code, 3000); if (!/^PFM1\./.test(c)) return json(req, { ok: false, msg: '配對碼不對' }); data = { code: c, pet: str(b.data.pet, 16) }; push = kind === 'mate' ? `💞 ${myName} 想讓牠的幻獸跟 ${pn} 配對！` : `💞 ${myName} 答應配對了！打開遊戲完成配對`; msg = kind === 'mate' ? '💞 配對邀請送出了，等對方答應' : '💞 已經答應，對方也會拿到蛋'; }
       if (!this.bump(key, lim)) return json(req, { ok: false, msg: lim === 1 ? '今天已經做過了，明天再來吧' : '今天的次數用完了，明天再來吧' });

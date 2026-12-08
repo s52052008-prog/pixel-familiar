@@ -123,7 +123,7 @@ async def main():
         for hrs in (2, 24, 168):
             await p.evaluate("PF.debug.set({hunger:80,mood:80,clean:80,energy:20})"); await p.evaluate(f"PF.debug.skip({hrs*60})")
             await p.wait_for_timeout(300); s = await st(p); eff = min(hrs, 12); ap = 4 * await p.evaluate("PC.CONFIG.appetite[PC.CONFIG.appetite[s.stage]?s.stage:'juvenile']")
-            ok(f'離線 {hrs} 小時 → 只計算 {eff} 小時（飽食用真實時間，餓到 0 就是 0；長大食量變大）', abs(s['hunger'] - (0 if ap * hrs >= 80 else 80 - ap * eff)) < .2 and s['runaway'] is None and abs(s['energy'] - min(100, 20 + 8 * eff)) < .2, (round(s['hunger'], 1), round(s['energy'], 1)))
+            ok(f'離線 {hrs} 小時 → 只計算 {eff} 小時（飽食用真實時間，餓到 0 就是 0；長大食量變大；有床醒著體力每小時 +12）', abs(s['hunger'] - (0 if ap * hrs >= 80 else 80 - ap * eff)) < .2 and s['runaway'] is None and abs(s['energy'] - min(100, 20 + 12 * eff)) < .2, (round(s['hunger'], 1), round(s['energy'], 1)))
         await p.wait_for_timeout(500); ok('V1.92 餓很久也不會離家出走，只提醒快餵', '離家出走' not in await p.inner_text('#growText') and '餓壞了' in await p.inner_text('#growText'))
         await p.evaluate("PF.debug.set({hunger:80,mood:80,clean:80,energy:60})")
         # ---------- 5. 成長門檻（用 debug 把孵化時間往前移） ----------
@@ -344,6 +344,7 @@ async def main():
         for _ in range(48): xs.add(round(await q.evaluate('PF.petX'))); await q.wait_for_timeout(500)
         ok('待命時會自己走來走去', len(xs) >= 3, sorted(xs)[:8])
         await q.evaluate("window.PF_NO_WANDER=1"); await q.wait_for_timeout(300)
+        await q.evaluate("(()=>{PC.cloversOf(PF.state).list=[];PF.state.mush=[]})()")   # 幸運草、蘑菇剛好在皮球旁邊會先被點到
         tx = await q.evaluate('PF.toy.x'); await tap(q, tx, 98); await q.wait_for_timeout(600)
         ok('點皮球會滾', abs(await q.evaluate('PF.toy.x') - tx) > 5, (tx, await q.evaluate('PF.toy.x')))
         ok('野生怪獸不用 7 系手繪造型', await q.evaluate("(()=>{const k=PF.petKey('g:5','flame')+'|wild';return PF.formOf(k).wild===true&&WILD_MON.some(m=>m[0]===PF.formOf(k).name)})()"))
